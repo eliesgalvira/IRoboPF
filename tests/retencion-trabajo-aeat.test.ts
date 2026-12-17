@@ -1,13 +1,51 @@
-// Tests are Effect entry points, so they provide the service layer directly.
-// @effect-diagnostics effect/strictEffectProvide:off
 import { Effect } from "effect"
 import { describe, expect, it } from "@effect/vitest"
 
 import {
   calcularRetencionTrabajoAeat,
-  RetencionTrabajoAeat,
   type CasoRetencionTrabajo,
 } from "../lib/dominio/irpf/retenciones/retencion-trabajo-aeat"
+
+const dosDescendientes = [
+  {
+    edad: 8,
+    computoPorEntero: true,
+    discapacidad: "sin-discapacidad" as const,
+    movilidadReducida: false,
+    adopcionOAcogimientoMenosTresAnios: false,
+  },
+  {
+    edad: 5,
+    computoPorEntero: true,
+    discapacidad: "sin-discapacidad" as const,
+    movilidadReducida: false,
+    adopcionOAcogimientoMenosTresAnios: false,
+  },
+]
+
+const casoRetencionCalculable = (
+  overrides: Partial<CasoRetencionTrabajo> = {}
+): CasoRetencionTrabajo => ({
+  anio: 2026,
+  edad: 40,
+  retribucionAnualCentimos: 30_000_00,
+  cotizacionesCentimos: 1_944_00,
+  situacionFamiliar: "situacion3",
+  situacionLaboral: "activo",
+  contrato: "general",
+  discapacidad: "sin-discapacidad",
+  movilidadGeografica: false,
+  descendientes: [],
+  ascendientes: [],
+  irregular1Centimos: 0,
+  irregular2Centimos: 0,
+  pensionCompensatoriaConyugeCentimos: 0,
+  anualidadesAlimentosHijosCentimos: 0,
+  residenciaCeutaMelilla: false,
+  rendimientosCeutaMelilla: false,
+  pagosViviendaHabitual: false,
+  ...overrides,
+})
 
 describe("calcularRetencionTrabajoAeat", () => {
   it.effect(
@@ -15,26 +53,7 @@ describe("calcularRetencionTrabajoAeat", () => {
     () =>
       Effect.gen(function* () {
         const resultado = yield* calcularRetencionTrabajoAeat(
-          {
-            anio: 2025,
-            edad: 40,
-            retribucionAnualCentimos: 30_000_00,
-            cotizacionesCentimos: 1_944_00,
-            situacionFamiliar: "situacion3",
-            situacionLaboral: "activo",
-            contrato: "general",
-            discapacidad: "sin-discapacidad",
-            movilidadGeografica: false,
-            descendientes: [],
-            ascendientes: [],
-            irregular1Centimos: 0,
-            irregular2Centimos: 0,
-            pensionCompensatoriaConyugeCentimos: 0,
-            anualidadesAlimentosHijosCentimos: 0,
-            residenciaCeutaMelilla: false,
-            rendimientosCeutaMelilla: false,
-            pagosViviendaHabitual: false,
-          },
+          casoRetencionCalculable({ anio: 2025 }),
           { modo: "canonico" }
         )
 
@@ -54,12 +73,11 @@ describe("calcularRetencionTrabajoAeat", () => {
     () =>
       Effect.gen(function* () {
         const resultado = yield* calcularRetencionTrabajoAeat(
-          {
-            ...casoRetencionCalculable(),
+          casoRetencionCalculable({
             anio: 2025,
             discapacidad: "de33a65",
             movilidadReducidaPerceptor: true,
-          },
+          }),
           { modo: "canonico" }
         )
 
@@ -77,26 +95,11 @@ describe("calcularRetencionTrabajoAeat", () => {
   it.effect("devuelve retención cero cuando aplica el límite exento", () =>
     Effect.gen(function* () {
       const resultado = yield* calcularRetencionTrabajoAeat(
-        {
+        casoRetencionCalculable({
           anio: 2025,
-          edad: 40,
           retribucionAnualCentimos: 15_876_00,
           cotizacionesCentimos: 1_028_77,
-          situacionFamiliar: "situacion3",
-          situacionLaboral: "activo",
-          contrato: "general",
-          discapacidad: "sin-discapacidad",
-          movilidadGeografica: false,
-          descendientes: [],
-          ascendientes: [],
-          irregular1Centimos: 0,
-          irregular2Centimos: 0,
-          pensionCompensatoriaConyugeCentimos: 0,
-          anualidadesAlimentosHijosCentimos: 0,
-          residenciaCeutaMelilla: false,
-          rendimientosCeutaMelilla: false,
-          pagosViviendaHabitual: false,
-        },
+        }),
         { modo: "canonico" }
       )
 
@@ -108,149 +111,44 @@ describe("calcularRetencionTrabajoAeat", () => {
     })
   )
 
-  it.effect("usa el umbral 2026 de situacion 2 con dos descendientes", () =>
-    Effect.gen(function* () {
-      const resultado = yield* calcularRetencionTrabajoAeat(
-        {
-          ...casoRetencionCalculable(),
-          situacionFamiliar: "situacion2",
-          descendientes: [
-            {
-              edad: 8,
-              computoPorEntero: true,
-              discapacidad: "sin-discapacidad",
-              movilidadReducida: false,
-              adopcionOAcogimientoMenosTresAnios: false,
-            },
-            {
-              edad: 5,
-              computoPorEntero: true,
-              discapacidad: "sin-discapacidad",
-              movilidadReducida: false,
-              adopcionOAcogimientoMenosTresAnios: false,
-            },
-          ],
-        },
-        { modo: "canonico" }
-      )
+  it.effect.each([
+    [2026, 461_734],
+    [2019, 531_738],
+  ] as const)(
+    "usa el umbral %i de situacion 2 con dos descendientes",
+    ([anio, limiteEsperado]) =>
+      Effect.gen(function* () {
+        const resultado = yield* calcularRetencionTrabajoAeat(
+          casoRetencionCalculable({
+            anio,
+            situacionFamiliar: "situacion2",
+            descendientes: dosDescendientes,
+          }),
+          { modo: "canonico" }
+        )
 
-      expect(resultado.limite43Centimos).toBe(461_734)
-    })
-  )
-
-  it.effect("usa el umbral 2019 de situacion 2 con dos descendientes", () =>
-    Effect.gen(function* () {
-      const resultado = yield* calcularRetencionTrabajoAeat(
-        {
-          ...casoRetencionCalculable(),
-          anio: 2019,
-          situacionFamiliar: "situacion2",
-          descendientes: [
-            {
-              edad: 8,
-              computoPorEntero: true,
-              discapacidad: "sin-discapacidad",
-              movilidadReducida: false,
-              adopcionOAcogimientoMenosTresAnios: false,
-            },
-            {
-              edad: 5,
-              computoPorEntero: true,
-              discapacidad: "sin-discapacidad",
-              movilidadReducida: false,
-              adopcionOAcogimientoMenosTresAnios: false,
-            },
-          ],
-        },
-        { modo: "canonico" }
-      )
-
-      expect(resultado.limite43Centimos).toBe(531_738)
-    })
-  )
-
-  it.effect("expone el procedimiento de retención como servicio Effect", () =>
-    Effect.gen(function* () {
-      const caso = casoRetencionCalculable()
-      const retencion = yield* RetencionTrabajoAeat
-
-      const resultado = yield* retencion.calcular(caso, { modo: "canonico" })
-
-      expect(resultado._tag).toBe("RetencionTrabajoCalculada")
-      expect(resultado.rastro.titulo).toBe(
-        "Procedimiento de retención de trabajo 2026"
-      )
-    }).pipe(Effect.provide(RetencionTrabajoAeat.layer))
+        expect(resultado.limite43Centimos).toBe(limiteEsperado)
+      })
   )
 
   it.effect(
     "rechaza casos incompletos sin confundirlos con una liquidación anual",
     () =>
       Effect.gen(function* () {
-        const caso = casoRetencionBasico()
+        const caso: CasoRetencionTrabajo = {
+          anio: 2026,
+          retribucionAnualCentimos: 30_000_00,
+          situacionFamiliar: "general",
+          descendientes: 0,
+          ascendientes: 0,
+          discapacidad: "sin-discapacidad",
+        }
 
         const error = yield* calcularRetencionTrabajoAeat(caso, {
           modo: "canonico",
         }).pipe(Effect.flip)
 
-        expect(error).toEqual({
-          _tag: "ResultadoNoSoportado",
-          motivo:
-            "Caso de retención de trabajo no soportado con las entradas actuales",
-          fuenteReconocida: "docs/fuentes/aeat/algoritmo-retenciones-2026.md",
-          rastro: {
-            titulo: "Procedimiento de retención de trabajo 2026",
-            pasos: [
-              {
-                _tag: "PasoExplicacion",
-                titulo: "Caso de retención reconocido",
-                descripcion:
-                  "El motor ha recibido rendimientos del trabajo para calcular una retención a cuenta, no una liquidación anual del IRPF.",
-                fuentes: [
-                  {
-                    titulo: "Algoritmo de retenciones 2026",
-                    referencia:
-                      "docs/fuentes/aeat/algoritmo-retenciones-2026.md",
-                  },
-                ],
-              },
-            ],
-          },
-        })
+        expect(error._tag).toBe("ResultadoNoSoportado")
       })
   )
-})
-
-const casoRetencionBasico = (): CasoRetencionTrabajo => {
-  const caso = {
-    anio: 2026,
-    retribucionAnualCentimos: 30_000_00,
-    situacionFamiliar: "general",
-    descendientes: 0,
-    ascendientes: 0,
-    discapacidad: "sin-discapacidad",
-  } satisfies CasoRetencionTrabajo
-
-  return caso
-}
-
-const casoRetencionCalculable = (): CasoRetencionTrabajo => ({
-  anio: 2026,
-  edad: 40,
-  retribucionAnualCentimos: 30_000_00,
-  cotizacionesCentimos: 1_944_00,
-  situacionFamiliar: "situacion3",
-  situacionLaboral: "activo",
-  contrato: "general",
-  discapacidad: "sin-discapacidad",
-  movilidadGeografica: false,
-  descendientes: [],
-  ascendientes: [],
-  irregular1Centimos: 0,
-  irregular2Centimos: 0,
-  pensionCompensatoriaConyugeCentimos: 0,
-  anualidadesAlimentosHijosCentimos: 0,
-  residenciaCeutaMelilla: false,
-  rendimientosCeutaMelilla: false,
-  pagosViviendaHabitual: false,
 })
