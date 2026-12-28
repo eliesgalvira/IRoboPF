@@ -1,10 +1,12 @@
 import Decimal from "decimal.js"
 import { Context, Effect, Layer, Match, Option } from "effect"
 
+import type { CatalogoNormativo } from "../../../catalogo/catalogo-normativo"
 import type {
   CasoFiscalAnual,
   SituacionFamiliarIndividual,
 } from "../caso-fiscal-anual"
+import type { FuenteExplicacion } from "../../explicacion/fuente-explicacion"
 import type { RastroCalculo } from "../../explicacion/rastro-calculo"
 import {
   centimosAEuros,
@@ -17,15 +19,11 @@ import {
   CotizacionesSociales,
   type ServicioCotizacionesSociales,
 } from "../../laboral/cotizaciones-sociales"
-import type { MinimosPersonalesFamiliaresIrpf } from "../../normativa/datos/minimos-autonomicos-2025"
-import { MINIMOS_ESTATALES_2014 } from "../../normativa/datos/minimos-autonomicos-2014"
-import { MINIMOS_ESTATALES_2013 } from "../../normativa/datos/minimos-autonomicos-2013"
-import { MINIMOS_ESTATALES_2012 } from "../../normativa/datos/minimos-autonomicos-2012"
 import {
-  obtenerParametrosComunidadAutonoma as obtenerParametrosComunidadAutonomaPuro,
   ParametrosNormativosIrpf,
   type ServicioParametrosNormativosIrpf,
 } from "../comunidades/comunidad-autonoma"
+import type { MinimosPersonalesFamiliaresIrpf } from "../comunidades/lectura-catalogo"
 import { calcularCuotaDiferencialCentimos } from "../cuotas/cuota-diferencial"
 import {
   calcularCuotaPorEscalaAhorro,
@@ -36,6 +34,7 @@ import {
   calcularCuotaPorEscalaGeneral,
   calcularDesgloseCuotaPorEscala,
   calcularDesgloseCuotaPorEscalaGeneral,
+  type TramoCuotaCalculado,
 } from "../cuotas/escalas-gravamen"
 import { calcularBaseImponibleAhorro } from "../integracion/base-imponible-ahorro"
 import { calcularBaseImponibleGeneral } from "../integracion/base-imponible-general"
@@ -57,6 +56,10 @@ import {
 } from "../rendimientos/rendimientos-trabajo"
 import { calcularGananciasPatrimonialesPorTransmision } from "../rendimientos/ganancias-perdidas-patrimoniales"
 import { calcularReduccionRendimientosTrabajo } from "../reducciones/reduccion-rendimientos-trabajo"
+import {
+  type DeduccionAutonomicaCalculada,
+  calcularCanariasAlzaPrecios,
+} from "../deducciones-autonomicas-historicas"
 import {
   calcularConciliacionSimuladorLegacy,
   type ConciliacionSimuladorLegacy,
@@ -214,11 +217,18 @@ const liquidarIrpfAnualDesdeServicio = Effect.fn(
 export const liquidarIrpfAnual = (
   caso: CasoFiscalAnual,
   contexto: ContextoLiquidacionIrpf
-): Effect.Effect<LiquidacionIrpfAnualCalculada, LiquidarIrpfAnualError> =>
+): Effect.Effect<
+  LiquidacionIrpfAnualCalculada,
+  LiquidarIrpfAnualError,
+  CatalogoNormativo
+> =>
   // @effect-diagnostics-next-line effect/strictEffectProvide:off
   liquidarIrpfAnualDesdeServicio(caso, contexto).pipe(
     Effect.provide(LiquidacionIrpfAnual.layer)
   )
+
+const ARTICULO_DEVENGO_LIRPF =
+  "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a12"
 
 const liquidarTrabajoIndividualSimple = Effect.fn(
   "LiquidacionIrpfAnual.liquidarTrabajoIndividualSimple"
@@ -232,18 +242,6 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
   const rendimientoIntegroTrabajo = medirAuditoriaSync(
     "liquidacion.rendimientosTrabajo.sumar",
     () => sumarRendimientosTrabajo(caso.rendimientos.trabajo, centimosAEuros)
-  )
-  const minimosEstatales = medirAuditoriaSync(
-    "liquidacion.minimos.estatal",
-    () =>
-      Match.value(caso.anio).pipe(
-        Match.when(2012, () => MINIMOS_ESTATALES_2012),
-        Match.when(2013, () => MINIMOS_ESTATALES_2013),
-        Match.when(2014, () => MINIMOS_ESTATALES_2014),
-        Match.orElse(
-          () => dependencias.parametrosNormativos.minimosEstatales2025
-        )
-      )
   )
   const rendimientoTrabajo = medirAuditoriaSync(
     "liquidacion.rendimientosTrabajo.neto",
@@ -318,15 +316,20 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
         gananciasPatrimoniales,
       })
   )
-  const resultadoParametrosComunidad = medirAuditoriaSync(
-    "liquidacion.parametrosComunidad.obtener",
-    () =>
-      obtenerParametrosComunidadAutonomaPuro({
+  const inicioParametrosComunidad = tiempoAuditoriaMs()
+  const resultadoParametrosComunidad =
+    yield* dependencias.parametrosNormativos.obtenerParametrosComunidadAutonoma(
+      {
         anio: caso.anio,
+        baseLiquidableAhorro,
         baseLiquidableGeneral,
         comunidadAutonoma: caso.comunidadAutonoma,
         fechaFallecimiento: caso.fechaFallecimiento,
-      })
+      }
+    )
+  registrarTiempoAgregadoAuditoria(
+    "liquidacion.parametrosComunidad.obtener",
+    tiempoAuditoriaMs() - inicioParametrosComunidad
   )
   const inicioParametrosComunidadMatch = tiempoAuditoriaMs()
   const parametrosComunidad = yield* Match.valueTags(
@@ -345,6 +348,20 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
             tituloPaso: "Comunidad autónoma no soportada",
             descripcionPaso:
               "El caso fiscal reconoce una comunidad autónoma real, pero esta version del motor solo calcula el caso técnico de contraste con tramo autonómico igualado al estatal.",
+          }),
+        } satisfies ResultadoNoSoportado),
+      FechaFallecimientoInvalida: ({ motivo }) =>
+        Effect.fail({
+          _tag: "ResultadoNoSoportado",
+          motivo,
+          fuenteReconocida: ARTICULO_DEVENGO_LIRPF,
+          rastro: rastroResultadoNoSoportado({
+            caso,
+            fuentePaso: ARTICULO_DEVENGO_LIRPF,
+            tituloFuentePaso: "Art. 12 LIRPF",
+            tituloPaso: "Fecha de fallecimiento inválida",
+            descripcionPaso:
+              "El impuesto se devenga el día del fallecimiento: sin esa fecha no se sabe qué norma aplicar.",
           }),
         } satisfies ResultadoNoSoportado),
       ParametrosComunidadAutonoma: (parametrosComunidad) =>
@@ -405,8 +422,8 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
     tiempoAuditoriaMs() - inicioCuotasIntegras
   )
   const inicioMinimos = tiempoAuditoriaMs()
+  const { minimosEstatales } = parametrosComunidad
   const minimoContribuyente = obtenerMinimoContribuyente({
-    anio: caso.anio,
     edad: caso.situacionFamiliar.edad,
     minimos: minimosEstatales,
   })
@@ -439,7 +456,6 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
     .plus(minimoDiscapacidadFamiliares)
   const minimoPersonalYFamiliarAutonomico = calcularMinimoPersonalYFamiliar({
     situacionFamiliar: caso.situacionFamiliar,
-    anio: caso.anio,
     minimos: parametrosComunidad.minimosAutonomicos,
   })
   registrarTiempoAgregadoAuditoria(
@@ -521,8 +537,21 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
     0,
     cuotaIntegraAhorro.minus(cuotaMinimoPersonalAhorro)
   )
+  const deduccionAutonomicaPorLey =
+    caso.deduccionAutonomicaAgregadaCentimos !== undefined ||
+    caso.comunidadAutonoma === "simulada-estatal"
+      ? null
+      : calcularCanariasAlzaPrecios({
+          ejercicio: caso.anio,
+          residencia: caso.comunidadAutonoma,
+          baseImponibleGeneralCentimos: liquidarCentimos(baseImponibleGeneral),
+          baseImponibleAhorroCentimos: liquidarCentimos(baseLiquidableAhorro),
+          ejercicioProvisional: false,
+        })
   const deduccionesAutonomicasDeclaradas = centimosAEuros(
-    sumarDeduccionesAutonomicasCentimos(caso)
+    caso.deduccionAutonomicaAgregadaCentimos ??
+      deduccionAutonomicaPorLey?.derechoCentimos ??
+      0
   )
   const deduccionesAutonomicasAplicadas = usaEscalaAutonomicaReal
     ? Decimal.min(
@@ -635,6 +664,10 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
   )
 
   const inicioSalida = tiempoAuditoriaMs()
+  // Los manuales de la AEAT de docs/fuentes son los de 2025: no explican
+  // otro ejercicio.
+  const manualesRenta2025 = (fuentes: ReadonlyArray<FuenteExplicacion>) =>
+    caso.anio === 2025 ? fuentes : []
   const resultado = {
     _tag: "LiquidacionIrpfAnualCalculada",
     perfil: "renta-individual-general",
@@ -734,12 +767,12 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
               resultado: euros(reduccionRendimientosTrabajo),
             },
           ],
-          fuentes: [
+          fuentes: manualesRenta2025([
             {
               titulo: "Manual Renta 2025 Parte 1",
               referencia: "docs/fuentes/aeat/manual-renta-2025-parte-1.md",
             },
-          ],
+          ]),
         },
         {
           _tag: "PasoExplicacion",
@@ -849,12 +882,12 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
               resultado: euros(rendimientoCapitalInmobiliario.rendimientoNeto),
             },
           ],
-          fuentes: [
+          fuentes: manualesRenta2025([
             {
               titulo: "Manual Renta 2025 Parte 1",
               referencia: "docs/fuentes/aeat/manual-renta-2025-parte-1.md",
             },
-          ],
+          ]),
         },
         {
           _tag: "PasoExplicacion",
@@ -910,12 +943,12 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
               ),
             },
           ],
-          fuentes: [
+          fuentes: manualesRenta2025([
             {
               titulo: "Manual Renta 2025 Parte 1",
               referencia: "docs/fuentes/aeat/manual-renta-2025-parte-1.md",
             },
-          ],
+          ]),
         },
         {
           _tag: "PasoExplicacion",
@@ -940,7 +973,7 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
               resultado: euros(baseLiquidableAhorro),
             },
           ],
-          fuentes: [
+          fuentes: manualesRenta2025([
             {
               titulo: "Manual específico mayores de 65 años",
               referencia: "docs/fuentes/aeat/manual-renta-2025-mayores-65.md",
@@ -949,7 +982,7 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
               titulo: "Manual Renta 2025 Parte 1",
               referencia: "docs/fuentes/aeat/manual-renta-2025-parte-1.md",
             },
-          ],
+          ]),
         },
         {
           _tag: "PasoExplicacion",
@@ -964,7 +997,7 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
             ),
             Match.orElse(
               () =>
-                `La comunidad autónoma ${parametrosComunidad.escalaAutonomica.nombre} aplica su escala autonómica general de 2025. La cuota general se calcula como cuota estatal más cuota autonómica, y las deducciones autonómicas se restan después de minorar por el mínimo personal y familiar.`
+                `La comunidad autónoma ${parametrosComunidad.escalaAutonomica.nombre} aplica su escala autonómica general de ${caso.anio}. La cuota general se calcula como cuota estatal más cuota autonómica, y las deducciones autonómicas se restan después de minorar por el mínimo personal y familiar.`
             )
           ),
           fuentes: [
@@ -986,12 +1019,12 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
               etiqueta: usaEscalaAutonomicaReal
                 ? `Tramo estatal ${euros(tramo.limiteInferior)} - ${euros(tramo.limiteSuperior)}`
                 : `Tramo ${euros(tramo.limiteInferior)} - ${euros(tramo.limiteSuperior)}`,
-              formula: `${euros(tramo.baseAplicada)} x ${porcentaje(tramo.tipo)}`,
+              formula: formulaTramo(tramo),
               resultado: euros(tramo.cuota),
             })),
             ...desgloseCuotaIntegraGeneralAutonomica.map((tramo) => ({
               etiqueta: `Tramo autonomico ${parametrosComunidad.escalaAutonomica.nombre} ${euros(tramo.limiteInferior)} - ${euros(tramo.limiteSuperior)}`,
-              formula: `${euros(tramo.baseAplicada)} x ${porcentaje(tramo.tipo)}`,
+              formula: formulaTramo(tramo),
               resultado: euros(tramo.cuota),
             })),
             {
@@ -1021,12 +1054,12 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
               etiqueta: usaEscalaAutonomicaReal
                 ? `Tramo mínimo estatal ${euros(tramo.limiteInferior)} - ${euros(tramo.limiteSuperior)}`
                 : `Tramo mínimo ${euros(tramo.limiteInferior)} - ${euros(tramo.limiteSuperior)}`,
-              formula: `${euros(tramo.baseAplicada)} x ${porcentaje(tramo.tipo)}`,
+              formula: formulaTramo(tramo),
               resultado: euros(tramo.cuota),
             })),
             ...desgloseCuotaMinimoPersonalAutonomica.map((tramo) => ({
               etiqueta: `Tramo mínimo autonómico ${parametrosComunidad.escalaAutonomica.nombre} ${euros(tramo.limiteInferior)} - ${euros(tramo.limiteSuperior)}`,
-              formula: `${euros(tramo.baseAplicada)} x ${porcentaje(tramo.tipo)}`,
+              formula: formulaTramo(tramo),
               resultado: euros(tramo.cuota),
             })),
             {
@@ -1051,7 +1084,7 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
           lineasCalculo: [
             ...desgloseCuotaIntegraAhorro.map((tramo) => ({
               etiqueta: `Tramo ahorro ${euros(tramo.limiteInferior)} - ${euros(tramo.limiteSuperior)}`,
-              formula: `${euros(tramo.baseAplicada)} x ${porcentaje(tramo.tipo)}`,
+              formula: formulaTramo(tramo),
               resultado: euros(tramo.cuota),
             })),
             {
@@ -1066,12 +1099,12 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
               resultado: euros(cuotaMinimoPersonalAhorro),
             },
           ],
-          fuentes: [
+          fuentes: manualesRenta2025([
             {
               titulo: "Manual Renta 2025 Parte 1",
               referencia: "docs/fuentes/aeat/manual-renta-2025-parte-1.md",
             },
-          ],
+          ]),
         },
         ...(retencionTrabajoAeat !== undefined
           ? [
@@ -1092,8 +1125,11 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
             {
               etiqueta: "Deducciones autonómicas aplicadas",
               formula: usaEscalaAutonomicaReal
-                ? `${deduccionesAutonomicasDescripcion(caso)}; límite por cuota autonómica general disponible ${euros(cuotaAutonomicaGeneralDespuesMinimo)}`
-                : deduccionesAutonomicasDescripcion(caso),
+                ? `${deduccionesAutonomicasDescripcion(caso, deduccionAutonomicaPorLey)}; límite por cuota autonómica general disponible ${euros(cuotaAutonomicaGeneralDespuesMinimo)}`
+                : deduccionesAutonomicasDescripcion(
+                    caso,
+                    deduccionAutonomicaPorLey
+                  ),
               resultado: euros(deduccionesAutonomicasAplicadas),
             },
             {
@@ -1192,16 +1228,13 @@ const detectarCasoNoSoportado = Effect.fn(
 })
 
 const calcularMinimoPersonalYFamiliar = ({
-  anio,
   minimos,
   situacionFamiliar,
 }: {
-  readonly anio: CasoFiscalAnual["anio"]
   readonly minimos: MinimosPersonalesFamiliaresIrpf
   readonly situacionFamiliar: SituacionFamiliarIndividual
 }): Decimal => {
   const minimoContribuyente = obtenerMinimoContribuyente({
-    anio,
     edad: situacionFamiliar.edad,
     minimos,
   })
@@ -1236,6 +1269,14 @@ const euros = (importe: Decimal): string => `${importe.toFixed(2)} euros`
 
 const porcentaje = (tipo: Decimal): string => `${tipo.mul(100).toFixed(2)}%`
 
+/** El salto legal de la escala, si lo hay, se escribe aparte del tipo. */
+const formulaTramo = (tramo: TramoCuotaCalculado): string => {
+  const marginal = `${euros(tramo.baseAplicada)} x ${porcentaje(tramo.tipo)}`
+  return tramo.salto.isZero()
+    ? marginal
+    : `salto de la escala ${euros(tramo.salto)} + ${marginal}`
+}
+
 const pasoRetencionTrabajoAeat = (
   retencion: RetencionTrabajoCalculada
 ): RastroCalculo["pasos"][number] => ({
@@ -1256,7 +1297,7 @@ const pasoRetencionTrabajoAeat = (
     },
     {
       etiqueta: "Tipo de retención",
-      formula: "Tipo truncado a dos decimales",
+      formula: "Tipo expresado con dos decimales",
       resultado: `${retencion.tipoRetencionPorcentaje}%`,
     },
     {
@@ -1266,26 +1307,33 @@ const pasoRetencionTrabajoAeat = (
     },
   ],
   fuentes: [
-    {
-      titulo: "Algoritmo de retenciones 2026",
-      referencia: "docs/fuentes/aeat/algoritmo-retenciones-2026.md",
-    },
+    ...new Map(
+      retencion.rastro.pasos
+        .flatMap((paso) => paso.fuentes)
+        .map((fuente) => [`${fuente.titulo} ${fuente.referencia}`, fuente])
+    ).values(),
   ],
 })
 
-const sumarDeduccionesAutonomicasCentimos = (caso: CasoFiscalAnual): number =>
-  caso.deduccionAutonomicaAgregadaCentimos ?? 0
-
-const deduccionesAutonomicasDescripcion = (caso: CasoFiscalAnual): string =>
-  Match.value(caso.deduccionAutonomicaAgregadaCentimos).pipe(
-    Match.when(
-      (deduccionAutonomicaAgregadaCentimos) =>
-        deduccionAutonomicaAgregadaCentimos === undefined ||
-        deduccionAutonomicaAgregadaCentimos === 0,
-      () => "Sin deducciones autonómicas declaradas en el caso"
-    ),
-    Match.orElse(() => "importe_agregado_no_desglosado")
-  )
+/**
+ * Sin importe agregado declarado, las deducciones autonómicas son las que la
+ * ley concede sin más hechos que las bases (Canarias 2022, alza de precios).
+ */
+const deduccionesAutonomicasDescripcion = (
+  caso: CasoFiscalAnual,
+  porLey: DeduccionAutonomicaCalculada | null
+): string =>
+  porLey !== null
+    ? `${porLey.nombre}: ${porLey.operacion}`
+    : Match.value(caso.deduccionAutonomicaAgregadaCentimos).pipe(
+        Match.when(
+          (deduccionAutonomicaAgregadaCentimos) =>
+            deduccionAutonomicaAgregadaCentimos === undefined ||
+            deduccionAutonomicaAgregadaCentimos === 0,
+          () => "Sin deducciones autonómicas declaradas en el caso"
+        ),
+        Match.orElse(() => "importe_agregado_no_desglosado")
+      )
 
 const rastroResultadoNoSoportado = ({
   caso,

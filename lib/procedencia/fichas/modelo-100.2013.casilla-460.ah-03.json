@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-100/2013/casilla-460/f81619b7df304871a14be752728aa79ba89ddd2b1472f502c907ac387af03565",
+  "huella": "f81619b7df304871a14be752728aa79ba89ddd2b1472f502c907ac387af03565",
+  "paso": "modelo-100.2013.casilla-460.ah-03",
+  "entidad": "modelo-100/2013/casilla-460",
+  "titulo": "Casilla 460 · Aplicación de la escala de gravamen del ahorro a la casilla 458 (parte estatal)",
+  "supuesto": {
+    "id": "AH-03",
+    "descripcion": "Madrid 2013: declaración individual, un único titular con derecho íntegro por tres hijos, transmisión con más de un año de permanencia, sin deducciones ni pagos; base liquidable general 0 y base liquidable del ahorro 30.000 €."
+  },
+  "devengo": "2013-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "c458",
+      "etiqueta": "Casilla 458 · Base liquidable del ahorro sometida a gravamen, parte estatal (419 − 440)",
+      "valor": "17301",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "operando aislado del expediente AH-03: base del ahorro de 30.000 € tras el remanente del mínimo estatal"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "tramo1",
+      "descripcion": "Parte de la base liquidable hasta 6.000 € al 9,5 %",
+      "expresion": "6000 * 9.5%",
+      "resultado": "570",
+      "constantes": [
+        {
+          "valor": "6000",
+          "literal": "6.000",
+          "pasaje": "boe-a-2006-20764.a66.1"
+        },
+        {
+          "valor": "9.5%",
+          "literal": "9,5",
+          "pasaje": "boe-a-2006-20764.a66.1"
+        }
+      ]
+    },
+    {
+      "id": "tramo2",
+      "descripcion": "Parte de la base liquidable desde 6.000,01 € en adelante al 10,50 %",
+      "expresion": "(c458 - 6000) * 10.50%",
+      "resultado": "1186.605",
+      "constantes": [
+        {
+          "valor": "6000",
+          "literal": "6.000",
+          "pasaje": "boe-a-2006-20764.a66.1"
+        },
+        {
+          "valor": "10.50%",
+          "literal": "10,50",
+          "pasaje": "boe-a-2006-20764.a66.1"
+        }
+      ]
+    },
+    {
+      "id": "cuota",
+      "descripcion": "Casilla 460: suma de las dos partes, valor exacto",
+      "expresion": "tramo1 + tramo2",
+      "resultado": "1756.605",
+      "constantes": []
+    }
+  ],
+  "salida": {
+    "exacto": "1756.605",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "1.756,605 € es un empate exacto de medio céntimo. El modelo de 2013 (Orden HAP/455/2014, anexo I) imprime las operaciones de cada casilla, pero no el modo de redondeo ni el tratamiento del empate, y no se ha localizado otra norma oficial que lo fije para esta casilla. El expediente AH-03 espera 1.756,61 €, que es la mitad alejándose de cero; sin fundamento oficial, el importe declarable no se afirma.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "1756.61"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "1756.60"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "c458 = 17301 (operando aislado del expediente AH-03: base del ahorro de 30.000 € tras el remanente del mínimo estatal)"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "La casilla 460 es la aplicación de la escala de gravamen del ahorro al importe de la casilla 458; la 461 hace lo mismo con la 459.",
+      "pasaje": "boe-a-2014-3123.c460"
+    },
+    {
+      "rol": "operando",
+      "nota": "La casilla 458 es la base liquidable del ahorro (419) menos el mínimo personal y familiar que forma parte de ella a efectos del gravamen estatal (440).",
+      "pasaje": "boe-a-2014-3123.c458"
+    },
+    {
+      "rol": "encadenamiento",
+      "nota": "La 460 se suma a la 462 en la 463, cuota correspondiente a la base liquidable del ahorro.",
+      "pasaje": "boe-a-2014-3123.c463"
+    },
+    {
+      "rol": "encadenamiento",
+      "nota": "La 463 entra en la cuota íntegra estatal (465): la 460 es parte estatal.",
+      "pasaje": "boe-a-2014-3123.c465"
+    },
+    {
+      "rol": "regla",
+      "nota": "Escala del ahorro de la parte estatal: 9,5 % hasta 6.000 € y 10,50 % desde 6.000,01 € en adelante.",
+      "pasaje": "boe-a-2006-20764.a66.1"
+    },
+    {
+      "rol": "vigencia",
+      "nota": "El apartado 1 tiene la redacción del art. 63.1 de la Ley 39/2010, con efectos desde el 1 de enero de 2010; la redacción siguiente del artículo no entra en vigor hasta el 1 de enero de 2015.",
+      "pasaje": "boe-a-2006-20764.a66.nota2010"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2006-20764.a66.1",
+      "literal": "1. La base liquidable del ahorro, en la parte que no corresponda, en su caso, con el mínimo personal y familiar a que se refiere el artículo 56 de esta Ley, se gravará a los tipos que aparecen en la siguiente escala: Parte de la base liquidable – Hasta euros Tipo aplicable – Porcentaje Hasta 6.000 euros Desde 6.000,01 euros en adelante 9,5 10,50",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 5805,
+        "fin": 6742,
+        "referencia": "Artículo 66.1 y su escala (tipos de gravamen del ahorro, parte estatal)",
+        "version": {
+          "idNorma": "BOE-A-2010-19703",
+          "fechaPublicacion": "2010-12-23",
+          "fechaVigencia": "2011-01-12"
+        },
+        "vigenteEn": "2013-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a66",
+      "documento": "c50aeaf1831bdf796779da2d09e670498a07c56b61b7d5c96d11fe0f79d2105a",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/e0dc99e60cf44af3023d709434cd7280710974bbe0ab6617d5ebd2be63e4c0e0.xml",
+        "sha256": "e0dc99e60cf44af3023d709434cd7280710974bbe0ab6617d5ebd2be63e4c0e0",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 177,
+          "fin": 1114
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2006-20764.a66.nota2010",
+      "literal": "Se modifica el apartado 1, con efectos desde 1 de enero de 2010, por el art. 63.1 de la Ley 39/2010, de 22 de diciembre. Ref. BOE-A-2010-19703.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 8176,
+        "fin": 8366,
+        "referencia": "Nota de la redacción vigente del artículo 66: origen y efectos del apartado 1",
+        "version": {
+          "idNorma": "BOE-A-2010-19703",
+          "fechaPublicacion": "2010-12-23",
+          "fechaVigencia": "2011-01-12"
+        },
+        "vigenteEn": "2013-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a66",
+      "documento": "c50aeaf1831bdf796779da2d09e670498a07c56b61b7d5c96d11fe0f79d2105a",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/e0dc99e60cf44af3023d709434cd7280710974bbe0ab6617d5ebd2be63e4c0e0.xml",
+        "sha256": "e0dc99e60cf44af3023d709434cd7280710974bbe0ab6617d5ebd2be63e4c0e0",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 2548,
+          "fin": 2738
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2014-3123.c458",
+      "literal": "Base liquidable del ahorro sometida a gravamen ( 458 = 419 – 440 ; 459 = 419 – 442 ) ...................................................... 458 459",
+      "localizador": {
+        "tipo": "pdf",
+        "pagina": 41,
+        "paginaImpresa": "25113",
+        "referencia": "Anexo I, modelo D-100, página 14, apartado N: «Base liquidable del ahorro sometida a gravamen» (casillas 458 y 459)",
+        "caja": {
+          "x0": 82,
+          "y0": 290,
+          "x1": 450,
+          "y1": 298
+        }
+      },
+      "enlace": "https://www.boe.es/boe/dias/2014/03/24/pdfs/BOE-A-2014-3123.pdf#page=41",
+      "documento": "ec8c1557ab68e71b45397bca18f06639e6071340e89c71458a7588ca400e1e23",
+      "facsimil": {
+        "tipo": "recorte-pdf",
+        "fichero": "facsimiles/9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e.png",
+        "sha256": "9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e",
+        "verificacion": "verificado",
+        "pixeles": {
+          "ancho": 1784,
+          "alto": 276
+        },
+        "resaltado": {
+          "x": 24,
+          "y": 36,
+          "ancho": 1472,
+          "alto": 32
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2014-3123.c460",
+      "literal": "Aplicación de la escala de gravamen del ahorro al importe de las casillas 458 y 459 . (Véase la Guía) ........................................ 460 461",
+      "localizador": {
+        "tipo": "pdf",
+        "pagina": 41,
+        "paginaImpresa": "25113",
+        "referencia": "Anexo I, modelo D-100, página 14, apartado N: «Aplicación de la escala de gravamen del ahorro» (casillas 460 y 461)",
+        "caja": {
+          "x0": 82,
+          "y0": 300,
+          "x1": 450,
+          "y1": 308
+        }
+      },
+      "enlace": "https://www.boe.es/boe/dias/2014/03/24/pdfs/BOE-A-2014-3123.pdf#page=41",
+      "documento": "ec8c1557ab68e71b45397bca18f06639e6071340e89c71458a7588ca400e1e23",
+      "facsimil": {
+        "tipo": "recorte-pdf",
+        "fichero": "facsimiles/9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e.png",
+        "sha256": "9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e",
+        "verificacion": "verificado",
+        "pixeles": {
+          "ancho": 1784,
+          "alto": 276
+        },
+        "resaltado": {
+          "x": 24,
+          "y": 76,
+          "ancho": 1472,
+          "alto": 32
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2014-3123.c463",
+      "literal": "Cuotas correspondientes a la base liquidable del ahorro ( 463 = 460 + 462 ) ; ( 464 = 461 ) ......................................... 463 464",
+      "localizador": {
+        "tipo": "pdf",
+        "pagina": 41,
+        "paginaImpresa": "25113",
+        "referencia": "Anexo I, modelo D-100, página 14, apartado N: «Cuotas correspondientes a la base liquidable del ahorro» (casillas 463 y 464)",
+        "caja": {
+          "x0": 77,
+          "y0": 320,
+          "x1": 450,
+          "y1": 327
+        }
+      },
+      "enlace": "https://www.boe.es/boe/dias/2014/03/24/pdfs/BOE-A-2014-3123.pdf#page=41",
+      "documento": "ec8c1557ab68e71b45397bca18f06639e6071340e89c71458a7588ca400e1e23",
+      "facsimil": {
+        "tipo": "recorte-pdf",
+        "fichero": "facsimiles/9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e.png",
+        "sha256": "9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e",
+        "verificacion": "verificado",
+        "pixeles": {
+          "ancho": 1784,
+          "alto": 276
+        },
+        "resaltado": {
+          "x": 4,
+          "y": 156,
+          "ancho": 1492,
+          "alto": 28
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2014-3123.c465",
+      "literal": "Cuota íntegra estatal ( 465 = 454 + 463 ) ............................................................................................................................ 465",
+      "localizador": {
+        "tipo": "pdf",
+        "pagina": 41,
+        "paginaImpresa": "25113",
+        "referencia": "Anexo I, modelo D-100, página 14, apartado N: «Cuota íntegra estatal» (casilla 465)",
+        "caja": {
+          "x0": 77,
+          "y0": 340,
+          "x1": 370,
+          "y1": 347
+        }
+      },
+      "enlace": "https://www.boe.es/boe/dias/2014/03/24/pdfs/BOE-A-2014-3123.pdf#page=41",
+      "documento": "ec8c1557ab68e71b45397bca18f06639e6071340e89c71458a7588ca400e1e23",
+      "facsimil": {
+        "tipo": "recorte-pdf",
+        "fichero": "facsimiles/9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e.png",
+        "sha256": "9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e",
+        "verificacion": "verificado",
+        "pixeles": {
+          "ancho": 1784,
+          "alto": 276
+        },
+        "resaltado": {
+          "x": 4,
+          "y": 236,
+          "ancho": 1172,
+          "alto": 28
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "c50aeaf1831bdf796779da2d09e670498a07c56b61b7d5c96d11fe0f79d2105a",
+      "formato": "xml",
+      "bytes": 42359,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas y de modificación parcial de las leyes de los Impuestos sobre Sociedades, sobre la Renta de no Residentes y sobre el Patrimonio. Texto consolidado, artículo 66 (bloque a66 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a66",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-11-29",
+      "verificacion": "verificado"
+    },
+    {
+      "sha256": "ec8c1557ab68e71b45397bca18f06639e6071340e89c71458a7588ca400e1e23",
+      "formato": "pdf",
+      "bytes": 1973414,
+      "autoridad": "BOE",
+      "edicion": "publicacion-oficial",
+      "idOficial": "BOE-A-2014-3123",
+      "titulo": "Orden HAP/455/2014, de 20 de marzo, por la que se aprueban los modelos de declaración del Impuesto sobre la Renta de las Personas Físicas y del Impuesto sobre el Patrimonio, ejercicio 2013, se determinan el lugar, forma y plazos de presentación de los mismos, se establecen los procedimientos de obtención o puesta a disposición, modificación y confirmación del borrador de declaración del Impuesto sobre la Renta de las Personas Físicas, y se determinan las condiciones generales y el procedimiento para la presentación de ambos por medios telemáticos o telefónicos.",
+      "url": "https://www.boe.es/boe/dias/2014/03/24/pdfs/BOE-A-2014-3123.pdf",
+      "fechaPublicacion": "2014-03-24",
+      "vigencia": {
+        "desde": "2014-03-25",
+        "hasta": null
+      },
+      "capturadoEl": "2026-11-29",
+      "verificacion": "verificado"
+    }
+  ]
+}

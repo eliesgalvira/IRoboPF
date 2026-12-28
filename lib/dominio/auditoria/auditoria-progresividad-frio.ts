@@ -8,6 +8,7 @@ import {
   Option,
 } from "effect"
 
+import type { CatalogoNormativo } from "../../catalogo/catalogo-normativo"
 import type { ModoCalculo, PerfilCalculo } from "../irpf/perfil-calculo"
 import type { PerfilAuditoriaNormativa } from "./auditoria-normativa-historica"
 import type { ComunidadAutonoma } from "../irpf/caso-fiscal-anual"
@@ -740,7 +741,11 @@ export class AuditoriaProgresividadFrio extends Context.Service<
     readonly auditar: (
       entrada: EntradaAuditoriaProgresividadFrio,
       contexto: ContextoAuditoriaProgresividadFrio
-    ) => Effect.Effect<ResultadoAuditoriaProgresividadFrio>
+    ) => Effect.Effect<
+      ResultadoAuditoriaProgresividadFrio,
+      never,
+      CatalogoNormativo
+    >
   }
 >()(
   "irobopf/lib/dominio/auditoria/auditoria-progresividad-frio/AuditoriaProgresividadFrio"
@@ -764,7 +769,11 @@ const auditarProgresividadFrioDesdeServicio = Effect.fn(
 export const auditarProgresividadFrio = (
   entrada: EntradaAuditoriaProgresividadFrio,
   contexto: ContextoAuditoriaProgresividadFrio
-): Effect.Effect<ResultadoAuditoriaProgresividadFrio> =>
+): Effect.Effect<
+  ResultadoAuditoriaProgresividadFrio,
+  never,
+  CatalogoNormativo
+> =>
   // @effect-diagnostics-next-line effect/strictEffectProvide:off
   auditarProgresividadFrioDesdeServicio(entrada, contexto).pipe(
     Effect.provide(AuditoriaProgresividadFrio.layer)
@@ -772,7 +781,11 @@ export const auditarProgresividadFrio = (
 
 export const construirPuntosAuditoriaAnioAjustado = (
   entrada: EntradaPuntosAuditoriaAnioAjustado
-): Effect.Effect<ReadonlyArray<PuntoAuditoriaRangoSalarial>> =>
+): Effect.Effect<
+  ReadonlyArray<PuntoAuditoriaRangoSalarial>,
+  never,
+  CatalogoNormativo
+> =>
   // @effect-diagnostics-next-line effect/strictEffectProvide:off
   construirPuntosAuditoriaAnioAjustadoImpl(entrada).pipe(
     Effect.provide(CompatibilidadSalarioLegacy.layer)

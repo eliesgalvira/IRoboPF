@@ -201,7 +201,7 @@ export const CANARIAS_ALQUILER_VIVIENDA_HABITUAL_2025 = fichaImplementada(
     "Límite incrementado: 760 euros",
     "Base imponible general + ahorro máximo 46.455 euros individual y 61.770 conjunta",
   ],
-  [193, 194]
+  [193, 194, 195]
 )
 
 export const CANARIAS_GASTO_ENFERMEDAD_2025 = fichaImplementada(
@@ -220,7 +220,7 @@ export const CANARIAS_GASTO_ENFERMEDAD_2025 = fichaImplementada(
     "Incremento 100 euros por mayor de 65 o discapacidad igual/superior al 65%",
     "Si se superan umbrales de base: límite 150 euros por contribuyente",
   ],
-  [201, 202]
+  [201, 202, 203]
 )
 
 export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
@@ -238,7 +238,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [167],
     [
       "canarias_donaciones_finalidad_ecologica:importe",
       "canarias_donaciones_finalidad_ecologica:cumple",
@@ -259,7 +259,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [168, 169],
     [
       "canarias_donaciones_patrimonio_historico:importe",
       "canarias_donaciones_patrimonio_historico:cumple",
@@ -284,7 +284,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [169, 170],
     [
       "canarias_donaciones_fines_culturales_deportivos_investigacion_docencia:importe",
       "canarias_donaciones_fines_culturales_deportivos_investigacion_docencia:cumple",
@@ -309,7 +309,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [170, 171],
     [
       "canarias_donaciones_entidades_sin_animo_lucro:importe",
       "canarias_donaciones_entidades_sin_animo_lucro:cumple",
@@ -334,7 +334,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [173],
     [
       "canarias_restauracion_bienes_interes_cultural:importe",
       "canarias_restauracion_bienes_interes_cultural:cumple",
@@ -355,7 +355,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [173, 174, 175, 176],
     [
       "canarias_estudios_educacion_superior:importe",
       "canarias_estudios_educacion_superior:cumple",
@@ -376,7 +376,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [176, 177, 178],
     [
       "canarias_estudios_no_superiores:importe",
       "canarias_estudios_no_superiores:cumple",
@@ -401,7 +401,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [178, 179],
     [
       "canarias_traslado_residencia_otra_isla_trabajo:importe",
       "canarias_traslado_residencia_otra_isla_trabajo:cumple",
@@ -426,7 +426,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [179, 180, 181],
     [
       "canarias_inversion_entidades_nuevas_reciente_creacion:importe",
       "canarias_inversion_entidades_nuevas_reciente_creacion:cumple",
@@ -447,7 +447,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [183, 184],
     [
       "canarias_acogimiento_menores:importe",
       "canarias_acogimiento_menores:cumple",
@@ -468,7 +468,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [184, 185],
     [
       "canarias_familias_monoparentales:importe",
       "canarias_familias_monoparentales:cumple",
@@ -489,7 +489,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [185, 186],
     [
       "canarias_custodia_guarderias:importe",
       "canarias_custodia_guarderias:cumple",
@@ -510,7 +510,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [187, 188, 189],
     [
       "canarias_inversion_vivienda_habitual:importe",
       "canarias_inversion_vivienda_habitual:cumple",
@@ -533,7 +533,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [189, 190, 191, 192],
     [
       "canarias_rehabilitacion_energetica_vivienda:importe",
       "canarias_rehabilitacion_energetica_vivienda:cumple",
@@ -554,7 +554,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [192, 193],
     [
       "canarias_adecuacion_vivienda_discapacidad:importe",
       "canarias_adecuacion_vivienda_discapacidad:cumple",
@@ -575,7 +575,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [195, 196],
     [
       "canarias_arrendamiento_dacion_pago:importe",
       "canarias_arrendamiento_dacion_pago:cumple",
@@ -598,7 +598,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [196, 197],
     [
       "canarias_adecuacion_inmueble_arrendamiento:importe",
       "canarias_adecuacion_inmueble_arrendamiento:cumple",
@@ -621,7 +621,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [197, 198, 199],
     [
       "canarias_primas_seguro_impago_arrendamientos:importe",
       "canarias_primas_seguro_impago_arrendamientos:cumple",
@@ -646,7 +646,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [199, 200],
     [
       "canarias_puesta_viviendas_mercado_arrendamiento:importe",
       "canarias_puesta_viviendas_mercado_arrendamiento:cumple",
@@ -671,7 +671,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [203, 204],
     [
       "canarias_familiares_dependientes_discapacidad:importe",
       "canarias_familiares_dependientes_discapacidad:cumple",
@@ -696,7 +696,7 @@ export const CANARIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 167 a 206.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [167, 206],
+    [204, 205],
     [
       "canarias_cuotas_seguridad_social_empleados_hogar:importe",
       "canarias_cuotas_seguridad_social_empleados_hogar:cumple",

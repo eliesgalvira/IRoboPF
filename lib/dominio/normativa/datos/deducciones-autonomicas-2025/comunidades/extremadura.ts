@@ -55,7 +55,7 @@ export const EXTREMADURA_ARRENDAMIENTO_VIVIENDA_HABITUAL_2025 =
       "Límite medio rural: 1.500 euros",
       "Base imponible general + ahorro máximo 28.000 euros individual y 45.000 conjunta, con excepciones por municipio",
     ],
-    [342, 343, 344]
+    [342, 343, 344, 345]
   )
 
 export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
@@ -73,7 +73,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [330, 331, 332],
     [
       "extremadura_partos_multiples:importe",
       "extremadura_partos_multiples:cumple",
@@ -94,7 +94,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [332, 333],
     [
       "extremadura_acogimiento_menores:importe",
       "extremadura_acogimiento_menores:cumple",
@@ -115,7 +115,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [335, 336, 337, 338],
     [
       "extremadura_cuidado_hijos_hasta_14:importe",
       "extremadura_cuidado_hijos_hasta_14:cumple",
@@ -136,7 +136,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [338, 339],
     [
       "extremadura_contribuyentes_viudos:importe",
       "extremadura_contribuyentes_viudos:cumple",
@@ -161,7 +161,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [339, 340, 341, 342],
     [
       "extremadura_vivienda_jovenes_victimas_terrorismo:importe",
       "extremadura_vivienda_jovenes_victimas_terrorismo:cumple",
@@ -182,7 +182,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [345, 346, 347],
     [
       "extremadura_arrendadores_viviendas_vacias:importe",
       "extremadura_arrendadores_viviendas_vacias:cumple",
@@ -207,7 +207,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [348, 349, 350],
     [
       "extremadura_rehabilitacion_viviendas_zonas_rurales_alquiler:importe",
       "extremadura_rehabilitacion_viviendas_zonas_rurales_alquiler:cumple",
@@ -228,7 +228,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [350, 351],
     [
       "extremadura_material_escolar:importe",
       "extremadura_material_escolar:cumple",
@@ -253,7 +253,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [351, 352, 353],
     [
       "extremadura_inversion_acciones_participaciones_mercantiles:importe",
       "extremadura_inversion_acciones_participaciones_mercantiles:cumple",
@@ -274,7 +274,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [353, 354, 355, 356, 357],
     [
       "extremadura_vivienda_zonas_rurales:importe",
       "extremadura_vivienda_zonas_rurales:cumple",
@@ -297,7 +297,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [357, 358],
     [
       "extremadura_residencia_municipios_menos_3000:importe",
       "extremadura_residencia_municipios_menos_3000:cumple",
@@ -318,7 +318,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [358, 359],
     [
       "extremadura_intereses_vivienda_jovenes:importe",
       "extremadura_intereses_vivienda_jovenes:cumple",
@@ -343,7 +343,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [359, 360],
     [
       "extremadura_donaciones_entidades_culturales_deportistas:importe",
       "extremadura_donaciones_entidades_culturales_deportistas:cumple",
@@ -364,7 +364,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [360, 361],
     [
       "extremadura_traslado_residencia_habitual:importe",
       "extremadura_traslado_residencia_habitual:cumple",
@@ -385,7 +385,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [362],
     [
       "extremadura_ayudas_subvenciones_ela:importe",
       "extremadura_ayudas_subvenciones_ela:cumple",
@@ -406,7 +406,7 @@ export const EXTREMADURA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 330 a 363.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [330, 363],
+    [362, 363],
     [
       "extremadura_enfermos_ela_familiares:importe",
       "extremadura_enfermos_ela_familiares:cumple",

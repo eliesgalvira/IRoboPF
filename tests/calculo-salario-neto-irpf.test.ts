@@ -1,15 +1,16 @@
 // Tests are Effect entry points, so they provide the service layer directly.
 // @effect-diagnostics effect/strictEffectProvide:off
 import { Effect } from "effect"
-import { describe, expect, it } from "@effect/vitest"
+import { expect, layer } from "@effect/vitest"
 
+import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
 import {
   calcularSalarioNetoEIrpf,
   PerfilProgresividadFrioLegacy,
   type EntradaCalculoSalarioNetoIrpf,
 } from "../lib/dominio/compatibilidad-legacy/perfil-progresividad-frio-legacy"
 
-describe("calcularSalarioNetoEIrpf", () => {
+layer(CatalogoNormativo.layer)("calcularSalarioNetoEIrpf", (it) => {
   it.effect("expone la fachada del perfil legacy como servicio Effect", () =>
     Effect.gen(function* () {
       const perfil = yield* PerfilProgresividadFrioLegacy

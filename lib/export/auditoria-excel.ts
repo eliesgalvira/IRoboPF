@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs"
-import { Clock, DateTime, Effect } from "effect"
+import { Clock, DateTime, Effect, Exit } from "effect"
 import { Deflate } from "fflate"
 
 import type {
@@ -29,12 +29,7 @@ export interface OpcionesLibroAuditoriaCompatible {
 }
 
 export interface ProgresoExportacionCompatible {
-  readonly fase:
-    | "preparando"
-    | "generando"
-    | "empaquetando"
-    | "descargando"
-    | "completado"
+  readonly fase: "preparando" | "generando" | "empaquetando" | "completado"
   readonly hoja: string
   readonly filasHoja: number
   readonly filasHojaTotales: number
@@ -521,15 +516,6 @@ export const construirLibroAuditoriaCompatibleConProgreso = Effect.fn(
   return libro
 })
 
-export const exportarAuditoriaCompatibleExcel = Effect.fn(
-  "export.auditoriaExcel.exportarAuditoriaCompatibleExcel"
-)(function* (auditoria: AuditoriaRangoSalarial) {
-  yield* descargarLibro(
-    construirLibroAuditoriaCompatible(auditoria),
-    "Auditoria_Integral_Nominas_e_Inflacion_2012_2026.xlsx"
-  )
-})
-
 const tipoMimeXlsx =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -782,16 +768,22 @@ const tiposContenidoXml = (planes: ReadonlyArray<PlanHojaCompatible>) =>
 
 const descargarBlob = Effect.fn("export.auditoriaExcel.descargarBlob")(
   function* (archivo: Blob, nombreArchivo: string) {
-    const url = URL.createObjectURL(archivo)
-    const enlace = document.createElement("a")
-    enlace.href = url
-    enlace.download = nombreArchivo
-    try {
-      enlace.click()
-    } finally {
-      yield* Effect.sleep(0)
-      URL.revokeObjectURL(url)
-    }
+    yield* Effect.acquireUseRelease(
+      Effect.sync(() => URL.createObjectURL(archivo)),
+      (url) =>
+        Effect.sync(() => {
+          const enlace = document.createElement("a")
+          enlace.href = url
+          enlace.download = nombreArchivo
+          enlace.click()
+        }),
+      (url, exit) =>
+        Exit.isSuccess(exit)
+          ? Effect.sleep(0).pipe(
+              Effect.ensuring(Effect.sync(() => URL.revokeObjectURL(url)))
+            )
+          : Effect.sync(() => URL.revokeObjectURL(url))
+    )
   }
 )
 
@@ -953,24 +945,28 @@ export const exportarAuditoriaCompatibleExcelConProgreso = Effect.fn(
     opciones,
     inicioMillis
   )
+  yield* Effect.yieldNow
   yield* descargarBlob(
     archivo,
     "Auditoria_Integral_Nominas_e_Inflacion_2012_2026.xlsx"
-  )
-
-  yield* emitirProgreso(
-    opciones.onProgreso,
-    inicioMillis,
-    construirProgreso({
-      fase: "completado",
-      hoja: "XLSX",
-      filasHoja: 0,
-      filasHojaTotales: 0,
-      filasTotales,
-      filasProcesadas: filasTotales,
-      hojasTotales: aniosFiscalesLegacy.length + 3,
-      hojasProcesadas: aniosFiscalesLegacy.length + 3,
-      mensaje: "Descarga preparada",
-    })
+  ).pipe(
+    Effect.andThen(
+      emitirProgreso(
+        opciones.onProgreso,
+        inicioMillis,
+        construirProgreso({
+          fase: "completado",
+          hoja: "XLSX",
+          filasHoja: 0,
+          filasHojaTotales: 0,
+          filasTotales,
+          filasProcesadas: filasTotales,
+          hojasTotales: aniosFiscalesLegacy.length + 3,
+          hojasProcesadas: aniosFiscalesLegacy.length + 3,
+          mensaje: "Descarga preparada",
+        })
+      )
+    ),
+    Effect.uninterruptible
   )
 })

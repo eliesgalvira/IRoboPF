@@ -88,5 +88,7 @@ describe("fixture canónico tabular", () => {
     }
 
     expect(actual).toEqual(esperado)
-  }, 120_000)
+    // Dieciocho hojas, cada una en su proceso: algo más de un minuto a solas y varios con el
+    // resto de la suite y la máquina ocupada. El plazo sólo corta una prueba colgada.
+  }, 600_000)
 })

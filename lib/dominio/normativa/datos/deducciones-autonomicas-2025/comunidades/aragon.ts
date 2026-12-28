@@ -48,7 +48,7 @@ export const ARAGON_NACIMIENTO_ADOPCION_TERCER_HIJO_SUCESIVOS_2025 = {
   ],
   fuenteManual: {
     documento: "ManualRenta2025Parte2",
-    paginas: [61, 62],
+    paginas: [61, 62, 63],
   },
 } as const satisfies FichaDeduccionAutonomica
 
@@ -99,7 +99,7 @@ export const ARAGON_CUIDADO_PERSONAS_DEPENDIENTES_2025 = {
   ],
   fuenteManual: {
     documento: "ManualRenta2025Parte2",
-    paginas: [66],
+    paginas: [66, 67],
   },
 } as const satisfies FichaDeduccionAutonomica
 
@@ -208,7 +208,7 @@ export const ARAGON_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Si el niño adoptado convive con ambos padres adoptivos, se prorratea por partes iguales.",
       "Compatible con tercer hijo o sucesivos, hijo con discapacidad y primer/segundo hijo en poblaciones de menos de 10.000 habitantes.",
     ],
-    [64, 65],
+    [64, 65, 66],
     [
       "aragon_adopcion_internacional:importe",
       "aragon_adopcion_internacional:cumple",
@@ -483,7 +483,7 @@ export const ARAGON_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
         "25% de clases de apoyo o refuerzo extraescolar, minorado por ayudas, con límites por descendiente según base, tributación y familia numerosa.",
     },
     [
-      "Fórmula: min(25% de gastos - ayudas, límite por descendiente aplicable).",
+      "Fórmula: min(25% de gastos, límite por descendiente aplicable) - ayudas; la deducción se minora por descendiente.",
       "Conjunta no numerosa: 200 euros hasta 12.000; 100 euros hasta 20.000; 80 euros hasta 25.000.",
       "Individual no numerosa: 100 euros hasta 6.500; 80 euros hasta 10.000; 50 euros hasta 12.500.",
       "Familia numerosa: límite 300 euros por descendiente, con base máxima 30.000 individual y 40.000 conjunta.",
@@ -511,7 +511,7 @@ export const ARAGON_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
         "25% de formación para autonomía y vida independiente de descendientes menores con discapacidad igual o superior al 65%, minorado por ayudas, con límites por descendiente según base, tributación y familia numerosa.",
     },
     [
-      "Fórmula: min(25% de gastos - ayudas, límite por descendiente aplicable).",
+      "Fórmula: min(25% de gastos, límite por descendiente aplicable) - ayudas; la deducción se minora por descendiente.",
       "Conjunta no numerosa: 200 euros hasta 12.000; 100 euros hasta 20.000; 80 euros hasta 25.000.",
       "Individual no numerosa: 100 euros hasta 6.500; 80 euros hasta 10.000; 50 euros hasta 12.500.",
       "Familia numerosa: límite 300 euros por descendiente, con base máxima 30.000 individual y 40.000 conjunta.",

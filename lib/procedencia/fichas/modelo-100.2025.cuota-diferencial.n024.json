@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-100/2025/cuota-diferencial/4066a5aab7b9a28c9ae43869e47108bbd06057886ac5757e448db676c294de4b",
+  "huella": "4066a5aab7b9a28c9ae43869e47108bbd06057886ac5757e448db676c294de4b",
+  "paso": "modelo-100.2025.cuota-diferencial.n024",
+  "entidad": "modelo-100/2025/cuota-diferencial",
+  "titulo": "Cuota diferencial y resultado a ingresar · art. 79 LIRPF (N024)",
+  "supuesto": {
+    "id": "N024-INGRESO",
+    "descripcion": "Castilla-La Mancha 2025: cuotas líquidas estatal (2.905,50 €) y autonómica (2.905,50 €) menos 5.000 € de retenciones del trabajo certificadas."
+  },
+  "devengo": "2025-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "estatal",
+      "etiqueta": "Cuota líquida estatal (sin deducciones estatales)",
+      "valor": "2905.5",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "paso",
+        "paso": "modelo-100.2025.cuota-estatal.n024",
+        "salida": "exacto",
+        "ruta": "/procedencia/modelo-100/2025/cuota-estatal/a343523c4ce95f7f7f493e586c6af1fd152d94c827085a3c3e3c097b0a90d8ef"
+      }
+    },
+    {
+      "id": "autonomica",
+      "etiqueta": "Cuota líquida autonómica de Castilla-La Mancha 2025",
+      "valor": "2905.5",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "Escala autonómica de Castilla-La Mancha 2025 idéntica a la estatal en estos tramos (2.905,50 €)"
+      }
+    },
+    {
+      "id": "retenciones",
+      "etiqueta": "Retenciones del trabajo efectivamente soportadas y certificadas",
+      "valor": "5000",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "Certificado de retenciones del trabajo de 5.000,00 €"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "liquida",
+      "descripcion": "Cuota líquida total (suma de estatal y autonómica, art. 79 LIRPF)",
+      "expresion": "estatal + autonomica",
+      "resultado": "5811",
+      "constantes": []
+    },
+    {
+      "id": "diferencial",
+      "descripcion": "Cuota diferencial a ingresar tras minorar retenciones (art. 79.e LIRPF)",
+      "expresion": "liquida - retenciones",
+      "resultado": "811",
+      "constantes": []
+    }
+  ],
+  "salida": {
+    "exacto": "811",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "Cuota diferencial exacta a ingresar de 811,00 € sin subcéntimos. El resultado exacto (811 €) no presenta subcéntimos, por lo que ambos desempates coinciden en 811 €; el estado de cuantización permanece pendiente al no imprimir el modelo una regla general de desempate.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "811"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "811"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "autonomica = 2905.5 (Escala autonómica de Castilla-La Mancha 2025 idéntica a la estatal en estos tramos (2.905,50 €))",
+      "retenciones = 5000 (Certificado de retenciones del trabajo de 5.000,00 €)"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Define la cuota diferencial como la cuota líquida total (estatal + autonómica) menos retenciones, ingresos a cuenta y pagos fraccionados.",
+      "pasaje": "boe-a-2006-20764.a79.cuota"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2006-20764.a79.cuota",
+      "literal": "La cuota diferencial será el resultado de minorar la cuota líquida total del impuesto, que será la suma de las cuotas líquidas, estatal y autonómica, en los siguientes importes: a) La deducción por doble imposición internacional prevista en el artículo 80 de esta Ley. b) Las deducciones a que se refieren el artículo 91.10 y el artículo 92.4 de esta Ley. c) Las retenciones a que se refiere el apartado 11 del artículo 99 de esta Ley. d) Cuando el contribuyente adquiera su condición por cambio de residencia, las retenciones e ingresos a cuenta a que se refiere el apartado 8 del artículo 99 de esta Ley, así como las cuotas satisfechas del Impuesto sobre la Renta de no Residentes y devengadas durante el período impositivo en que se produzca el cambio de residencia. e) Las retenciones, los ingresos a cuenta y los pagos fraccionados previstos en esta Ley y en sus normas reglamentarias de desarrollo.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 3330,
+        "fin": 4430,
+        "referencia": "Artículo 79 LIRPF (cuota diferencial: cuota líquida total menos retenciones, ingresos a cuenta y pagos fraccionados)",
+        "version": {
+          "idNorma": "BOE-A-2014-12327",
+          "fechaPublicacion": "2014-11-28",
+          "fechaVigencia": "2015-01-01"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a79",
+      "documento": "752c71d937e9d36a6cda43d3a71ac7769afd81b8a3fcd15038233e5509abf854",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/181f1f6430c0e41075dd8d57389e0892350d4734649bb1b8528e547ebcee1ae9.xml",
+        "sha256": "181f1f6430c0e41075dd8d57389e0892350d4734649bb1b8528e547ebcee1ae9",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 166,
+          "fin": 1266
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "752c71d937e9d36a6cda43d3a71ac7769afd81b8a3fcd15038233e5509abf854",
+      "formato": "xml",
+      "bytes": 4867,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del IRPF. Texto consolidado, artículo 79 (bloque a79 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a79",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}

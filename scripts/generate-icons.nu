@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 
-# Genera iconos raster PWA + Apple y el favicon.ico legacy desde `app/icon.svg`.
+# Genera iconos raster PWA + Apple y el favicon.ico legacy desde `public/icon.svg`.
 # Vuelve a ejecutarlo cuando cambie el icono fuente.
 #
 #   nu scripts/generate-icons.nu
@@ -36,7 +36,7 @@ def rasterizar [texto_svg: string, ruta_salida: path, tamano: int] {
 mkdir $TEMPORAL
 
 let raiz = ('.' | path expand)
-let ruta_fuente = ($raiz | path join 'app/icon.svg')
+let ruta_fuente = ($raiz | path join 'public/icon.svg')
 
 let crudo = (open --raw $ruta_fuente | decode utf-8)
 let sin_estilos = (
@@ -53,7 +53,7 @@ let cuerpo = (
 
 let objetivos = [
     [etiqueta             salida                         tamano fondo      porcentaje_escala];
-    ['apple-icon'         'app/apple-icon.png'           180  '#F4ECD3'   70]
+    ['apple-icon'         'public/apple-icon.png'           180  '#F4ECD3'   70]
     ['icon-192'           'public/icon-192.png'          192  '#FFFFFF'   78]
     ['icon-512'           'public/icon-512.png'          512  '#FFFFFF'   78]
     ['icon-maskable-512'  'public/icon-maskable-512.png' 512  '#FFCE00'   56]
@@ -75,7 +75,7 @@ let pngs_ico = ($tamanos_ico | each { |tamano|
     ^rsvg-convert -w $tamano -h $tamano -o $ruta_png $ruta_svg
     $ruta_png
 })
-let salida_ico = ($raiz | path join 'app/favicon.ico')
+let salida_ico = ($raiz | path join 'public/favicon.ico')
 ^magick ...$pngs_ico $salida_ico
 $pngs_ico | each { |png| rm $png } | ignore
-print '✓ favicon.ico → app/favicon.ico'
+print '✓ favicon.ico → public/favicon.ico'

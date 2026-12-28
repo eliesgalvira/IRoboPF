@@ -58,7 +58,7 @@ export const BALEARS_NACIMIENTO_2025 = fichaImplementada(
     "1.400 euros cuarto y siguientes",
     "Si se superan límites de renta, puede aplicarse el 50%",
   ],
-  [154, 155]
+  [154, 155, 156, 157]
 )
 
 export const BALEARS_GASTOS_MAYORES_65_DISCAPACIDAD_2025 = fichaImplementada(
@@ -95,7 +95,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [130, 131, 132],
     [
       "balears_mejora_sostenibilidad_vivienda:importe",
       "balears_mejora_sostenibilidad_vivienda:cumple",
@@ -120,7 +120,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [135],
     [
       "balears_subvenciones_zona_emergencia_proteccion_civil:importe",
       "balears_subvenciones_zona_emergencia_proteccion_civil:cumple",
@@ -141,7 +141,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [137, 138],
     [
       "balears_idiomas_extraescolares:importe",
       "balears_idiomas_extraescolares:cumple",
@@ -162,7 +162,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [139, 140],
     [
       "balears_estudios_superiores_fuera_isla:importe",
       "balears_estudios_superiores_fuera_isla:cumple",
@@ -187,7 +187,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [140, 141],
     [
       "balears_arrendador_vivienda_permanente_primas_seguro:importe",
       "balears_arrendador_vivienda_permanente_primas_seguro:cumple",
@@ -212,7 +212,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [141, 142, 143],
     [
       "balears_arrendador_vivienda_permanente_otros_gastos:importe",
       "balears_arrendador_vivienda_permanente_otros_gastos:cumple",
@@ -233,7 +233,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [143, 144],
     [
       "balears_arrendamiento_traslado_laboral:importe",
       "balears_arrendamiento_traslado_laboral:cumple",
@@ -258,7 +258,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [144, 145],
     [
       "balears_vivienda_ocupada_ilegalmente_suspension_lanzamiento:importe",
       "balears_vivienda_ocupada_ilegalmente_suspension_lanzamiento:cumple",
@@ -283,7 +283,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [145, 146],
     [
       "balears_donaciones_investigacion_desarrollo_innovacion:importe",
       "balears_donaciones_investigacion_desarrollo_innovacion:cumple",
@@ -308,7 +308,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [147, 148, 149],
     [
       "balears_mecenazgo_cultural_cientifico_tecnologico:importe",
       "balears_mecenazgo_cultural_cientifico_tecnologico:cumple",
@@ -329,7 +329,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [149],
     [
       "balears_mecenazgo_deportivo:importe",
       "balears_mecenazgo_deportivo:cumple",
@@ -350,7 +350,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [150, 151],
     [
       "balears_fomento_lengua_catalana:importe",
       "balears_fomento_lengua_catalana:cumple",
@@ -371,7 +371,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [151],
     [
       "balears_entidades_tercer_sector:importe",
       "balears_entidades_tercer_sector:cumple",
@@ -396,7 +396,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [151, 152],
     [
       "balears_declarantes_discapacidad_o_descendientes_discapacidad:importe",
       "balears_declarantes_discapacidad_o_descendientes_discapacidad:cumple",
@@ -417,7 +417,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [152, 153, 154],
     [
       "balears_conciliacion_menores_6:importe",
       "balears_conciliacion_menores_6:cumple",
@@ -438,7 +438,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [157, 158, 159],
     ["balears_adopcion:importe", "balears_adopcion:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -456,7 +456,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [160, 161],
     ["balears_gastos_ela:importe", "balears_gastos_ela:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -478,7 +478,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [161, 162, 163, 164],
     [
       "balears_inversion_entidades_nuevas_reciente_creacion:importe",
       "balears_inversion_entidades_nuevas_reciente_creacion:cumple",
@@ -499,7 +499,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [164, 165],
     [
       "balears_fomento_autoocupacion:importe",
       "balears_fomento_autoocupacion:cumple",
@@ -520,7 +520,7 @@ export const BALEARS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 130 a 166.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [130, 166],
+    [165, 166],
     [
       "balears_plazas_dificil_cobertura:importe",
       "balears_plazas_dificil_cobertura:cumple",

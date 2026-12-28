@@ -16,12 +16,10 @@
     "verbatimModuleSyntax": true,
     "exactOptionalPropertyTypes": true,
     "noImplicitOverride": true,
-    "jsx": "react-jsx",
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
     "incremental": true,
     "plugins": [
-      {
-        "name": "next"
-      },
       {
         "name": "@effect/language-service",
         "diagnosticSeverity": {
@@ -109,12 +107,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
-  "exclude": ["node_modules"]
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "dist"]
 }

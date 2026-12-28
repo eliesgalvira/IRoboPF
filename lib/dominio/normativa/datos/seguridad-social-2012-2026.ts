@@ -20,3 +20,13 @@ export const BASE_MAXIMA_COTIZACION_LEGACY: Readonly<
   2025: crearImporteMonetario("58914.0"),
   2026: crearImporteMonetario("61214.4"),
 }
+
+/**
+ * Bases máximas mensuales de 2018, el único año con dos: 3.751,20 € de enero
+ * a julio (Orden ESS/55/2018) y 3.803,70 € desde agosto (Ley 6/2018, art.
+ * 130.Uno.1). El modo legacy conserva el tope anual del Excel histórico.
+ */
+export const BASES_MAXIMAS_MENSUALES_2018 = [
+  { meses: 7, base: crearImporteMonetario("3751.2") },
+  { meses: 5, base: crearImporteMonetario("3803.7") },
+] as const

@@ -4,7 +4,18 @@ import { DateTime, Match } from "effect"
 import { crearImporteMonetario } from "../../dinero/importe-monetario"
 import type { AnioFiscal } from "../anio-fiscal"
 
-export type TramoIrpf = readonly [limite: Decimal, tipo: Decimal]
+/**
+ * Límite superior del tramo y tipo. El tercer elemento, solo si la norma lo
+ * fija, es la cuota íntegra publicada para toda base que supera estrictamente
+ * el límite del tramo anterior y que no coincide con la que acumulan los
+ * tramos previos: un salto legal de la escala (Murcia 2022, artículo único
+ * del Decreto-ley 4/2022: 8.716,67 € para bases superiores a 60.000 €).
+ */
+export type TramoIrpf = readonly [
+  limite: Decimal,
+  tipo: Decimal,
+  cuotaPublicadaAlSuperarElTramoAnterior?: Decimal,
+]
 export type TramosIrpf = ReadonlyArray<TramoIrpf>
 
 export type ValorMetadatoArticulo20 = number | "Transitorio"

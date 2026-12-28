@@ -2,22 +2,15 @@ import type Decimal from "decimal.js"
 import { Match } from "effect"
 
 import { IMPORTE_CERO } from "../../dinero/importe-monetario"
-import type { AnioFiscal } from "../../normativa/anio-fiscal"
-import {
-  MINIMOS_ESTATALES_2025,
-  type MinimosPersonalesFamiliaresIrpf,
-} from "../../normativa/datos/minimos-autonomicos-2025"
+import type { MinimosPersonalesFamiliaresIrpf } from "../comunidades/lectura-catalogo"
 
 export const obtenerMinimoContribuyente = ({
-  anio,
   edad,
-  minimos = MINIMOS_ESTATALES_2025,
+  minimos,
 }: {
-  readonly anio: AnioFiscal
   readonly edad: number
-  readonly minimos?: MinimosPersonalesFamiliaresIrpf
+  readonly minimos: MinimosPersonalesFamiliaresIrpf
 }): Decimal => {
-  void anio
   const minimoBase = minimos.contribuyente.general
   const incrementoMayor65 = Match.value(edad).pipe(
     Match.when(

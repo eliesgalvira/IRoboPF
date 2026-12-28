@@ -378,7 +378,7 @@ export const ANDALUCIA_INVERSION_ACCIONES_PARTICIPACIONES_2025 = {
   ],
   fuenteManual: {
     documento: "ManualRenta2025Parte2",
-    paginas: [52],
+    paginas: [52, 53],
   },
 } as const satisfies FichaDeduccionAutonomica
 

@@ -1,8 +1,9 @@
 // Tests are Effect entry points, so they provide the service layer directly.
 // @effect-diagnostics effect/strictEffectProvide:off
 import { Effect } from "effect"
-import { describe, expect, it } from "@effect/vitest"
+import { expect, layer } from "@effect/vitest"
 
+import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
 import {
   AuditoriaProgresividadFrio,
   auditarProgresividadFrio,
@@ -10,7 +11,7 @@ import {
   type EntradaAuditoriaProgresividadFrio,
 } from "../lib/dominio/auditoria/auditoria-progresividad-frio"
 
-describe("auditarProgresividadFrio", () => {
+layer(CatalogoNormativo.layer)("auditarProgresividadFrio", (it) => {
   it.effect(
     "expone la auditoria de progresividad en frio como servicio Effect",
     () =>

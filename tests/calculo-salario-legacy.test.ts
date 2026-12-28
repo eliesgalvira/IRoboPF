@@ -1,77 +1,22 @@
-// Tests are Effect entry points; env-gated and async Vitest harness code is
-// intentional here.
 // @effect-diagnostics effect/asyncFunction:off
-// @effect-diagnostics effect/processEnv:off
 // @effect-diagnostics effect/strictEffectProvide:off
 import { Effect } from "effect"
-import { describe, expect, it } from "@effect/vitest"
+import { expect, layer } from "@effect/vitest"
 
 import fixture from "./fixtures/caracterizacion-legacy.json"
+import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
 import {
   calcularSalarioLegacy,
   CompatibilidadSalarioLegacy,
-  type ServicioCompatibilidadSalarioLegacy,
 } from "../lib/dominio/compatibilidad-legacy/calculo-salario-legacy"
-import { construirTablaDetalleAnualCompatible } from "../lib/dominio/compatibilidad-legacy/progresividad-frio"
 import type { AnioFiscal } from "../lib/dominio/normativa/anio-fiscal"
+import { ANIOS_LIQUIDACION_LEGACY } from "./oraculo-legacy/calculo-salario-irpf"
+import {
+  compararConDetalleAnual,
+  sinPrecisionDecimal,
+} from "./helpers/liquidacion-legacy"
 
-const EJECUTAR_VALIDACION_LIQUIDACION_LEGACY_COMPLETA =
-  process.env.IROBOPF_VALIDACION_LIQUIDACION_LEGACY_COMPLETA === "1"
-const ANIOS_CON_LIQUIDACION_LEGACY = [
-  2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024,
-  2025,
-] as const satisfies ReadonlyArray<AnioFiscal>
-
-describe("calcularSalarioLegacy", () => {
-  const centimosDesdeCeldaEuros = (valor: unknown): number =>
-    Math.round(Number(valor) * 100)
-  const sinPrecisionDecimal = <
-    T extends { irpfFinalPrecisoEuros?: string | undefined },
-  >(
-    desglose: T
-  ) => {
-    const resto = { ...desglose }
-    delete resto.irpfFinalPrecisoEuros
-
-    return resto
-  }
-
-  const esperarFilaCompatible = ({
-    anio,
-    compatibilidad,
-    fila,
-    indice,
-  }: {
-    readonly anio: AnioFiscal
-    readonly compatibilidad: ServicioCompatibilidadSalarioLegacy
-    readonly fila: ReadonlyArray<unknown>
-    readonly indice: Record<string, number>
-  }) =>
-    Effect.gen(function* () {
-      const salarioBrutoEuros = Number(fila[indice["Salario Bruto"]])
-      const resultado = yield* compatibilidad.calcular({
-        anio,
-        salarioBrutoAnualCentimos: salarioBrutoEuros * 100,
-      })
-
-      expect(sinPrecisionDecimal(resultado)).toEqual({
-        salarioBrutoAnualCentimos: salarioBrutoEuros * 100,
-        cotizacionEmpresarialCentimos: centimosDesdeCeldaEuros(
-          fila[indice["Cot. Soc. Empresa"]]
-        ),
-        costeLaboralCentimos: centimosDesdeCeldaEuros(
-          fila[indice["Coste Laboral"]]
-        ),
-        cotizacionTrabajadorCentimos: centimosDesdeCeldaEuros(
-          fila[indice["Cot. Soc. Trab."]]
-        ),
-        irpfFinalCentimos: centimosDesdeCeldaEuros(fila[indice["IRPF Final"]]),
-        salarioNetoAnualCentimos: centimosDesdeCeldaEuros(
-          fila[indice["Salario Neto"]]
-        ),
-      })
-    })
-
+layer(CatalogoNormativo.layer)("calcularSalarioLegacy", (it) => {
   it.effect("expone el adaptador salarial legacy como servicio Effect", () =>
     Effect.gen(function* () {
       const compatibilidad = yield* CompatibilidadSalarioLegacy
@@ -191,7 +136,7 @@ describe("calcularSalarioLegacy", () => {
     await Effect.runPromise(
       Effect.gen(function* () {
         const casosConLiquidacionNueva = fixture.casos.filter((caso) =>
-          ANIOS_CON_LIQUIDACION_LEGACY.some((anio) => anio === caso.anio)
+          ANIOS_LIQUIDACION_LEGACY.includes(caso.anio)
         )
 
         for (const caso of casosConLiquidacionNueva) {
@@ -202,66 +147,12 @@ describe("calcularSalarioLegacy", () => {
 
           expect(sinPrecisionDecimal(resultado)).toEqual(caso.desglose)
         }
-      })
+      }).pipe(Effect.provide(CatalogoNormativo.layer))
     )
   })
 
-  it("mantiene la compatibilidad 2012-2025 contra puntos representativos del detalle anual canónico", async () => {
-    await Effect.runPromise(
-      Effect.gen(function* () {
-        const compatibilidad = yield* CompatibilidadSalarioLegacy
-        for (const anio of ANIOS_CON_LIQUIDACION_LEGACY) {
-          const tabla = construirTablaDetalleAnualCompatible(anio, {
-            salarioMinimoEuros: 0,
-            salarioMaximoEuros: 100_000,
-            pasoEuros: 1_000,
-          })
-          const indice = Object.fromEntries(
-            tabla.cabeceras.map((cabecera, posicion) => [cabecera, posicion])
-          )
-
-          for (const fila of tabla.filas) {
-            yield* esperarFilaCompatible({
-              anio,
-              compatibilidad,
-              fila,
-              indice,
-            })
-          }
-        }
-      }).pipe(Effect.provide(CompatibilidadSalarioLegacy.layer))
-    )
-  }, 120_000)
-
-  const pruebaCompleta = EJECUTAR_VALIDACION_LIQUIDACION_LEGACY_COMPLETA
-    ? it.effect
-    : it.effect.skip
-
-  pruebaCompleta(
-    "mantiene la compatibilidad 2012-2025 euro a euro contra el detalle anual canónico",
-    () =>
-      Effect.gen(function* () {
-        const compatibilidad = yield* CompatibilidadSalarioLegacy
-        for (const anio of ANIOS_CON_LIQUIDACION_LEGACY) {
-          const tabla = construirTablaDetalleAnualCompatible(anio, {
-            salarioMinimoEuros: 0,
-            salarioMaximoEuros: 100_000,
-            pasoEuros: 1,
-          })
-          const indice = Object.fromEntries(
-            tabla.cabeceras.map((cabecera, posicion) => [cabecera, posicion])
-          )
-
-          for (const fila of tabla.filas) {
-            yield* esperarFilaCompatible({
-              anio,
-              compatibilidad,
-              fila,
-              indice,
-            })
-          }
-        }
-      }).pipe(Effect.provide(CompatibilidadSalarioLegacy.layer)),
-    1_400_000
+  it.effect.each(ANIOS_LIQUIDACION_LEGACY)(
+    "coincide con el detalle anual de %s cada 1.000 €",
+    (anio) => compararConDetalleAnual(anio as AnioFiscal, 1_000)
   )
 })

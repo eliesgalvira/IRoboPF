@@ -17,7 +17,7 @@ export const GALICIA_NACIMIENTO_ADOPCION_HIJOS_2025 = fichaImplementada(
     "Incremento del 20% en municipios de menos de 5.000 habitantes o fusionados/incorporados",
     "Duplicación si discapacidad del nacido/adoptado igual o superior al 33%",
   ],
-  [364, 365]
+  [364, 365, 366]
 )
 
 export const GALICIA_FAMILIA_NUMEROSA_2025 = fichaImplementada(
@@ -55,56 +55,65 @@ export const GALICIA_ALQUILER_VIVIENDA_HABITUAL_2025 = fichaImplementada(
     "Duplicación de cuantías si arrendatario con discapacidad igual o superior al 33%",
     "Base imponible general + ahorro máximo 22.000 euros",
   ],
-  [371, 372]
+  [371, 372, 373]
 )
 
 export const GALICIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
-  fichaImplementadaFormula("galicia_familias_dos_hijos", [364, 402]),
-  fichaImplementadaFormula("galicia_acogimiento_menores", [364, 402]),
-  fichaImplementadaFormula("galicia_cuidado_hijos_menores", [364, 402]),
+  fichaImplementadaFormula("galicia_familias_dos_hijos", [366, 367]),
+  fichaImplementadaFormula("galicia_acogimiento_menores", [368, 369]),
+  fichaImplementadaFormula("galicia_cuidado_hijos_menores", [369, 370]),
   fichaImplementadaFormula(
     "galicia_discapacidad_mayor_65_ayuda_terceras_personas",
-    [364, 402]
+    [370, 371]
   ),
-  fichaImplementadaFormula("galicia_nuevas_tecnologias_hogares", [364, 402]),
+  fichaImplementadaFormula("galicia_nuevas_tecnologias_hogares", [373, 374]),
   fichaImplementadaFormula(
     "galicia_inversion_entidades_nuevas_reciente_creacion",
-    [364, 402]
+    [374, 375, 376]
   ),
   fichaImplementadaFormula(
     "galicia_inversion_entidades_nuevas_financiacion",
-    [364, 402]
+    [376, 377, 378, 379]
   ),
-  fichaImplementadaFormula("galicia_inversion_mab", [364, 402]),
-  fichaImplementadaFormula("galicia_donaciones_idi", [364, 402]),
+  fichaImplementadaFormula("galicia_inversion_mab", [380, 381]),
+  fichaImplementadaFormula("galicia_donaciones_idi", [381]),
   fichaImplementadaFormula(
     "galicia_climatizacion_agua_caliente_renovables",
-    [364, 402]
+    [382, 383]
   ),
   fichaImplementadaFormula(
     "galicia_rehabilitacion_centros_historicos",
-    [364, 402]
+    [383, 384]
   ),
-  fichaImplementadaFormula("galicia_inversion_empresas_agrarias", [364, 402]),
-  fichaImplementadaFormula("galicia_ayudas_incendios_peifoga_2025", [364, 402]),
-  fichaImplementadaFormula("galicia_obras_eficiencia_energetica", [364, 402]),
-  fichaImplementadaFormula("galicia_ayudas_deportistas_alto_nivel", [364, 402]),
-  fichaImplementadaFormula("galicia_aldeas_modelo", [364, 402]),
+  fichaImplementadaFormula(
+    "galicia_inversion_empresas_agrarias",
+    [384, 385, 386]
+  ),
+  fichaImplementadaFormula("galicia_ayudas_incendios_peifoga_2025", [386, 387]),
+  fichaImplementadaFormula(
+    "galicia_obras_eficiencia_energetica",
+    [387, 388, 389]
+  ),
+  fichaImplementadaFormula("galicia_ayudas_deportistas_alto_nivel", [389, 390]),
+  fichaImplementadaFormula("galicia_aldeas_modelo", [390, 391]),
   fichaImplementadaFormula(
     "galicia_inversion_proyectos_especial_interes",
-    [364, 402]
+    [392, 393]
   ),
   fichaImplementadaFormula(
     "galicia_adecuacion_inmueble_vacio_arrendamiento",
-    [364, 402]
+    [393, 394, 395, 396]
   ),
   fichaImplementadaFormula(
     "galicia_arrendamiento_viviendas_vacias",
-    [364, 402]
+    [396, 397, 398]
   ),
-  fichaImplementadaFormula("galicia_ayudas_ela_fenotipos", [364, 402]),
-  fichaImplementadaFormula("galicia_libros_texto_material_escolar", [364, 402]),
-  fichaImplementadaFormula("galicia_ayudas_talidomida", [364, 402]),
+  fichaImplementadaFormula("galicia_ayudas_ela_fenotipos", [398]),
+  fichaImplementadaFormula(
+    "galicia_libros_texto_material_escolar",
+    [399, 400, 401]
+  ),
+  fichaImplementadaFormula("galicia_ayudas_talidomida", [402]),
 ] as const satisfies ReadonlyArray<FichaDeduccionAutonomica>
 
 export const GALICIA_DEDUCCIONES_AUTONOMICAS_2025 = [

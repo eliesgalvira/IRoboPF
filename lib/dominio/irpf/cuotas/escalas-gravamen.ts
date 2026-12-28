@@ -12,6 +12,12 @@ export interface TramoCuotaCalculado {
   readonly limiteSuperior: Decimal
   readonly baseAplicada: Decimal
   readonly tipo: Decimal
+  /**
+   * Cuota que la norma publica al superar el límite inferior menos la que
+   * acumulan los tramos anteriores: cero salvo en un salto legal de la escala.
+   */
+  readonly salto: Decimal
+  /** baseAplicada × tipo + salto. */
   readonly cuota: Decimal
 }
 
@@ -76,25 +82,34 @@ export const calcularDesgloseCuotaPorEscala = ({
           tramos,
           {
             limiteAnterior: base.mul(0),
+            cuotaAcumulada: base.mul(0),
             tramos: [] as ReadonlyArray<TramoCuotaGeneralCalculado>,
           },
-          (estado, [limite, tipo]) => {
+          (estado, [limite, tipo, cuotaPublicada]) => {
             const baseRestante = Decimal.max(
               0,
               base.minus(estado.limiteAnterior)
             )
             const anchoTramo = limite.minus(estado.limiteAnterior)
             const importeEnTramo = Decimal.min(baseRestante, anchoTramo)
+            // La cuota publicada rige solo si la base supera estrictamente
+            // el límite anterior; en el límite queda la cuota acumulada.
+            const salto =
+              cuotaPublicada !== undefined && importeEnTramo.gt(0)
+                ? cuotaPublicada.minus(estado.cuotaAcumulada)
+                : base.mul(0)
             const tramo = {
               limiteInferior: estado.limiteAnterior,
               limiteSuperior: limite,
               baseAplicada: importeEnTramo,
               tipo,
-              cuota: importeEnTramo.mul(tipo),
+              salto,
+              cuota: importeEnTramo.mul(tipo).plus(salto),
             }
 
             return {
               limiteAnterior: limite,
+              cuotaAcumulada: estado.cuotaAcumulada.plus(tramo.cuota),
               tramos: Match.value(importeEnTramo).pipe(
                 Match.when(
                   (importeEnTramo) => importeEnTramo.gt(0),

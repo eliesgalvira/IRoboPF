@@ -2,15 +2,12 @@ import type Decimal from "decimal.js"
 import { Array as EffectArray } from "effect"
 
 import { IMPORTE_CERO } from "../../dinero/importe-monetario"
-import {
-  MINIMOS_ESTATALES_2025,
-  type MinimosPersonalesFamiliaresIrpf,
-} from "../../normativa/datos/minimos-autonomicos-2025"
 import type { FamiliarFiscal } from "../caso-fiscal-anual"
+import type { MinimosPersonalesFamiliaresIrpf } from "../comunidades/lectura-catalogo"
 
 export const obtenerMinimoAscendientes = (
   ascendientes: ReadonlyArray<FamiliarFiscal>,
-  minimos: MinimosPersonalesFamiliaresIrpf = MINIMOS_ESTATALES_2025
+  minimos: MinimosPersonalesFamiliaresIrpf
 ): Decimal =>
   EffectArray.reduce(ascendientes, IMPORTE_CERO, (total, ascendiente) => {
     const minimoPorEdad =

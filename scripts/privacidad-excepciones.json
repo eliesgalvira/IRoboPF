@@ -1,0 +1,26 @@
+[
+  {
+    "ruta": "docs/fuentes/aeat/manual-renta-2025-parte-2-deducciones-autonomicas.md",
+    "regla": "iban",
+    "sha256": "606b26b2bb4fa866bb209e0610411265ab55359ab4a936631a6bda6f3e316bb4",
+    "motivo": "IBAN institucional del Tesoro de la Generalitat Valenciana para donativos COVID-19, transcrito del Manual práctico de Renta 2025 de la AEAT (deducciones autonómicas). Es público y no identifica a ninguna persona."
+  },
+  {
+    "ruta": "lib/procedencia/facsimiles/9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e.png",
+    "regla": "binario-no-permitido",
+    "sha256": "9306d3fa151289753d7d5d34e0c1a48656e043187a5ab52af557fd33e81e957e",
+    "motivo": "Recorte en blanco del impreso oficial del Modelo 100 de 2013 (BOE-A-2014-3123, anexo I, página 41 del PDF: casillas 458 a 465), sellado como facsímil de procedencia de la casilla 460 en lib/procedencia/fichas/modelo-100.2013.casilla-460.ah-03.json. El nombre es su SHA-256. Solo lleva los bloques IHDR, IDAT e IEND: ni datos personales ni metadatos."
+  },
+  {
+    "ruta": "lib/procedencia/facsimiles/116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7.png",
+    "regla": "binario-no-permitido",
+    "sha256": "116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7",
+    "motivo": "Recorte en blanco del impreso oficial del Modelo 100 de 2018 (BOE-A-2019-3563, anexo I, página 35 del PDF: casillas 0528 a 0546), sellado como facsímil de procedencia de la casilla 0532 en lib/procedencia/fichas/modelo-100.2018.casilla-0532.open2018-31.json. El nombre es su SHA-256. Solo lleva los bloques IHDR, IDAT e IEND: ni datos personales ni metadatos."
+  },
+  {
+    "ruta": "tests/contraste/generar-banco.ts",
+    "regla": "nombre-agente",
+    "sha256": "da32cc626c173bd803750d4244604732cad75d96e52e7a3ee9a301ee9674a07e",
+    "motivo": "Clave «arbitraje_…» del banco normativo externo (banco-casos-normativos-2012-2026.json), que el generador solo acepta con su SHA-256 fijado: renombrarla cambia la huella del original. Se nombra una vez en el tipo de la entrada y se lee una vez; la suite derivada la publica como «arbitraje»."
+  }
+]

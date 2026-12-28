@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Gráficas · IRoboPF</title>
+    <script>
+      // El barrido por salario está en Gráficas. Sus enlaces decían la comunidad y los años en la
+      // consulta (`anios` o `anio` de la gráfica y, si faltan, el `periodo` comparado); la aplicación
+      // los lee del fragmento y descarta lo que no reconoce.
+      ;(function () {
+        var antes = new URLSearchParams(location.search)
+        var anios = (
+          antes.get("anios") ||
+          antes.get("anio") ||
+          antes.get("periodo") ||
+          ""
+        )
+          .split("-")
+          .sort()
+        var ahora = new URLSearchParams({
+          vista: "graficas",
+          residencia: antes.get("comunidad") || "",
+          ejercicio: anios[anios.length - 1],
+        })
+        if (anios.length > 1) ahora.set("cmp", anios[0])
+        location.replace("./" + (location.hash || "#" + ahora))
+      })()
+    </script>
+  </head>
+  <body>
+    <noscript><a href="./#vista=graficas">Gráficas de IRoboPF</a></noscript>
+  </body>
+</html>

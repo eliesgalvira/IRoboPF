@@ -1,0 +1,1578 @@
+{
+  "procedencia": {
+    "archivo": "banco-casos-normativos-2012-2026.json",
+    "sha256": "167d5e184f8829db606cbcbeaa3c6f528ebd4bd9d38e4d9e0c67010effc1ac1d",
+    "corte": "2026-11-29",
+    "origen": "Banco normativo de 150 declaraciones 2012-2026: dos cálculos ciegos independientes con arbitraje documental.",
+    "convencion": "R2(x)=redondeo al centimo, empate hacia arriba en valores no negativos; anclajes publicados preservados.",
+    "seleccion": "Casos con base_liquidable_ahorro > 0. Por parte, sumandos = escala del ahorro (desglose.escalas.ahorro_estatal / ahorro_autonomico) y, hasta 2014, complemento_ahorro_2012_14; minoracion = minimo_ahorro_estatal / minimo_ahorro_autonomico desde 2015. Importes = euros del banco × 100. empates = aplicaciones cuyo (base_euros, marginal, sin_redondear_euros) figura en modelo100.empates_en_escalas. cuota = suma de sumandos menos minoracion, la operación impresa en el modelo (463 = 460 + 462; 0540 = 0536 - 0538)."
+  },
+  "casos": [
+    {
+      "id": "N001",
+      "ejercicio": 2014,
+      "territorio": "Castilla y León",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 3000100,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [254925, 89100],
+          "minoracion": null,
+          "cuota": 344025
+        },
+        "autonomico": {
+          "sumandos": [254925],
+          "minoracion": null,
+          "cuota": 254925
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N002",
+      "ejercicio": 2025,
+      "territorio": "Andalucía",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 600000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 579000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [57000],
+          "minoracion": 52725,
+          "cuota": 4275
+        },
+        "autonomico": {
+          "sumandos": [57000],
+          "minoracion": 55005,
+          "cuota": 1995
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N003",
+      "ejercicio": 2013,
+      "territorio": "Madrid",
+      "estado": "condicionado_al_desempate",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 3000000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 1269900,
+          "autonomico": 1306620
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [175661, 57204],
+          "minoracion": null,
+          "cuota": 232865
+        },
+        "autonomico": {
+          "sumandos": [171805],
+          "minoracion": null,
+          "cuota": 171805
+        }
+      },
+      "empates": ["estatal.sumandos.0"]
+    },
+    {
+      "id": "N005",
+      "ejercicio": 2014,
+      "territorio": "Castilla-La Mancha",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 634800,
+        "baseLiquidableAhorroCentimos": 700000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [67500, 16000],
+          "minoracion": null,
+          "cuota": 83500
+        },
+        "autonomico": {
+          "sumandos": [67500],
+          "minoracion": null,
+          "cuota": 67500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N011",
+      "ejercicio": 2025,
+      "territorio": "Castilla-La Mancha",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 500000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [47500],
+          "minoracion": 47500,
+          "cuota": 0
+        },
+        "autonomico": {
+          "sumandos": [47500],
+          "minoracion": 47500,
+          "cuota": 0
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N016",
+      "ejercicio": 2025,
+      "territorio": "Castilla-La Mancha",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 600000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [57000],
+          "minoracion": 52725,
+          "cuota": 4275
+        },
+        "autonomico": {
+          "sumandos": [57000],
+          "minoracion": 52725,
+          "cuota": 4275
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N018",
+      "ejercicio": 2025,
+      "territorio": "Castilla-La Mancha",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 1000000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [99000],
+          "minoracion": 52725,
+          "cuota": 46275
+        },
+        "autonomico": {
+          "sumandos": [99000],
+          "minoracion": 52725,
+          "cuota": 46275
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N019",
+      "ejercicio": 2014,
+      "territorio": "Castilla-La Mancha",
+      "estado": "condicionado_al_desempate",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 1000000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 606900,
+          "autonomico": 606900
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [37345, 7862],
+          "minoracion": null,
+          "cuota": 45207
+        },
+        "autonomico": {
+          "sumandos": [37345],
+          "minoracion": null,
+          "cuota": 37345
+        }
+      },
+      "empates": ["estatal.sumandos.0", "autonomico.sumandos.0"]
+    },
+    {
+      "id": "N020",
+      "ejercicio": 2025,
+      "territorio": "Aragón",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 600000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [57000],
+          "minoracion": 52725,
+          "cuota": 4275
+        },
+        "autonomico": {
+          "sumandos": [57000],
+          "minoracion": 52725,
+          "cuota": 4275
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N021",
+      "ejercicio": 2025,
+      "territorio": "Castilla-La Mancha",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 600000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [57000],
+          "minoracion": 52725,
+          "cuota": 4275
+        },
+        "autonomico": {
+          "sumandos": [57000],
+          "minoracion": 52725,
+          "cuota": 4275
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N022",
+      "ejercicio": 2025,
+      "territorio": "Castilla-La Mancha",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 0,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 28500,
+          "cuota": 0
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 28500,
+          "cuota": 0
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N028",
+      "ejercicio": 2012,
+      "territorio": "Andalucía",
+      "estado": "condicionado_al_desempate",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 30000,
+        "baseLiquidableAhorroCentimos": 650000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [15666, 3298],
+          "minoracion": null,
+          "cuota": 18964
+        },
+        "autonomico": {
+          "sumandos": [15666],
+          "minoracion": null,
+          "cuota": 15666
+        }
+      },
+      "empates": ["estatal.sumandos.0", "autonomico.sumandos.0"]
+    },
+    {
+      "id": "N032",
+      "ejercicio": 2012,
+      "territorio": "Cantabria",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 400000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [38000, 8000],
+          "minoracion": null,
+          "cuota": 46000
+        },
+        "autonomico": {
+          "sumandos": [38000],
+          "minoracion": null,
+          "cuota": 38000
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N033",
+      "ejercicio": 2012,
+      "territorio": "Castilla-La Mancha",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 900005,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [88501, 24000],
+          "minoracion": null,
+          "cuota": 112501
+        },
+        "autonomico": {
+          "sumandos": [88501],
+          "minoracion": null,
+          "cuota": 88501
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N036",
+      "ejercicio": 2013,
+      "territorio": "Canarias",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 30000,
+        "baseLiquidableAhorroCentimos": 650001,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [15666, 3298],
+          "minoracion": null,
+          "cuota": 18964
+        },
+        "autonomico": {
+          "sumandos": [15666],
+          "minoracion": null,
+          "cuota": 15666
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N040",
+      "ejercicio": 2013,
+      "territorio": "Cataluña",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1800000,
+        "baseLiquidableAhorroCentimos": 400000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [38000, 8000],
+          "minoracion": null,
+          "cuota": 46000
+        },
+        "autonomico": {
+          "sumandos": [38000],
+          "minoracion": null,
+          "cuota": 38000
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N041",
+      "ejercicio": 2013,
+      "territorio": "Extremadura",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 902715,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [88785, 24109],
+          "minoracion": null,
+          "cuota": 112894
+        },
+        "autonomico": {
+          "sumandos": [88785],
+          "minoracion": null,
+          "cuota": 88785
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N044",
+      "ejercicio": 2014,
+      "territorio": "Illes Balears",
+      "estado": "condicionado_al_desempate",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 30000,
+        "baseLiquidableAhorroCentimos": 650000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [15666, 3298],
+          "minoracion": null,
+          "cuota": 18964
+        },
+        "autonomico": {
+          "sumandos": [15666],
+          "minoracion": null,
+          "cuota": 15666
+        }
+      },
+      "empates": ["estatal.sumandos.0", "autonomico.sumandos.0"]
+    },
+    {
+      "id": "N048",
+      "ejercicio": 2014,
+      "territorio": "Madrid",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1800000,
+        "baseLiquidableAhorroCentimos": 400000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [38000, 8000],
+          "minoracion": null,
+          "cuota": 46000
+        },
+        "autonomico": {
+          "sumandos": [38000],
+          "minoracion": null,
+          "cuota": 38000
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N049",
+      "ejercicio": 2014,
+      "territorio": "Murcia",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 905425,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 515100,
+          "autonomico": 515100
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [89070, 24217],
+          "minoracion": null,
+          "cuota": 113287
+        },
+        "autonomico": {
+          "sumandos": [89070],
+          "minoracion": null,
+          "cuota": 89070
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N052",
+      "ejercicio": 2015,
+      "territorio": "Madrid",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650001,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [65500],
+          "minoracion": 47500,
+          "cuota": 18000
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N056",
+      "ejercicio": 2015,
+      "territorio": "Comunitat Valenciana",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 360000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [34200],
+          "minoracion": 0,
+          "cuota": 34200
+        },
+        "autonomico": {
+          "sumandos": [36000],
+          "minoracion": 0,
+          "cuota": 36000
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N057",
+      "ejercicio": 2015,
+      "territorio": "Ceuta",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 908135,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [89354],
+          "minoracion": 0,
+          "cuota": 89354
+        },
+        "autonomico": {
+          "sumandos": [93895],
+          "minoracion": 0,
+          "cuota": 93895
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N060",
+      "ejercicio": 2016,
+      "territorio": "Asturias",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N064",
+      "ejercicio": 2016,
+      "territorio": "Andalucía",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 340000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [32300],
+          "minoracion": 0,
+          "cuota": 32300
+        },
+        "autonomico": {
+          "sumandos": [32300],
+          "minoracion": 0,
+          "cuota": 32300
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N065",
+      "ejercicio": 2016,
+      "territorio": "Aragón",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 910845,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [89639],
+          "minoracion": 0,
+          "cuota": 89639
+        },
+        "autonomico": {
+          "sumandos": [89639],
+          "minoracion": 0,
+          "cuota": 89639
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N068",
+      "ejercicio": 2017,
+      "territorio": "Galicia",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650001,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N072",
+      "ejercicio": 2017,
+      "territorio": "Illes Balears",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 320000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [30400],
+          "minoracion": 0,
+          "cuota": 30400
+        },
+        "autonomico": {
+          "sumandos": [30400],
+          "minoracion": 0,
+          "cuota": 30400
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N073",
+      "ejercicio": 2017,
+      "territorio": "Canarias",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 913555,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [89923],
+          "minoracion": 0,
+          "cuota": 89923
+        },
+        "autonomico": {
+          "sumandos": [89923],
+          "minoracion": 0,
+          "cuota": 89923
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N076",
+      "ejercicio": 2018,
+      "territorio": "Comunitat Valenciana",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N080",
+      "ejercicio": 2018,
+      "territorio": "Castilla-La Mancha",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N081",
+      "ejercicio": 2018,
+      "territorio": "Castilla y León",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 916265,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [90208],
+          "minoracion": 0,
+          "cuota": 90208
+        },
+        "autonomico": {
+          "sumandos": [90208],
+          "minoracion": 0,
+          "cuota": 90208
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N084",
+      "ejercicio": 2019,
+      "territorio": "Cataluña",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650001,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N088",
+      "ejercicio": 2019,
+      "territorio": "Extremadura",
+      "estado": "condicionado_ver_escenarios",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N089",
+      "ejercicio": 2019,
+      "territorio": "Galicia",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 918975,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [90492],
+          "minoracion": 0,
+          "cuota": 90492
+        },
+        "autonomico": {
+          "sumandos": [90492],
+          "minoracion": 0,
+          "cuota": 90492
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N092",
+      "ejercicio": 2020,
+      "territorio": "La Rioja",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N096",
+      "ejercicio": 2020,
+      "territorio": "Murcia",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N097",
+      "ejercicio": 2020,
+      "territorio": "La Rioja",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 921685,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [90777],
+          "minoracion": 0,
+          "cuota": 90777
+        },
+        "autonomico": {
+          "sumandos": [90777],
+          "minoracion": 0,
+          "cuota": 90777
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N100",
+      "ejercicio": 2021,
+      "territorio": "Andalucía",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650001,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N104",
+      "ejercicio": 2021,
+      "territorio": "Ceuta",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N105",
+      "ejercicio": 2021,
+      "territorio": "Melilla",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 924395,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [91061],
+          "minoracion": 0,
+          "cuota": 91061
+        },
+        "autonomico": {
+          "sumandos": [91061],
+          "minoracion": 0,
+          "cuota": 91061
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N108",
+      "ejercicio": 2022,
+      "territorio": "Canarias",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N112",
+      "ejercicio": 2022,
+      "territorio": "Aragón",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N113",
+      "ejercicio": 2022,
+      "territorio": "Asturias",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 927105,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [91346],
+          "minoracion": 0,
+          "cuota": 91346
+        },
+        "autonomico": {
+          "sumandos": [91346],
+          "minoracion": 0,
+          "cuota": 91346
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N116",
+      "ejercicio": 2023,
+      "territorio": "Illes Balears",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650001,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N120",
+      "ejercicio": 2023,
+      "territorio": "Canarias",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N121",
+      "ejercicio": 2023,
+      "territorio": "Cantabria",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 929815,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [91631],
+          "minoracion": 0,
+          "cuota": 91631
+        },
+        "autonomico": {
+          "sumandos": [91631],
+          "minoracion": 0,
+          "cuota": 91631
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N124",
+      "ejercicio": 2024,
+      "territorio": "Madrid",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 595665
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 48988,
+          "cuota": 13262
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N128",
+      "ejercicio": 2024,
+      "territorio": "Castilla y León",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N129",
+      "ejercicio": 2024,
+      "territorio": "Cataluña",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 932525,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [91915],
+          "minoracion": 0,
+          "cuota": 91915
+        },
+        "autonomico": {
+          "sumandos": [91915],
+          "minoracion": 0,
+          "cuota": 91915
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N132",
+      "ejercicio": 2025,
+      "territorio": "Asturias",
+      "estado": "condicionado_al_desempate",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650001,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 610500
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 50398,
+          "cuota": 11852
+        }
+      },
+      "empates": ["autonomico.minoracion"]
+    },
+    {
+      "id": "N136",
+      "ejercicio": 2025,
+      "territorio": "Galicia",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 578900
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N137",
+      "ejercicio": 2025,
+      "territorio": "Madrid",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 935235,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 595665
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [92200],
+          "minoracion": 0,
+          "cuota": 92200
+        },
+        "autonomico": {
+          "sumandos": [92200],
+          "minoracion": 0,
+          "cuota": 92200
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N140",
+      "ejercicio": 2026,
+      "territorio": "Galicia",
+      "estado": "norma_al_corte_modelo_pendiente",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 80000,
+        "baseLiquidableAhorroCentimos": 650000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 578900
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [62250],
+          "minoracion": 45125,
+          "cuota": 17125
+        },
+        "autonomico": {
+          "sumandos": [62250],
+          "minoracion": 47396,
+          "cuota": 14854
+        }
+      },
+      "empates": ["autonomico.minoracion"]
+    },
+    {
+      "id": "N144",
+      "ejercicio": 2026,
+      "territorio": "La Rioja",
+      "estado": "condicionado_ver_escenarios",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 1500000,
+        "baseLiquidableAhorroCentimos": 300000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        },
+        "autonomico": {
+          "sumandos": [28500],
+          "minoracion": 0,
+          "cuota": 28500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N145",
+      "ejercicio": 2026,
+      "territorio": "Comunitat Valenciana",
+      "estado": "norma_al_corte_modelo_pendiente",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 2800000,
+        "baseLiquidableAhorroCentimos": 937945,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 610500
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [92484],
+          "minoracion": 0,
+          "cuota": 92484
+        },
+        "autonomico": {
+          "sumandos": [92484],
+          "minoracion": 0,
+          "cuota": 92484
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N147",
+      "ejercicio": 2023,
+      "territorio": "La Rioja",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 700000,
+        "baseLiquidableAhorroCentimos": 700000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 555000
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [67500],
+          "minoracion": 0,
+          "cuota": 67500
+        },
+        "autonomico": {
+          "sumandos": [67500],
+          "minoracion": 0,
+          "cuota": 67500
+        }
+      },
+      "empates": []
+    },
+    {
+      "id": "N148",
+      "ejercicio": 2025,
+      "territorio": "Canarias",
+      "estado": "cotejado_con_convencion_de_redondeo",
+      "hechos": {
+        "baseLiquidableGeneralCentimos": 700000,
+        "baseLiquidableAhorroCentimos": 700000,
+        "minimoPersonalYFamiliarCentimos": {
+          "estatal": 555000,
+          "autonomico": 560600
+        }
+      },
+      "esperado": {
+        "estatal": {
+          "sumandos": [67500],
+          "minoracion": 0,
+          "cuota": 67500
+        },
+        "autonomico": {
+          "sumandos": [67500],
+          "minoracion": 0,
+          "cuota": 67500
+        }
+      },
+      "empates": []
+    }
+  ]
+}

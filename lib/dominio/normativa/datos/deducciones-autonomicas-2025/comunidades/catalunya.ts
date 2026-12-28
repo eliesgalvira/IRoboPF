@@ -262,7 +262,7 @@ export const CATALUNYA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 314 a 328.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [314, 328],
+    [319, 320],
     [
       "cataluna_donativos_lengua_catalana_occitana:importe",
       "cataluna_donativos_lengua_catalana_occitana:cumple",
@@ -283,7 +283,7 @@ export const CATALUNYA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 314 a 328.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [314, 328],
+    [320, 321],
     ["cataluna_donativos_idi:importe", "cataluna_donativos_idi:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -305,7 +305,7 @@ export const CATALUNYA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 314 a 328.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [314, 328],
+    [321],
     [
       "cataluna_donaciones_medio_ambiente_patrimonio_natural:importe",
       "cataluna_donaciones_medio_ambiente_patrimonio_natural:cumple",
@@ -326,7 +326,7 @@ export const CATALUNYA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 314 a 328.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [314, 328],
+    [321, 322, 323],
     ["cataluna_angel_inversor:importe", "cataluna_angel_inversor:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -348,7 +348,7 @@ export const CATALUNYA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 314 a 328.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [314, 328],
+    [328, 329],
     [
       "cataluna_tramo_autonomico_inversion_vivienda_habitual:importe",
       "cataluna_tramo_autonomico_inversion_vivienda_habitual:cumple",

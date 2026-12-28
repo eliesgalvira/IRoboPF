@@ -1,0 +1,330 @@
+/* ───────── Auditar: la hoja ───────── */
+/* El nombre de quien declara pasa a dos líneas si no cabe: nunca se corta. */
+.hoja.modo-auditar .col-nombre {
+  min-width: 0;
+}
+.hoja.modo-auditar .fila.origen {
+  background: var(--sello-fondo);
+}
+.hoja.modo-auditar .fila.origen .rot-txt {
+  color: var(--sello);
+  font-weight: 600;
+}
+.hoja.modo-auditar .fila.origen .c2 .num {
+  border-color: var(--sello);
+  color: var(--sello);
+  font-weight: 600;
+  background: var(--sup);
+}
+.hoja.modo-auditar .fila.origen .c3 .num {
+  color: var(--sello);
+  font-weight: 600;
+}
+.hoja.modo-auditar .fila.arrastre .c2 .num {
+  color: var(--tinta);
+}
+.hoja.modo-auditar .fila.arrastre .c3 .num {
+  color: var(--tinta-2);
+}
+.hoja.modo-auditar .fila.igual .c2 .num {
+  color: var(--tinta-3);
+}
+
+/* ───────── Auditar: la lente ───────── */
+.lente--traer {
+  display: grid;
+}
+.diag-ojo {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sello);
+}
+.diag-nombre {
+  margin-top: 8px;
+  color: var(--tinta);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.diag-nombre > span {
+  min-width: 0;
+}
+
+.frente {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px 14px;
+  align-items: baseline;
+  margin: 0;
+}
+.frente > div {
+  display: contents;
+}
+.frente dd {
+  margin: 0;
+}
+/* Con poco ancho parte antes el nombre que la nota: ninguna palabra pisa la cifra. */
+.frente .quien {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.frente .nota {
+  font-size: 12.5px;
+  color: var(--tinta-3);
+}
+.frente .res {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.frente .ext .res,
+.frente .ext .quien {
+  color: var(--sello);
+}
+
+.hipotesis {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.hipo h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.hipo-n {
+  flex: none;
+  font: 600 11px var(--mono);
+  color: var(--sello);
+}
+.hipo > p {
+  margin: 0 0 10px;
+  line-height: 1.7;
+  color: var(--tinta-2);
+  text-wrap: pretty;
+}
+.hipo-revisar {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--tinta-2);
+}
+.hipo-revisar li + li {
+  margin-top: 4px;
+}
+.hipo .l-nota {
+  margin: 0 0 12px;
+}
+
+.codigo {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  align-items: stretch;
+}
+.codigo button {
+  flex: 1;
+  min-width: 3px;
+  padding: 0;
+  border-radius: 2px;
+  background: var(--linea-2);
+  transition: transform 0.15s;
+}
+.codigo button:hover {
+  transform: scaleY(1.25);
+}
+.codigo button.o {
+  background: var(--sello);
+}
+.codigo button.a {
+  background: var(--sello-suave);
+}
+.codigo button.sel {
+  box-shadow: inset 0 -3px 0 var(--azul);
+}
+.codigo button:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+.codigo-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+.codigo-pie span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.codigo-pie i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--linea-2);
+}
+.codigo-pie .o i {
+  background: var(--sello);
+}
+.codigo-pie .a i {
+  background: var(--sello-suave);
+  box-shadow: inset 0 0 0 1px var(--sello-carril);
+}
+.codigo-pie .codigo-total i {
+  display: none;
+}
+.codigo-pie b {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.efecto {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0;
+  text-align: left;
+}
+.efecto b {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.efecto span {
+  color: var(--tinta-2);
+}
+.efecto:hover b {
+  color: var(--azul);
+}
+
+.nota-audit {
+  padding: 14px 26px 0;
+}
+.nota-audit .l-nota:first-child {
+  margin-top: 0;
+}
+.nota-audit-tit {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.nota-audit .codigo {
+  margin-top: 16px;
+}
+.nota-audit .audit-acciones {
+  padding: 18px 0 0;
+}
+.nota-audit .sello {
+  color: var(--sello);
+  font-weight: 600;
+}
+.arrastra {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--tinta-2);
+}
+.chip--sello {
+  --vc: var(--sello-linea);
+  --vf: var(--sello-fondo);
+  --vt: var(--sello);
+  font-family: var(--sans);
+  font-size: 13px;
+}
+
+.audit-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ───────── Traer una declaración ───────── */
+.traer {
+  margin: auto;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding: 30px;
+}
+.traer-zona {
+  border: 1.5px dashed var(--linea-2);
+  border-radius: 14px;
+  padding: 38px 26px;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.traer-zona.sobre {
+  border-color: var(--azul);
+  background: var(--azul-fondo);
+}
+.traer h2 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 14px 0 6px;
+}
+.traer p {
+  margin: 0 0 20px;
+  color: var(--tinta-2);
+  text-wrap: balance;
+}
+.traer-icono {
+  display: block;
+  margin: 0 auto;
+  color: var(--tinta-3);
+}
+.traer-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.traer-acciones .boton {
+  max-width: 100%;
+  white-space: normal;
+}
+/* Con la lente estrecha, la zona ahorra márgenes antes que partir los botones. */
+@media (max-width: 1199px) {
+  .traer {
+    padding: 16px;
+  }
+  .traer-zona {
+    padding: 30px 16px;
+  }
+}
+.traer .traer-nota {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  color: var(--tinta-3);
+}
+.traer .aviso {
+  margin: 16px 0 0;
+  text-align: left;
+}
+
+/*
+ * Con el dedo, la tira gana alto de blanco táctil. Cada casilla sigue siendo
+ * estrecha: la tira es el resumen, y cada casilla se alcanza también en la
+ * hoja y en «Lo que arrastra».
+ */
+@media (pointer: coarse) {
+  .codigo {
+    height: 44px;
+  }
+}

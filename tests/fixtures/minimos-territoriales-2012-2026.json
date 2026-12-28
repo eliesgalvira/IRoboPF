@@ -1,0 +1,443 @@
+{
+  "procedencia": {
+    "archivo": "tarifas-y-minimos-2012-2026.json",
+    "sha256": "7b1f2e8c257b3f5f305af54461b23fa3860b458c786c0518d8678300785ffb22",
+    "manifiesto": {
+      "archivo": "SHA256SUMS.txt",
+      "sha256": "7bba92f2f2138232ea7579d9ce5fc83dcd2765b435b078e6930c9cd5690e692d"
+    },
+    "corte": "2026-11-29",
+    "unidad": "Euros. Vector en el orden de orden_minimos.",
+    "orden": [
+      "contribuyente.general",
+      "contribuyente.adicional_mayor65",
+      "contribuyente.adicional_mayor75",
+      "descendientes.primero",
+      "descendientes.segundo",
+      "descendientes.tercero",
+      "descendientes.cuarto_y_siguientes",
+      "descendientes.adicional_menor3",
+      "ascendientes.mayor65_o_discapacidad",
+      "ascendientes.adicional_mayor75",
+      "discapacidad.contribuyente.grado33",
+      "discapacidad.contribuyente.grado65",
+      "discapacidad.contribuyente.asistencia",
+      "discapacidad.descendiente.grado33",
+      "discapacidad.descendiente.grado65",
+      "discapacidad.descendiente.asistencia",
+      "discapacidad.ascendiente.grado33",
+      "discapacidad.ascendiente.grado65",
+      "discapacidad.ascendiente.asistencia"
+    ],
+    "seleccion": "Las 270 celdas (17 territorios y el Estado, 2012-2026): vector de mínimos y variantes con vector propio (devengo anterior) o mínimo general condicionado.",
+    "comando": "jq --arg sha <sha256 del archivo> --rawfile filtro <este filtro> -f <este filtro> tarifas-y-minimos-2012-2026.json; filtro: {\n  procedencia: {\n    archivo: \"tarifas-y-minimos-2012-2026.json\",\n    sha256: $sha,\n    manifiesto: {archivo: \"SHA256SUMS.txt\", sha256: \"7bba92f2f2138232ea7579d9ce5fc83dcd2765b435b078e6930c9cd5690e692d\"},\n    corte: .corte,\n    unidad: \"Euros. Vector en el orden de orden_minimos.\",\n    orden: .orden_minimos,\n    seleccion: \"Las 270 celdas (17 territorios y el Estado, 2012-2026): vector de mínimos y variantes con vector propio (devengo anterior) o mínimo general condicionado.\",\n    comando: (\"jq --arg sha <sha256 del archivo> --rawfile filtro <este filtro> -f <este filtro> tarifas-y-minimos-2012-2026.json; filtro: \" + $filtro)\n  },\n  celdas: [\n    .celdas[]\n    | {\n        ejercicio,\n        territorio,\n        estado: .minimos.estado_verificacion,\n        vector: .minimos.vector,\n        variantes: [.minimos.particularidades[]? | objects | select(has(\"vector\") or has(\"contribuyente_general\"))]\n      }\n  ]\n}\n",
+    "compactacion": {
+      "descripcion": "Las mismas 270 celdas, agrupadas por vector distinto: cada vector aparece una vez con las celdas que lo usan. Las variantes conservan su celda.",
+      "sha256Previo": "b4f4b977f0addf5ca65350c353ca03899b81c54299c5f8c8f736db1cfd1a692f",
+      "comando": "jq --arg previo <sha256 del fichero de 270 celdas> --rawfile filtro <este filtro> -f <este filtro> minimos-territoriales-2012-2026.json; filtro: {\n  procedencia: (.procedencia + {\n    compactacion: {\n      descripcion: \"Las mismas 270 celdas, agrupadas por vector distinto: cada vector aparece una vez con las celdas que lo usan. Las variantes conservan su celda.\",\n      sha256Previo: $previo,\n      comando: (\"jq --arg previo <sha256 del fichero de 270 celdas> --rawfile filtro <este filtro> -f <este filtro> minimos-territoriales-2012-2026.json; filtro: \" + $filtro)\n    }\n  }),\n  vectores: [\n    .celdas\n    | group_by(.vector)[]\n    | {vector: .[0].vector, celdas: map({territorio, ejercicio, estado}) | sort_by(.ejercicio, .territorio)}\n  ] | sort_by(.celdas[0].ejercicio, .celdas[0].territorio),\n  variantes: [.celdas[] | select(.variantes | length > 0) | {territorio, ejercicio, variantes}]\n}\n"
+    }
+  },
+  "vectores": [
+    {
+      "vector": [5151, 918, 1122, 1836, 2040, 3672, 4182, 2244, 918, 1122, 2316, 7038, 2316, 2316, 7038, 2316, 2316, 7038, 2316],
+      "celdas": [
+        { "territorio": "Andalucía", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2014, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2014, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5151, 918, 1122, 1836, 2040, 4039.2, 4600.2, 2244, 918, 1122, 2316, 7038, 2316, 2316, 7038, 2316, 2316, 7038, 2316],
+      "celdas": [
+        { "territorio": "Madrid", "ejercicio": 2012, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2013, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2014, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5151, 918, 1122, 2000, 2200, 3900, 4450, 2400, 970, 1200, 2400, 7200, 2400, 2400, 7200, 2400, 2400, 7200, 2400],
+      "celdas": [
+        { "territorio": "Cantabria", "ejercicio": 2014, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5151, 918, 1122, 1927.8, 2142, 3855.6, 4391.1, 2356.2, 918, 1122, 2316, 7038, 2316, 2316, 7038, 2316, 2316, 7038, 2316],
+      "celdas": [
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2014, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5550, 1150, 1400, 2400, 2700, 4000, 4500, 2800, 1150, 1400, 3000, 9000, 3000, 3000, 9000, 3000, 3000, 9000, 3000],
+      "celdas": [
+        { "territorio": "Andalucía", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Aragón", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Cantabria", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Castilla y León", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Castilla-La Mancha", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Cataluña", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Ceuta", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Estado", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Extremadura", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Melilla", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Región de Murcia", "ejercicio": 2026, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5550, 1820, 1540, 2400, 2700, 4400, 4950, 2800, 1150, 1400, 3300, 9900, 3300, 3300, 9900, 3300, 3300, 9900, 3300],
+      "celdas": [
+        { "territorio": "Illes Balears", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2022, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5550, 1150, 1400, 2400, 2700, 4400, 4950, 2800, 1150, 1400, 3000, 9000, 3000, 3000, 9000, 3000, 3000, 9000, 3000],
+      "celdas": [
+        { "territorio": "Madrid", "ejercicio": 2015, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2016, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2017, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2021, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5550, 1150, 1400, 2400, 2700, 4000, 4500, 2800, 1150, 1400, 3000, 9000, 3000, 3300, 9900, 3000, 3000, 9000, 3000],
+      "celdas": [
+        { "territorio": "La Rioja", "ejercicio": 2018, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2019, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2020, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2021, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "La Rioja", "ejercicio": 2026, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5790, 1200, 1460, 2510, 2820, 4170, 4700, 2920, 1200, 1460, 3130, 9390, 3130, 3130, 9390, 3130, 3130, 9390, 3130],
+      "celdas": [
+        { "territorio": "Andalucía", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Andalucía", "ejercicio": 2026, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [6105, 1265, 1540, 2640, 2970, 4400, 4950, 3080, 1265, 1540, 3300, 9900, 3300, 3300, 9900, 3300, 3300, 9900, 3300],
+      "celdas": [
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Asturias", "ejercicio": 2026, "estado": "verificado" },
+        { "territorio": "Comunitat Valenciana", "ejercicio": 2026, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5789, 1199, 1460, 2503, 2816, 4172, 4694, 2920, 1199, 1460, 3129, 9387, 3129, 3129, 9387, 3129, 3129, 9387, 3129],
+      "celdas": [
+        { "territorio": "Galicia", "ejercicio": 2022, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Galicia", "ejercicio": 2026, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5777.55, 1197.15, 1457.4, 2498.4, 2810.7, 4400, 4950, 2914.8, 1197.15, 1457.4, 3123, 9369, 3123, 3123, 9369, 3123, 3123, 9369, 3123],
+      "celdas": [
+        { "territorio": "Madrid", "ejercicio": 2022, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5550, 1820, 1540, 2400, 2970, 4400, 4950, 2800, 1265, 1540, 3300, 9900, 3300, 3300, 9900, 3300, 3300, 9900, 3300],
+      "celdas": [
+        { "territorio": "Illes Balears", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Illes Balears", "ejercicio": 2026, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5956.65, 1234.26, 1502.58, 2575.85, 2897.83, 4400, 4950, 3005.16, 1234.26, 1502.58, 3219.81, 9659.44, 3219.81, 3219.81, 9659.44, 3219.81, 3219.81, 9659.44, 3219.81],
+      "celdas": [
+        { "territorio": "Madrid", "ejercicio": 2023, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Madrid", "ejercicio": 2026, "estado": "verificado" }
+      ]
+    },
+    {
+      "vector": [5606, 1162, 1414, 2424, 2727, 4040, 4545, 2828, 1162, 1414, 3030, 9090, 3030, 3030, 9090, 3030, 3030, 9090, 3030],
+      "celdas": [
+        { "territorio": "Canarias", "ejercicio": 2024, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2025, "estado": "verificado" },
+        { "territorio": "Canarias", "ejercicio": 2026, "estado": "verificado" }
+      ]
+    }
+  ],
+  "variantes": [
+    {
+      "territorio": "Cataluña",
+      "ejercicio": 2020,
+      "variantes": [
+        {
+          "contribuyente_general": 6105,
+          "cuando": "suma de las bases liquidables general y del ahorro <= 12450 euros",
+          "aplicable": true,
+          "anulacion": "STC 186/2021; no revisar obligaciones devengadas de 2020"
+        }
+      ]
+    },
+    {
+      "territorio": "Cataluña",
+      "ejercicio": 2021,
+      "variantes": [
+        {
+          "contribuyente_general": 6105,
+          "cuando": "suma de las bases liquidables general y del ahorro <= 12450 euros",
+          "aplicable": false,
+          "anulacion": "STC 186/2021; no revisar obligaciones devengadas de 2020"
+        }
+      ]
+    },
+    {
+      "territorio": "Comunitat Valenciana",
+      "ejercicio": 2022,
+      "variantes": [
+        {
+          "condicion": "fallecimiento antes28-10-2022",
+          "vector": [5550, 1150, 1400, 2400, 2700, 4000, 4500, 2800, 1150, 1400, 3000, 9000, 3000, 3000, 9000, 3000, 3000, 9000, 3000]
+        }
+      ]
+    },
+    {
+      "territorio": "Illes Balears",
+      "ejercicio": 2023,
+      "variantes": [
+        {
+          "condicion": "fallecimiento antes26-11-2023",
+          "vector": [5550, 1820, 1540, 2400, 2700, 4400, 4950, 2800, 1150, 1400, 3300, 9900, 3300, 3300, 9900, 3300, 3300, 9900, 3300]
+        }
+      ]
+    },
+    {
+      "territorio": "Asturias",
+      "ejercicio": 2025,
+      "variantes": [
+        {
+          "condicion": "fallecimiento antes03-12-2025",
+          "vector": [5550, 1150, 1400, 2400, 2700, 4000, 4500, 2800, 1150, 1400, 3000, 9000, 3000, 3000, 9000, 3000, 3000, 9000, 3000]
+        }
+      ]
+    }
+  ]
+}

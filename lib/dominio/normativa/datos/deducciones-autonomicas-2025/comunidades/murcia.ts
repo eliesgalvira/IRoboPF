@@ -60,57 +60,60 @@ export const MURCIA_GASTOS_VETERINARIOS_2025 = fichaImplementada(
 )
 
 export const MURCIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
-  fichaImplementadaFormula("murcia_vivienda_jovenes_hasta_40", [439, 480]),
+  fichaImplementadaFormula("murcia_vivienda_jovenes_hasta_40", [439, 440, 441]),
   fichaImplementadaFormula(
     "murcia_donativos_patrimonio_cultural_actividades",
-    [439, 480]
+    [441, 442, 443]
   ),
   fichaImplementadaFormula(
     "murcia_donativos_investigacion_biosanitaria",
-    [439, 480]
+    [443, 444]
   ),
   fichaImplementadaFormula(
     "murcia_donaciones_bienes_patrimonio_cultural",
-    [439, 480]
+    [444, 445, 446]
   ),
-  fichaImplementadaFormula("murcia_dispositivos_ahorro_agua", [439, 480]),
+  fichaImplementadaFormula("murcia_dispositivos_ahorro_agua", [448, 449]),
   fichaImplementadaFormula(
     "murcia_instalaciones_recursos_energeticos_renovables",
-    [439, 480]
+    [449, 450, 451]
   ),
   fichaImplementadaFormula(
     "murcia_inversion_entidades_nuevas_reciente_creacion",
-    [439, 480]
+    [451, 452, 453]
   ),
-  fichaImplementadaFormula("murcia_inversion_mab", [439, 480]),
-  fichaImplementadaFormula("murcia_material_escolar_libros_texto", [439, 480]),
-  fichaImplementadaFormula("murcia_nacimiento_adopcion", [439, 480]),
-  fichaImplementadaFormula("murcia_contribuyentes_discapacidad", [439, 480]),
-  fichaImplementadaFormula("murcia_conciliacion", [439, 480]),
+  fichaImplementadaFormula("murcia_inversion_mab", [453, 454, 455]),
+  fichaImplementadaFormula("murcia_material_escolar_libros_texto", [455, 456]),
+  fichaImplementadaFormula("murcia_nacimiento_adopcion", [456, 457]),
+  fichaImplementadaFormula("murcia_contribuyentes_discapacidad", [457]),
+  fichaImplementadaFormula("murcia_conciliacion", [457, 458, 459, 460]),
   fichaImplementadaFormula(
     "murcia_acogimiento_mayores_65_discapacidad",
-    [439, 480]
+    [460, 461]
   ),
-  fichaImplementadaFormula("murcia_mujeres_trabajadoras", [439, 480]),
+  fichaImplementadaFormula("murcia_mujeres_trabajadoras", [462, 463, 464]),
   fichaImplementadaFormula(
     "murcia_nueva_vivienda_o_ampliacion_familias_numerosas",
-    [439, 480]
+    [464, 465]
   ),
-  fichaImplementadaFormula("murcia_familia_monoparental", [439, 480]),
-  fichaImplementadaFormula("murcia_ensenanza_idiomas", [439, 480]),
-  fichaImplementadaFormula("murcia_acceso_internet", [439, 480]),
-  fichaImplementadaFormula("murcia_vehiculos_electricos", [439, 480]),
-  fichaImplementadaFormula("murcia_recarga_vehiculos_electricos", [439, 480]),
+  fichaImplementadaFormula("murcia_familia_monoparental", [466, 467]),
+  fichaImplementadaFormula("murcia_ensenanza_idiomas", [467]),
+  fichaImplementadaFormula("murcia_acceso_internet", [468, 469]),
+  fichaImplementadaFormula("murcia_vehiculos_electricos", [469, 470, 471, 472]),
+  fichaImplementadaFormula(
+    "murcia_recarga_vehiculos_electricos",
+    [472, 473, 474]
+  ),
   fichaImplementadaFormula(
     "murcia_cristales_lentes_soluciones_limpieza",
-    [439, 480]
+    [474, 475]
   ),
-  fichaImplementadaFormula("murcia_deporte_actividades_saludables", [439, 480]),
-  fichaImplementadaFormula("murcia_enfermedades_raras", [439, 480]),
-  fichaImplementadaFormula("murcia_inversion_economia_social", [439, 480]),
+  fichaImplementadaFormula("murcia_deporte_actividades_saludables", [475, 476]),
+  fichaImplementadaFormula("murcia_enfermedades_raras", [476, 477]),
+  fichaImplementadaFormula("murcia_inversion_economia_social", [477, 478]),
   fichaImplementadaFormula(
     "murcia_regimen_transitorio_inversion_vivienda_habitual",
-    [439, 480]
+    [479, 480]
   ),
 ] as const satisfies ReadonlyArray<FichaDeduccionAutonomica>
 

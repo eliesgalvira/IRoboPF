@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-100/2025/cuota-estatal/a343523c4ce95f7f7f493e586c6af1fd152d94c827085a3c3e3c097b0a90d8ef",
+  "huella": "a343523c4ce95f7f7f493e586c6af1fd152d94c827085a3c3e3c097b0a90d8ef",
+  "paso": "modelo-100.2025.cuota-estatal.n024",
+  "entidad": "modelo-100/2025/cuota-estatal",
+  "titulo": "Cuota íntegra estatal de la base liquidable general · art. 63.1 LIRPF (N024)",
+  "supuesto": {
+    "id": "N024",
+    "descripcion": "Castilla-La Mancha 2025: aplicación de la escala estatal general a 29.000 € menos escala estatal sobre mínimo de 5.550 €."
+  },
+  "devengo": "2025-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "blg",
+      "etiqueta": "Base liquidable general sometida a gravamen",
+      "valor": "29000",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "paso",
+        "paso": "modelo-100.2025.base-liquidable-general.n024",
+        "salida": "exacto",
+        "ruta": "/procedencia/modelo-100/2025/base-liquidable-general/d4838d2cc5cf5709d1408e5eda356aa5b4129cea0eaafbd29341667400d3a4ca"
+      }
+    },
+    {
+      "id": "minimo",
+      "etiqueta": "Mínimo personal estatal en base general",
+      "valor": "5550",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "paso",
+        "paso": "modelo-100.2025.minimo-contribuyente.n024",
+        "salida": "exacto",
+        "ruta": "/procedencia/modelo-100/2025/minimo-estatal/101e3eb019844b4528a80520d257d574ccfd6880dd300401bb1fd032069bf9b7"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "cuotabase",
+      "descripcion": "Escala general estatal sobre 29.000 € (tramo desde 20.200 €: 2.112,75 € + 15 % del exceso)",
+      "expresion": "2112.75 + (blg - 20200) * 15%",
+      "resultado": "3432.75",
+      "constantes": [
+        {
+          "valor": "2112.75",
+          "literal": "2.112,75",
+          "pasaje": "boe-a-2006-20764.a63.1.2021"
+        },
+        {
+          "valor": "20200",
+          "literal": "20.200,00",
+          "pasaje": "boe-a-2006-20764.a63.1.2021"
+        },
+        {
+          "valor": "15%",
+          "literal": "15,00",
+          "pasaje": "boe-a-2006-20764.a63.1.2021"
+        }
+      ]
+    },
+    {
+      "id": "cuotamin",
+      "descripcion": "Escala general estatal sobre el mínimo personal de 5.550 € (primer tramo al 9,50 %)",
+      "expresion": "minimo * 9.5%",
+      "resultado": "527.25",
+      "constantes": [
+        {
+          "valor": "9.5%",
+          "literal": "9,50",
+          "pasaje": "boe-a-2006-20764.a63.1.2021"
+        }
+      ]
+    },
+    {
+      "id": "cuotaestatal",
+      "descripcion": "Cuota íntegra estatal correspondiente a la base liquidable general",
+      "expresion": "cuotabase - cuotamin",
+      "resultado": "2905.5",
+      "constantes": []
+    }
+  ],
+  "salida": {
+    "exacto": "2905.5",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "La cuota estatal resultante es exactamente 2.905,50 € sin subcéntimos. El resultado exacto (2905.50 €) no presenta subcéntimos, por lo que ambos desempates coinciden en 2905.50 €; el estado de cuantización permanece pendiente al no imprimir el modelo una regla general de desempate.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "2905.50"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "2905.50"
+        }
+      ]
+    },
+    "condicionadoA": []
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Precepto oficial que define el cálculo: Escala general estatal del art. 63.1.1.º LIRPF vigente en 2025.",
+      "pasaje": "boe-a-2006-20764.a63.1.2021"
+    },
+    {
+      "rol": "regla",
+      "nota": "Escala general estatal del art. 63.1.1.º LIRPF vigente en 2025.",
+      "pasaje": "boe-a-2006-20764.a63.1.2021"
+    },
+    {
+      "rol": "vigencia",
+      "nota": "Redacción de la Ley 11/2020 con efectos desde el 1 de enero de 2021.",
+      "pasaje": "boe-a-2006-20764.a63.nota2020"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2006-20764.a63.1.2021",
+      "literal": "1. La parte de la base liquidable general que exceda del importe del mínimo personal y familiar a que se refiere el artículo 56 de esta Ley será gravada de la siguiente forma: 1.º A la base liquidable general se le aplicarán los tipos que se indican en la siguiente escala: Base liquidable – Hasta euros Cuota íntegra – Euros Resto base liquidable – Hasta euros Tipo aplicable – Porcentaje 0,00 0,00 12.450,00 9,50 12.450,00 1.182,75 7.750,00 12,00 20.200,00 2.112,75 15.000,00 15,00 35.200,00 4.362,75 24.800,00 18,50 60.000,00 8.950,75 240.000,00 22,50 300.000,00 62.950,75 En adelante 24,50",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 29003,
+        "fin": 33166,
+        "referencia": "Artículo 63.1.1.º LIRPF (escala general estatal vigente desde 2021, Ley 11/2020)",
+        "version": {
+          "idNorma": "BOE-A-2020-17339",
+          "fechaPublicacion": "2020-12-31",
+          "fechaVigencia": "2021-01-01"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a63",
+      "documento": "0f2c66867d3f7cfda7a02358adaac5e8e595109e83f6396e227e007b77ecca58",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/cc03ca1c3b99767109c52fc18275d451bc2164e21cb3c3f6d21f473e75daa090.xml",
+        "sha256": "cc03ca1c3b99767109c52fc18275d451bc2164e21cb3c3f6d21f473e75daa090",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 176,
+          "fin": 4339
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2006-20764.a63.nota2020",
+      "literal": "Se modifica el apartado 1, con efectos desde 1 de enero de 2021, por el art. 58 de la Ley 11/2020, de 30 de diciembre. Ref. BOE-A-2020-17339#a5-10",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 33788,
+        "fin": 33981,
+        "referencia": "Nota de vigencia del artículo 63.1 LIRPF (efectos desde 1 de enero de 2021, Ley 11/2020)",
+        "version": {
+          "idNorma": "BOE-A-2020-17339",
+          "fechaPublicacion": "2020-12-31",
+          "fechaVigencia": "2021-01-01"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a63",
+      "documento": "0f2c66867d3f7cfda7a02358adaac5e8e595109e83f6396e227e007b77ecca58",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/cc03ca1c3b99767109c52fc18275d451bc2164e21cb3c3f6d21f473e75daa090.xml",
+        "sha256": "cc03ca1c3b99767109c52fc18275d451bc2164e21cb3c3f6d21f473e75daa090",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 4961,
+          "fin": 5154
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "0f2c66867d3f7cfda7a02358adaac5e8e595109e83f6396e227e007b77ecca58",
+      "formato": "xml",
+      "bytes": 35360,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas y de modificación parcial de las leyes de los Impuestos sobre Sociedades, sobre la Renta de no Residentes y sobre el Patrimonio. Texto consolidado, artículo 63 (bloque a63 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a63",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}

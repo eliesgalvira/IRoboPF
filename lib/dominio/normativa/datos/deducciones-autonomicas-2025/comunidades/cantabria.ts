@@ -67,7 +67,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [210, 211, 212],
     ["cantabria_obras_mejora:importe", "cantabria_obras_mejora:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -89,7 +89,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [212, 213],
     [
       "cantabria_donativos_fundaciones_fondo_cantabria_coopera_discapacidad:importe",
       "cantabria_donativos_fundaciones_fondo_cantabria_coopera_discapacidad:cumple",
@@ -110,7 +110,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [213, 214],
     [
       "cantabria_acogimiento_familiar_menores:importe",
       "cantabria_acogimiento_familiar_menores:cumple",
@@ -135,7 +135,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [214, 215, 216],
     [
       "cantabria_inversion_entidades_nuevas_reciente_creacion:importe",
       "cantabria_inversion_entidades_nuevas_reciente_creacion:cumple",
@@ -156,7 +156,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [216, 217],
     [
       "cantabria_gastos_enfermedad:importe",
       "cantabria_gastos_enfermedad:cumple",
@@ -177,7 +177,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [217, 218, 219],
     ["cantabria_gastos_guarderia:importe", "cantabria_gastos_guarderia:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -195,7 +195,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [219],
     [
       "cantabria_familias_monoparentales:importe",
       "cantabria_familias_monoparentales:cumple",
@@ -220,7 +220,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [220, 221],
     [
       "cantabria_arrendamiento_municipios_riesgo_despoblamiento:importe",
       "cantabria_arrendamiento_municipios_riesgo_despoblamiento:cumple",
@@ -245,7 +245,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [222, 223],
     [
       "cantabria_guarderia_municipios_riesgo_despoblamiento:importe",
       "cantabria_guarderia_municipios_riesgo_despoblamiento:cumple",
@@ -270,7 +270,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [223, 224],
     [
       "cantabria_traslado_residencia_motivos_laborales_despoblamiento:importe",
       "cantabria_traslado_residencia_motivos_laborales_despoblamiento:cumple",
@@ -293,7 +293,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [224, 225],
     [
       "cantabria_traslado_estudios_despoblamiento:importe",
       "cantabria_traslado_estudios_despoblamiento:cumple",
@@ -318,7 +318,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [225, 226],
     [
       "cantabria_residencia_municipio_riesgo_despoblamiento:importe",
       "cantabria_residencia_municipio_riesgo_despoblamiento:cumple",
@@ -343,7 +343,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [226, 227, 228],
     [
       "cantabria_inversiones_donaciones_economia_social:importe",
       "cantabria_inversiones_donaciones_economia_social:cumple",
@@ -364,7 +364,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [228, 229],
     ["cantabria_gastos_educacion:importe", "cantabria_gastos_educacion:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -382,7 +382,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [229, 230, 231],
     ["cantabria_ayuda_domestica:importe", "cantabria_ayuda_domestica:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -404,7 +404,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [231, 232, 233, 234],
     [
       "cantabria_inversiones_nuevos_contribuyentes_extranjero:importe",
       "cantabria_inversiones_nuevos_contribuyentes_extranjero:cumple",
@@ -429,7 +429,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [234, 235, 236],
     [
       "cantabria_desplazamiento_permanencia_nuevos_residentes:importe",
       "cantabria_desplazamiento_permanencia_nuevos_residentes:cumple",
@@ -450,7 +450,7 @@ export const CANTABRIA_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 207 a 237.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [207, 237],
+    [236, 237],
     [
       "cantabria_arrendamiento_viviendas_vacias:importe",
       "cantabria_arrendamiento_viviendas_vacias:cumple",

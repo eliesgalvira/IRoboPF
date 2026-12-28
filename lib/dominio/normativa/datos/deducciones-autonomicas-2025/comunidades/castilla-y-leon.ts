@@ -40,7 +40,7 @@ export const CYL_NACIMIENTO_ADOPCION_HIJOS_2025 = fichaImplementada(
     "Medio rural: 1.420 euros primer hijo, 2.070 segundo, 3.300 tercero y sucesivos",
     "Duplicación si discapacidad del nacido/adoptado igual o superior al 33%",
   ],
-  [283, 284]
+  [283, 284, 285, 286]
 )
 
 export const CYL_ARRENDAMIENTO_VIVIENDA_JOVENES_2025 = fichaImplementada(
@@ -58,7 +58,7 @@ export const CYL_ARRENDAMIENTO_VIVIENDA_JOVENES_2025 = fichaImplementada(
     "25%, límite 612 euros en municipios o entidades locales menores de población reducida",
     "Base imponible general + ahorro - mínimo personal y familiar máximo 18.900 euros individual y 31.500 conjunta",
   ],
-  [302, 303]
+  [302, 303, 304]
 )
 
 export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
@@ -76,7 +76,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [286, 287, 288],
     [
       "cyl_partos_adopciones_multiples:importe",
       "cyl_partos_adopciones_multiples:cumple",
@@ -97,7 +97,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [288, 289],
     ["cyl_gastos_adopcion:importe", "cyl_gastos_adopcion:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -115,7 +115,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [289, 290, 291],
     ["cyl_cuidado_hijos_menores:importe", "cyl_cuidado_hijos_menores:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -135,7 +135,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [292, 293],
     [
       "cyl_cuotas_seguridad_social_empleados_hogar:importe",
       "cyl_cuotas_seguridad_social_empleados_hogar:cumple",
@@ -156,7 +156,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [293, 294],
     [
       "cyl_contribuyentes_discapacidad:importe",
       "cyl_contribuyentes_discapacidad:cumple",
@@ -177,7 +177,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [294, 295, 296, 297],
     [
       "cyl_vivienda_jovenes_medio_rural:importe",
       "cyl_vivienda_jovenes_medio_rural:cumple",
@@ -202,7 +202,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [297, 298, 299],
     [
       "cyl_rehabilitacion_subvencionada_eficiencia_sostenibilidad_discapacidad:importe",
       "cyl_rehabilitacion_subvencionada_eficiencia_sostenibilidad_discapacidad:cumple",
@@ -227,7 +227,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [299, 300, 301, 302],
     [
       "cyl_rehabilitacion_viviendas_medio_rural_alquiler:importe",
       "cyl_rehabilitacion_viviendas_medio_rural_alquiler:cumple",
@@ -248,7 +248,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [304, 305, 306],
     ["cyl_fomento_emprendimiento:importe", "cyl_fomento_emprendimiento:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -270,7 +270,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [306, 307],
     [
       "cyl_recuperacion_patrimonio_historico_cultural_natural:importe",
       "cyl_recuperacion_patrimonio_historico_cultural_natural:cumple",
@@ -291,7 +291,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [307, 308, 309],
     [
       "cyl_donaciones_fundaciones_patrimonio:importe",
       "cyl_donaciones_fundaciones_patrimonio:cumple",
@@ -312,7 +312,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [309],
     ["cyl_donaciones_idi:importe", "cyl_donaciones_idi:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -330,7 +330,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [309, 310, 311],
     ["cyl_movilidad_sostenible:importe", "cyl_movilidad_sostenible:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -348,7 +348,7 @@ export const CYL_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 282 a 313.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [282, 313],
+    [311, 312, 313],
     [
       "cyl_vivienda_nueva_construccion:importe",
       "cyl_vivienda_nueva_construccion:cumple",

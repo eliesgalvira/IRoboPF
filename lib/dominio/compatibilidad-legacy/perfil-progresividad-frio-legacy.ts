@@ -1,5 +1,6 @@
 import { Context, Effect, Layer } from "effect"
 
+import type { CatalogoNormativo } from "../../catalogo/catalogo-normativo"
 import type { DesgloseLiquidado } from "./progresividad-frio"
 import type { AnioFiscal } from "../normativa/anio-fiscal"
 import type { ModoCalculo, PerfilCalculo } from "../irpf/perfil-calculo"
@@ -90,7 +91,7 @@ const calcularSalarioNetoEIrpfDesdeServicio = Effect.fn(
 export const calcularSalarioNetoEIrpf = (
   entrada: EntradaCalculoSalarioNetoIrpf,
   contexto: ContextoCalculo
-): Effect.Effect<ResultadoCalculoSalarioNetoIrpf> =>
+): Effect.Effect<ResultadoCalculoSalarioNetoIrpf, never, CatalogoNormativo> =>
   // @effect-diagnostics-next-line effect/strictEffectProvide:off
   calcularSalarioNetoEIrpfDesdeServicio(entrada, contexto).pipe(
     Effect.provide(PerfilProgresividadFrioLegacy.layer)

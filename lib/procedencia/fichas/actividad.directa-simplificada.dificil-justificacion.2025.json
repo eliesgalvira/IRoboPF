@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/actividad/2025/gastos-dificil-justificacion/80c0210159c9a471a14ad31e0d337561165e5563a66f514545fcbea297206604",
+  "huella": "80c0210159c9a471a14ad31e0d337561165e5563a66f514545fcbea297206604",
+  "paso": "actividad.directa-simplificada.dificil-justificacion.2025",
+  "entidad": "actividad/2025/gastos-dificil-justificacion",
+  "titulo": "Gastos de difícil justificación en estimación directa simplificada · art. 30.2.ª RIRPF",
+  "supuesto": {
+    "id": "ACT-DS-2025",
+    "descripcion": "Actividad profesional individual en directa simplificada (2025) con rendimiento neto previo de 30.000 € sin reducción del art. 32.2."
+  },
+  "devengo": "2025-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "rnprevio",
+      "etiqueta": "Rendimiento neto previo de la actividad económica",
+      "valor": "30000",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "Ingresos menos gastos deducibles y cuotas RETA antes del art. 30.2.ª RIRPF"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "gasto5pct",
+      "descripcion": "5 % sobre el rendimiento neto previo (art. 30.2.ª RIRPF, inferior al límite de 2.000 €)",
+      "expresion": "rnprevio * 5%",
+      "resultado": "1500",
+      "constantes": [
+        {
+          "valor": "5%",
+          "literal": "5",
+          "pasaje": "boe-a-2007-6820.a30.2"
+        }
+      ]
+    },
+    {
+      "id": "margen",
+      "descripcion": "Margen hasta el tope máximo anual de 2.000 € del art. 30.2.ª RIRPF",
+      "expresion": "2000 - gasto5pct",
+      "resultado": "500",
+      "constantes": [
+        {
+          "valor": "2000",
+          "literal": "2.000",
+          "pasaje": "boe-a-2007-6820.a30.2"
+        }
+      ]
+    },
+    {
+      "id": "rnneto",
+      "descripcion": "Rendimiento neto de la actividad tras gastos de difícil justificación",
+      "expresion": "rnprevio - gasto5pct",
+      "resultado": "28500",
+      "constantes": []
+    }
+  ],
+  "salida": {
+    "exacto": "28500",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "El 5 % de 30.000 € (1.500 €) no excede el tope de 2.000 € y produce un rendimiento neto exacto de 28.500 €. El resultado exacto (28500 €) no presenta subcéntimos, por lo que ambos desempates coinciden en 28500 €; el estado de cuantización permanece pendiente al no imprimir el modelo una regla general de desempate.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "28500"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "28500"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "rnprevio = 30000 (Ingresos menos gastos deducibles y cuotas RETA antes del art. 30.2.ª RIRPF)"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Precepto oficial que define el cálculo: Fija los gastos de difícil justificación en el 5 por ciento del rendimiento neto previo con tope de 2.000 euros anuales.",
+      "pasaje": "boe-a-2007-6820.a30.2"
+    },
+    {
+      "rol": "regla",
+      "nota": "Fija los gastos de difícil justificación en el 5 por ciento del rendimiento neto previo con tope de 2.000 euros anuales.",
+      "pasaje": "boe-a-2007-6820.a30.2"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2007-6820.a30.2",
+      "literal": "2.ª El conjunto de las provisiones deducibles y los gastos de difícil justificación se cuantificará aplicando el porcentaje del 5 por ciento sobre el rendimiento neto, excluido este concepto, sin que la cuantía resultante pueda superar 2.000 euros anuales. No obstante, no resultará de aplicación dicho porcentaje de deducción cuando el contribuyente opte por la aplicación de la reducción prevista en el artículo 26.1 de este Reglamento.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 2655,
+        "fin": 3127,
+        "referencia": "Artículo 30.2.ª RIRPF (gastos de difícil justificación en directa simplificada: 5 por ciento con tope de 2.000 euros)",
+        "version": {
+          "idNorma": "BOE-A-2015-7770",
+          "fechaPublicacion": "2015-07-11",
+          "fechaVigencia": "2015-07-12"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2007-6820/texto/bloque/a30",
+      "documento": "2b922876ca1232b171bdbd521400103d9e0005752826722ae70599b7c1b657d9",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/6deb774f8e4e732e52c8a2d8d107b5d2b9b3e672a87a751753ab9345c4f0a175.xml",
+        "sha256": "6deb774f8e4e732e52c8a2d8d107b5d2b9b3e672a87a751753ab9345c4f0a175",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 1017,
+          "fin": 1489
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "2b922876ca1232b171bdbd521400103d9e0005752826722ae70599b7c1b657d9",
+      "formato": "xml",
+      "bytes": 3591,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2007-6820",
+      "titulo": "Real Decreto 439/2007, de 30 de marzo, Reglamento del IRPF. Texto consolidado, artículo 30 (bloque a30 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2007-6820/texto/bloque/a30",
+      "fechaPublicacion": "2007-03-31",
+      "vigencia": {
+        "desde": "2007-04-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}

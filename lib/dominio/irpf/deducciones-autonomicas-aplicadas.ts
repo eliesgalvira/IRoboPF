@@ -1177,3 +1177,11 @@ export const obtenerControlDeduccionAutonomica = (
       })
     })
   )
+
+export {
+  calcularDeduccionesAutonomicasPorHechos,
+  type CircunstanciasAutonomicasCorte1,
+  type DeduccionAutonomicaCalculada,
+  type EntradaDeduccionesAutonomicas,
+  type ResultadoDeduccionesAutonomicas,
+} from "./deducciones-autonomicas-historicas"
