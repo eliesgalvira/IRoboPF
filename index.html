@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es" data-tema="claro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IRoboPF</title>
+    <meta
+      name="description"
+      content="Liquidación y auditoría del IRPF con cada cifra unida a su fórmula y a su pasaje del BOE. El cálculo se hace en tu navegador."
+    />
+    <meta name="application-name" content="IRoboPF" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#17243a"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#090e16"
+    />
+    <meta property="og:title" content="IRoboPF" />
+    <meta property="og:image" content="./opengraph-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script>
+      // El tema se fija antes del primer pintado: el del fragmento o el del sistema.
+      ;(function () {
+        var t = new URLSearchParams(location.hash.slice(1)).get("tema")
+        var oscuro =
+          t === "oscuro" ||
+          (t !== "claro" && matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro"
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <script type="module" src="/web/entrada.tsx"></script>
+  </body>
+</html>

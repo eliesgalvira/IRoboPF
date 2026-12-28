@@ -1,0 +1,32 @@
+name: Comprobaciones
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprobaciones-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # Lo mismo que `nix develop -c nu scripts/comprobar.nu rapidas` en local. La privacidad corre en
+  # su propio workflow (privacidad.yml), que nunca se cancela y es el único con PATRONES_PRIVADOS.
+  rapidas:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('flake.lock', 'bun.lock') }}
+      - name: Tipos, lint, Vitest y build
+        run: nix develop --no-update-lock-file -c nu scripts/comprobar.nu rapidas --sin-privacidad

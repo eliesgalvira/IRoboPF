@@ -11,15 +11,16 @@
 # testing
 /coverage
 
-# generated legacy fixture
-/Auditoria_Integral_Nominas_e_Inflacion_2012_2026.xlsx
+# hojas de cálculo: el oráculo legacy genera la suya en la raíz y ninguna se publica
+*.xlsx
+*.xlsm
 
-# next.js
-/.next/
-/out/
-
-# production
+# build estático de la web (Vite)
+/dist
 /build
+
+# vercel
+.vercel
 
 # misc
 .DS_Store
@@ -32,9 +33,12 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# env files
-.env*.local
+# entornos locales y worktrees de los agentes
+.env
+.env.*
+!.env.example
+.envrc
+.t3/
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts

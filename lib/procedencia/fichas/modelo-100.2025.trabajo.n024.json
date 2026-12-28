@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-100/2025/trabajo/53fa2c14fb2d2542aa84e1a28e0a473114a28c66d11537fe50fa9b47362b17f3",
+  "huella": "53fa2c14fb2d2542aa84e1a28e0a473114a28c66d11537fe50fa9b47362b17f3",
+  "paso": "modelo-100.2025.trabajo.n024",
+  "entidad": "modelo-100/2025/trabajo",
+  "titulo": "Rendimiento neto del trabajo · art. 19.2.f) y exclusión art. 20 LIRPF (N024)",
+  "supuesto": {
+    "id": "N024",
+    "descripcion": "Castilla-La Mancha 2025: asalariado individual de 40 años, íntegro 32.000 €, cotizaciones 0 €, aportación individual a plan de pensiones 1.000 €."
+  },
+  "devengo": "2025-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "integro",
+      "etiqueta": "Rendimiento íntegro del trabajo",
+      "valor": "32000",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "Salario bruto anual declarado en el supuesto N024"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "netoprevio",
+      "descripcion": "Rendimiento neto previo del trabajo tras deducir 2.000 € de otros gastos (art. 19.2.f)",
+      "expresion": "integro - 2000",
+      "resultado": "30000",
+      "constantes": [
+        {
+          "valor": "2000",
+          "literal": "2.000",
+          "pasaje": "boe-a-2006-20764.a19.2f"
+        }
+      ]
+    }
+  ],
+  "salida": {
+    "exacto": "30000",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "El rendimiento neto previo (30.000 €) supera el umbral excluyente de 19.747,5 € del art. 20 LIRPF (reducción 0 €). El resultado exacto (30000 €) no presenta subcéntimos, por lo que ambos desempates coinciden en 30000 €; el estado de cuantización permanece pendiente al no imprimir el modelo una regla general de desempate.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "30000"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "30000"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "integro = 32000 (Salario bruto anual declarado en el supuesto N024)"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Precepto oficial que define el cálculo: Fija 2.000 euros anuales en concepto de otros gastos deducibles del trabajo.",
+      "pasaje": "boe-a-2006-20764.a19.2f"
+    },
+    {
+      "rol": "regla",
+      "nota": "Fija 2.000 euros anuales en concepto de otros gastos deducibles del trabajo.",
+      "pasaje": "boe-a-2006-20764.a19.2f"
+    },
+    {
+      "rol": "regla",
+      "nota": "La reducción del art. 20 solo aplica a rendimientos netos inferiores a 19.747,5 euros.",
+      "pasaje": "boe-a-2006-20764.a20.umbral"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2006-20764.a19.2f",
+      "literal": "f) En concepto de otros gastos distintos de los anteriores, 2.000 euros anuales.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 2748,
+        "fin": 2851,
+        "referencia": "Artículo 19.2.f) LIRPF (otros gastos deducibles del trabajo: 2.000 euros anuales)",
+        "version": {
+          "idNorma": "BOE-A-2014-12327",
+          "fechaPublicacion": "2014-11-28",
+          "fechaVigencia": "2015-01-01"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a19",
+      "documento": "f09f8fa4e575527c9280bffdf36f0c92b2ce3b92a3f278417a028c096d637718",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/2c96083e287bf893d03f3c217382fa336dc1752bf8a2d691ac676e5c1c0e903e.xml",
+        "sha256": "2c96083e287bf893d03f3c217382fa336dc1752bf8a2d691ac676e5c1c0e903e",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 1272,
+          "fin": 1375
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2006-20764.a20.umbral",
+      "literal": "Los contribuyentes con rendimientos netos del trabajo inferiores a 19.747,5 euros siempre que no tengan rentas, excluidas las exentas, distintas de las del trabajo superiores a 6.500 euros, minorarán el rendimiento neto del trabajo en las siguientes cuantías:",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 21341,
+        "fin": 21625,
+        "referencia": "Artículo 20 LIRPF (umbral excluyente de 19.747,5 euros para la reducción por rendimientos del trabajo)",
+        "version": {
+          "idNorma": "BOE-A-2024-12944",
+          "fechaPublicacion": "2024-06-27",
+          "fechaVigencia": "2024-06-28"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a20",
+      "documento": "469a1c780c6b8e30c55add1492312990309a6d133f17a2aa0bfa408a22bfb296",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/f1c56d7e16074a4a64acd29b224ffca2b7fed7b00b9074d966d62ddb66d16b62.xml",
+        "sha256": "f1c56d7e16074a4a64acd29b224ffca2b7fed7b00b9074d966d62ddb66d16b62",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 202,
+          "fin": 486
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "469a1c780c6b8e30c55add1492312990309a6d133f17a2aa0bfa408a22bfb296",
+      "formato": "xml",
+      "bytes": 24206,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del IRPF. Texto consolidado, artículo 20 (bloque a20 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a20",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    },
+    {
+      "sha256": "f09f8fa4e575527c9280bffdf36f0c92b2ce3b92a3f278417a028c096d637718",
+      "formato": "xml",
+      "bytes": 4199,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del IRPF. Texto consolidado, artículo 19 (bloque a19 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a19",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}

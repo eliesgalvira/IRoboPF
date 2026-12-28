@@ -1,0 +1,771 @@
+/* ───────── Gráficas ───────── */
+/*
+ * Tintas propias de las gráficas, medidas contra la superficie de la tarjeta:
+ * texto de ejes y rótulos a 4,5:1 o más, marcas con significado a 3:1 o más.
+ */
+:root {
+  --g-col: clamp(400px, 33vw, 480px);
+  --g-texto: var(--tinta-3);
+  --g-eje: var(--eje-marca);
+  --g-k-neto: #2a8a4e;
+  --g-k-irpf: #3d6fc4;
+  --g-k-trabajador: #b67a00;
+  --g-k-empresa: #8a4a12;
+}
+[data-tema="oscuro"] {
+  --g-k-neto: #2f9a52;
+  --g-k-irpf: #4f84e6;
+  --g-k-trabajador: #bf9420;
+  --g-k-empresa: #a8502a;
+}
+
+.graficas {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--g-col);
+  gap: 16px;
+  padding: 16px;
+  min-height: 0;
+}
+.graficas .tarjeta {
+  padding: 22px 26px 18px;
+}
+.g-fallo,
+.g-desfasadas {
+  grid-column: 1 / -1;
+}
+.g-col {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+  min-width: 0;
+}
+.g-tipo {
+  min-width: 0;
+}
+.g-escalas {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+/* cabecera de tarjeta */
+.g-cab {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+.g-cab-txt {
+  min-width: 0;
+}
+.g-tit {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.g-sub {
+  color: var(--g-texto);
+  font-size: 12.5px;
+  margin: 3px 0 0;
+}
+.g-cifras {
+  display: flex;
+  gap: 28px;
+  margin-left: auto;
+}
+.g-cifra small {
+  display: block;
+  font-size: 12px;
+  color: var(--g-texto);
+  white-space: nowrap;
+}
+.g-cifra b {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  min-height: 32px;
+}
+.g-cifra .dato {
+  padding: 0 5px;
+  margin: 0 0 0 -6px;
+  border-radius: 7px;
+  border: 1.5px solid transparent;
+  font-weight: 700;
+}
+.g-cifra .edita {
+  width: 8ch;
+  font-size: 20px;
+}
+.g-cifra--ancha {
+  min-width: 11.5em;
+}
+.g-unidad {
+  font-weight: 700;
+}
+.g-boton-cifra,
+.g-boton-txt,
+.g-boton-fila {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+  border-bottom: 1.5px dotted var(--g-eje);
+  line-height: 1.15;
+}
+.g-boton-cifra:hover,
+.g-boton-txt:hover,
+.g-boton-fila:hover {
+  color: var(--azul);
+  border-bottom-color: var(--azul);
+}
+.g-boton-cifra--media {
+  font-weight: 600;
+}
+.g-nota {
+  margin: 8px 0 0;
+  min-height: 18px;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+
+/* leyenda y lectura */
+.g-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+.g-ley {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.g-ley line {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.g-ley--actual line {
+  stroke: var(--s-caso);
+}
+.g-ley--comparado line {
+  stroke: var(--s-comp);
+  stroke-dasharray: 5 3.5;
+}
+.g-ley--caso circle,
+.g-ley--caso rect {
+  fill: var(--s-caso);
+  stroke: var(--sup);
+  stroke-width: 1.5;
+}
+.g-ley-nota {
+  color: var(--g-texto);
+}
+.g-tabla-btn {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 6px;
+  color: var(--tinta-2);
+  font-size: 12.5px;
+}
+.g-tabla-btn:hover,
+.g-tabla-btn[aria-pressed="true"] {
+  color: var(--azul);
+  background: var(--azul-fondo);
+}
+.g-cab--simple .g-tabla-btn {
+  margin-top: -2px;
+}
+.g-lectura {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+.g-lectura-txt {
+  margin-right: 4px;
+}
+.g-lectura-cifra {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--linea-2);
+  font-variant-numeric: tabular-nums;
+}
+.g-lectura-cifra b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.g-lectura-cifra:hover {
+  border-color: var(--azul);
+}
+.g-marca {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2.5px solid var(--s-caso);
+}
+.g-marca--comparado {
+  border-top: 2.5px dashed var(--s-comp);
+}
+
+/* lienzo */
+.g-lienzo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.g-plano {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  border-radius: 8px;
+}
+.g-plano:focus-visible {
+  outline-offset: 4px;
+}
+.g-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.g-svg text {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.g-marca-txt {
+  font-size: 12px;
+  fill: var(--g-texto);
+}
+.g-panel-txt {
+  font-size: 12.5px;
+  fill: var(--tinta-2);
+  paint-order: stroke;
+  stroke: var(--sup);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.g-rejilla {
+  stroke: var(--rejilla);
+}
+.g-eje {
+  stroke: var(--g-eje);
+}
+.g-linea {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: opacity 0.2s;
+}
+.g-linea--actual {
+  stroke: var(--s-caso);
+  stroke-width: 2.4;
+}
+.g-linea--comparado {
+  stroke: var(--s-comp);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.g-linea--dif {
+  stroke: var(--s-caso);
+  stroke-width: 1.8;
+}
+.g-zona,
+.g-area {
+  fill: var(--exceso);
+  transition: opacity 0.2s;
+}
+.g-plano.calculando .g-linea,
+.g-plano.calculando .g-zona,
+.g-plano.calculando .g-area {
+  opacity: 0.4;
+}
+.g-fin {
+  font-size: 12px;
+  fill: var(--tinta-2);
+}
+.g-fin--actual {
+  fill: var(--tinta);
+  font-weight: 600;
+}
+.g-cursor line {
+  stroke: var(--g-eje);
+  stroke-width: 1;
+}
+.g-punto--actual {
+  fill: var(--s-caso);
+  stroke: var(--sup);
+  stroke-width: 2;
+}
+.g-punto--comparado {
+  fill: var(--sup);
+  stroke: var(--s-comp);
+  stroke-width: 2;
+}
+.g-caso-linea {
+  stroke: var(--azul);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.g-caso-pastilla {
+  fill: var(--azul);
+}
+.g-svg .g-caso-pastilla-txt {
+  fill: var(--sup);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.g-caso-punto--actual {
+  fill: var(--s-caso);
+  stroke: var(--sup);
+  stroke-width: 2;
+}
+.g-caso-punto--comparado {
+  fill: var(--s-comp);
+  stroke: var(--sup);
+  stroke-width: 2;
+}
+.g-blanco {
+  fill: transparent;
+  cursor: pointer;
+}
+.g-rotulo {
+  font-size: 12.5px;
+  fill: var(--tinta-2);
+  paint-order: stroke;
+  stroke: var(--sup);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.g-rotulo--fuerte {
+  fill: var(--tinta);
+  font-weight: 600;
+}
+.g-aviso {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 28%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border: 1px solid var(--linea-2);
+  border-radius: 10px;
+  background: var(--sup);
+  font-size: 13px;
+  color: var(--tinta-2);
+  text-wrap: pretty;
+}
+.g-aviso b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* tabla de la curva */
+.g-tabla {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-radius: 8px;
+}
+.g-tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.g-tabla th,
+.g-tabla td {
+  padding: 6px 10px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--linea);
+  font-variant-numeric: tabular-nums;
+}
+.g-tabla thead th {
+  position: sticky;
+  top: 0;
+  background: var(--sup);
+  color: var(--tinta-2);
+  font-weight: 600;
+}
+.g-tabla tbody th {
+  font-weight: 500;
+}
+.g-tabla tr.caso th,
+.g-tabla tr.caso td {
+  background: var(--sel);
+  font-weight: 600;
+}
+.g-tabla-vacia {
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+
+/* del coste laboral al neto */
+.g-k-neto,
+.g-k-salario {
+  --k: var(--g-k-neto);
+}
+.g-k-irpf {
+  --k: var(--g-k-irpf);
+}
+.g-k-trabajador {
+  --k: var(--g-k-trabajador);
+}
+.g-k-empresa {
+  --k: var(--g-k-empresa);
+}
+.g-k-otros {
+  --k: var(--g-eje);
+}
+.g-barra {
+  display: flex;
+  gap: 2px;
+  height: 34px;
+  margin: 16px 0 12px;
+}
+.g-barra-seg {
+  min-width: 3px;
+  border-radius: 4px;
+  background: var(--k);
+  cursor: pointer;
+  transition: flex-grow 0.25s;
+}
+.g-barra-seg.rayada,
+.g-muestra.rayada {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--k) 0 5px,
+    color-mix(in srgb, var(--k) 40%, var(--sup)) 5px 7.5px
+  );
+}
+.g-coste-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.g-coste-tabla th,
+.g-coste-tabla td {
+  padding: 4px 0;
+  font-weight: 400;
+  white-space: nowrap;
+}
+/* Si el nombre no cabe, sigue en otra línea a la altura del texto, no bajo la muestra. */
+.g-coste-tabla th {
+  text-align: left;
+  color: var(--tinta-2);
+  white-space: normal;
+  text-wrap: pretty;
+  padding-left: 21px;
+  text-indent: -21px;
+}
+.g-coste-tabla th .g-boton-txt {
+  display: inline;
+  text-indent: 0;
+  border-bottom: 0;
+  text-decoration: underline dotted 1.5px var(--g-eje);
+  text-underline-offset: 4px;
+}
+.g-coste-tabla th .g-boton-txt:hover {
+  text-decoration-color: var(--azul);
+}
+.g-coste-tabla td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-left: 12px;
+}
+.g-muestra {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 10px;
+  border-radius: 3px;
+  background: var(--k);
+  vertical-align: -1px;
+}
+.g-tenue {
+  color: var(--g-texto);
+  min-width: 64px;
+}
+.g-nota-pie {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--g-texto);
+  text-wrap: pretty;
+}
+
+/* la base en cada escala */
+.g-escala {
+  margin-top: 18px;
+}
+.g-escala-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* hoja lateral de procedencia */
+.g-hoja {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: var(--g-col);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--sup);
+  border: 1px solid var(--linea-2);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  animation: entra 0.18s ease-out;
+}
+.g-hoja:focus-visible {
+  outline-offset: -2px;
+}
+.g-hoja-cerrar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--tinta-2);
+}
+.g-hoja-cerrar:hover {
+  background: var(--sup-2);
+}
+.g-hoja-cuerpo {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.g-hoja-cuerpo .lente {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.g-hoja .l-cab {
+  padding-right: 52px;
+}
+.g-hoja h2.l-nombre {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+.g-hoja-pie {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--linea);
+  background: var(--sup-2);
+}
+.g-hoja-pie .l-nota {
+  margin: 0;
+}
+.g-tabla-desglose th {
+  font-weight: 600;
+  color: var(--tinta-2);
+  text-align: right;
+  padding-bottom: 4px;
+}
+.g-hoja .l-nota,
+.g-hoja .titulo {
+  color: var(--g-texto);
+}
+
+/* ───────── Anchos menores ───────── */
+
+/*
+ * Por debajo de 1200 px la cabecera del tipo efectivo pasa a dos pisos y la
+ * lectura apila cada cifra bajo su nombre: ocupa siempre la misma altura, se
+ * lea un perfil o el caso, y no empuja la curva al mover el cursor.
+ */
+@media (max-width: 1199px) {
+  :root {
+    --g-col: clamp(330px, 33vw, 400px);
+  }
+  .graficas .tarjeta {
+    padding: 18px 20px 16px;
+  }
+  .g-cab {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  .g-cab-txt {
+    flex: 1 1 100%;
+  }
+  .g-cab--simple {
+    flex-wrap: nowrap;
+  }
+  .g-cab--simple .g-cab-txt {
+    flex: 1 1 auto;
+  }
+  .g-cifras {
+    margin-left: 0;
+  }
+  .g-cifra--ancha {
+    min-width: 0;
+  }
+  .g-lectura {
+    height: 50px;
+    white-space: normal;
+  }
+  .g-lectura-txt {
+    flex: 0 1 auto;
+    min-width: 6.5em;
+    text-wrap: balance;
+  }
+  .g-lectura-cifra {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .g-lectura-cifra b {
+    order: 2;
+  }
+  .g-lectura-cifra:has(.g-marca) {
+    position: relative;
+    padding-left: 26px;
+  }
+  /* La marca de la serie, a la altura del año. */
+  .g-lectura-cifra .g-marca {
+    position: absolute;
+    left: 10px;
+    top: 12px;
+    width: 10px;
+  }
+}
+
+/* En una columna: la página entera se desplaza y la curva tiene alto propio. */
+@media (max-width: 999px) {
+  .graficas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px;
+  }
+  .graficas .tarjeta {
+    padding: 16px 16px 14px;
+    overflow: visible;
+  }
+  .g-col {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    grid-template-rows: none;
+    align-items: start;
+    gap: 10px;
+  }
+  .g-escalas {
+    overflow: visible;
+  }
+  .g-cifras {
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+  .g-leyenda {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  .g-ley {
+    white-space: normal;
+  }
+  .g-tabla-btn {
+    min-height: 40px;
+    padding: 4px 12px;
+  }
+  .g-lienzo {
+    flex: none;
+    height: clamp(360px, 62vw, 520px);
+  }
+  .g-plano {
+    touch-action: pan-y;
+  }
+  .g-boton-cifra,
+  .g-boton-fila {
+    min-height: 32px;
+  }
+  /* El nombre de cada parte sigue en línea; el relleno agranda el blanco sin mover el texto. */
+  .g-coste-tabla th .g-boton-txt {
+    padding-block: 9px;
+  }
+  .g-coste-tabla th,
+  .g-coste-tabla td {
+    padding-block: 7px;
+  }
+
+  /* La hoja de procedencia ocupa toda la pantalla, con el cierre siempre a mano. */
+  .g-hoja {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    border: 0;
+    border-radius: 0;
+    z-index: 40;
+  }
+  .g-hoja-cerrar {
+    top: max(6px, env(safe-area-inset-top));
+    right: 6px;
+    width: 44px;
+    height: 44px;
+  }
+  .g-hoja .l-cab {
+    padding-right: 56px;
+  }
+  .g-hoja-pie {
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+  }
+}
+
+/* En el teléfono la lectura pone el salario arriba y las tres cifras debajo. */
+@media (max-width: 699px) {
+  .g-lectura {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    align-content: start;
+    row-gap: 4px;
+    column-gap: 6px;
+    height: 74px;
+  }
+  .g-lectura-txt {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .g-lectura-cifra {
+    padding-inline: 8px;
+  }
+  .g-lectura-cifra:has(.g-marca) {
+    padding-left: 24px;
+  }
+  .g-lectura-cifra .g-marca {
+    left: 8px;
+  }
+}

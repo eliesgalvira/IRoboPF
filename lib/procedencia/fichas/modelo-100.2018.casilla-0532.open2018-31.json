@@ -1,0 +1,390 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-100/2018/casilla-0532/1811cb7c6bb1988674bb5bc1be6165549cb17a7d8f64eb62534161b6c4c15951",
+  "huella": "1811cb7c6bb1988674bb5bc1be6165549cb17a7d8f64eb62534161b6c4c15951",
+  "paso": "modelo-100.2018.casilla-0532.open2018-31",
+  "entidad": "modelo-100/2018/casilla-0532",
+  "titulo": "Casilla 0532 · Cuota estatal correspondiente a la base liquidable general ([0528] − [0530])",
+  "supuesto": {
+    "id": "open2018-seed20261104-31",
+    "descripcion": "Madrid 2018: declaración individual, 33 años, sin familiares a cargo ni discapacidad; trabajo íntegro 29.846,30 €, cotizaciones 1.000,00 € y gasto general del art. 19.2.f) 2.000,00 €; base liquidable general 26.846,30 € y mínimo personal estatal 5.550,00 €."
+  },
+  "devengo": "2018-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "c0505",
+      "etiqueta": "Casilla 0505 · Base liquidable general sometida a gravamen",
+      "valor": "26846.3",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "operando aislado del expediente open2018-seed20261104-31 (29.846,30 − 1.000,00 − 2.000,00)"
+      }
+    },
+    {
+      "id": "c0521",
+      "etiqueta": "Casilla 0521 · Mínimo personal y familiar que forma parte de la base liquidable general (parte estatal)",
+      "valor": "5550",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "mínimo del contribuyente estatal de 2018 (art. 57.1 LIRPF)"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "c0528",
+      "descripcion": "Casilla 0528 · Aplicación de la escala general estatal a [0505] en el tramo desde 20.200,00 € (cuota íntegra 2.112,75 € más 15,00 % del resto)",
+      "expresion": "2112.75 + (c0505 - 20200) * 15%",
+      "resultado": "3109.695",
+      "constantes": [
+        {
+          "valor": "2112.75",
+          "literal": "2.112,75",
+          "pasaje": "boe-a-2006-20764.a63.1"
+        },
+        {
+          "valor": "20200",
+          "literal": "20.200,00",
+          "pasaje": "boe-a-2006-20764.a63.1"
+        },
+        {
+          "valor": "15%",
+          "literal": "15,00",
+          "pasaje": "boe-a-2006-20764.a63.1"
+        }
+      ]
+    },
+    {
+      "id": "c0530",
+      "descripcion": "Casilla 0530 · Aplicación de la escala general estatal a [0521] en el primer tramo al 9,50 %",
+      "expresion": "c0521 * 9.5%",
+      "resultado": "527.25",
+      "constantes": [
+        {
+          "valor": "9.5%",
+          "literal": "9,50",
+          "pasaje": "boe-a-2006-20764.a63.1"
+        }
+      ]
+    },
+    {
+      "id": "c0532",
+      "descripcion": "Casilla 0532 · Cuota estatal correspondiente a la base liquidable general ([0528] − [0530]), valor exacto",
+      "expresion": "c0528 - c0530",
+      "resultado": "2582.445",
+      "constantes": []
+    }
+  ],
+  "salida": {
+    "exacto": "2582.445",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "2.582,445 € es un empate exacto de medio céntimo arrastrado desde [0528] = 3.109,695 €. La Orden HAC/277/2019 (anexo I, página 16) fija las fórmulas de las casillas pero no especifica una regla de desempate de medio céntimo, y el art. 63 LIRPF tampoco la establece. Renta WEB Open imprime 2.582,44 €, compatible con que el doble IEEE 754 de 3.109,695 quede por debajo de la mitad, aunque su código no lo acredita, mientras que la mitad alejándose de cero da 2.582,45 €; sin norma oficial de desempate, el importe declarable no se afirma.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "2582.45"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "2582.44"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "c0505 = 26846.3 (operando aislado del expediente open2018-seed20261104-31 (29.846,30 − 1.000,00 − 2.000,00))",
+      "c0521 = 5550 (mínimo del contribuyente estatal de 2018 (art. 57.1 LIRPF))"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Define la casilla 0532 como la diferencia [0528] − [0530], cuota estatal correspondiente a la base liquidable general.",
+      "pasaje": "boe-a-2019-3563.c0532"
+    },
+    {
+      "rol": "operando",
+      "nota": "La casilla 0528 aplica la escala general estatal al importe de la casilla [0505].",
+      "pasaje": "boe-a-2019-3563.c0528"
+    },
+    {
+      "rol": "operando",
+      "nota": "La casilla 0530 aplica la escala general estatal al importe de la casilla [0521] (mínimo personal y familiar estatal).",
+      "pasaje": "boe-a-2019-3563.c0530"
+    },
+    {
+      "rol": "encadenamiento",
+      "nota": "La casilla 0532 se suma a la 0540 en la casilla 0545, cuota íntegra estatal.",
+      "pasaje": "boe-a-2019-3563.c0545"
+    },
+    {
+      "rol": "regla",
+      "nota": "Escala general estatal del art. 63.1.1.º LIRPF: 9,50 % hasta 12.450,00 € y 2.112,75 € más 15,00 % sobre el exceso desde 20.200,00 €.",
+      "pasaje": "boe-a-2006-20764.a63.1"
+    },
+    {
+      "rol": "vigencia",
+      "nota": "La redacción de la Ley 26/2014 (art. 1.39) rige desde el 1 de enero de 2015 hasta el 31 de diciembre de 2020, cubriendo el devengo del ejercicio 2018.",
+      "pasaje": "boe-a-2006-20764.a63.nota2014"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2006-20764.a63.1",
+      "literal": "1. La parte de la base liquidable general que exceda del importe del mínimo personal y familiar a que se refiere el artículo 56 de esta Ley será gravada de la siguiente forma: 1.º A la base liquidable general se le aplicarán los tipos que se indican en la siguiente escala: Base liquidable – Hasta euros Cuota íntegra – Euros Resto base liquidable – Hasta euros Tipo aplicable – Porcentaje 0,00 0,00 12.450,00 9,50 12.450,00 1.182,75 7.750,00 12,00 20.200,00 2.112,75 15.000,00 15,00 35.200,00 4.362,75 24.800,00 18,50 60.000,00 8.950,75 En adelante 22,50",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 23490,
+        "fin": 26869,
+        "referencia": "Artículo 63.1.1.º y su escala general estatal (redacción Ley 26/2014)",
+        "version": {
+          "idNorma": "BOE-A-2014-12327",
+          "fechaPublicacion": "2014-11-28",
+          "fechaVigencia": "2015-01-01"
+        },
+        "vigenteEn": "2018-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a63",
+      "documento": "0f2c66867d3f7cfda7a02358adaac5e8e595109e83f6396e227e007b77ecca58",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/f65b0e036b201cb97340380f431baf528d6e0c7447f7675d2ec4029fcbcee4fd.xml",
+        "sha256": "f65b0e036b201cb97340380f431baf528d6e0c7447f7675d2ec4029fcbcee4fd",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 176,
+          "fin": 3555
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2006-20764.a63.nota2014",
+      "literal": "Se modifica el apartado 1 por el art. 1.39 de la Ley 26/2014, de 27 de noviembre. Ref. BOE-A-2014-12327.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 27489,
+        "fin": 27640,
+        "referencia": "Nota de la redacción vigente del artículo 63: origen de la escala general aplicable en 2018",
+        "version": {
+          "idNorma": "BOE-A-2014-12327",
+          "fechaPublicacion": "2014-11-28",
+          "fechaVigencia": "2015-01-01"
+        },
+        "vigenteEn": "2018-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a63",
+      "documento": "0f2c66867d3f7cfda7a02358adaac5e8e595109e83f6396e227e007b77ecca58",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/f65b0e036b201cb97340380f431baf528d6e0c7447f7675d2ec4029fcbcee4fd.xml",
+        "sha256": "f65b0e036b201cb97340380f431baf528d6e0c7447f7675d2ec4029fcbcee4fd",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 4175,
+          "fin": 4326
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2019-3563.c0528",
+      "literal": "Aplicación de la escala general y autonómica del Impuesto al importe de la casilla [0505]. Importes resultantes ........................................... 0528 0529",
+      "localizador": {
+        "tipo": "pdf",
+        "pagina": 35,
+        "paginaImpresa": "23815",
+        "referencia": "Anexo I, modelo D-100, página 16, sección Gravamen de las bases liquidables: aplicación de la escala general y autonómica al importe de [0505] (casillas 0528 y 0529)",
+        "caja": {
+          "x0": 88,
+          "y0": 290,
+          "x1": 452,
+          "y1": 300
+        }
+      },
+      "enlace": "https://www.boe.es/boe/dias/2019/03/13/pdfs/BOE-A-2019-3563.pdf#page=35",
+      "documento": "1a6a8de5651202052e7e0fe4e099d5c4420dd424c30755a0684566e9df6ad0b6",
+      "facsimil": {
+        "tipo": "recorte-pdf",
+        "fichero": "facsimiles/116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7.png",
+        "sha256": "116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7",
+        "verificacion": "verificado",
+        "pixeles": {
+          "ancho": 1784,
+          "alto": 640
+        },
+        "resaltado": {
+          "x": 48,
+          "y": 72,
+          "ancho": 1456,
+          "alto": 40
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2019-3563.c0530",
+      "literal": "Aplicación de la escala general del Impuesto al importe de la casilla [0521]. Importe resultante ................................................................... 0530",
+      "localizador": {
+        "tipo": "pdf",
+        "pagina": 35,
+        "paginaImpresa": "23815",
+        "referencia": "Anexo I, modelo D-100, página 16, sección Gravamen de las bases liquidables: aplicación de la escala general al importe de [0521] (casilla 0530)",
+        "caja": {
+          "x0": 88,
+          "y0": 300,
+          "x1": 375,
+          "y1": 309
+        }
+      },
+      "enlace": "https://www.boe.es/boe/dias/2019/03/13/pdfs/BOE-A-2019-3563.pdf#page=35",
+      "documento": "1a6a8de5651202052e7e0fe4e099d5c4420dd424c30755a0684566e9df6ad0b6",
+      "facsimil": {
+        "tipo": "recorte-pdf",
+        "fichero": "facsimiles/116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7.png",
+        "sha256": "116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7",
+        "verificacion": "verificado",
+        "pixeles": {
+          "ancho": 1784,
+          "alto": 640
+        },
+        "resaltado": {
+          "x": 48,
+          "y": 112,
+          "ancho": 1148,
+          "alto": 36
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2019-3563.c0532",
+      "literal": "Cuotas correspondientes a la base liquidable general ( [0532] = [0528] – [0530] ); ( [0533] = [0529] – [0531] ) ....................................... 0532 0533",
+      "localizador": {
+        "tipo": "pdf",
+        "pagina": 35,
+        "paginaImpresa": "23815",
+        "referencia": "Anexo I, modelo D-100, página 16, sección Gravamen de las bases liquidables: cuotas correspondientes a la base liquidable general (casillas 0532 y 0533)",
+        "caja": {
+          "x0": 82,
+          "y0": 322,
+          "x1": 452,
+          "y1": 331
+        }
+      },
+      "enlace": "https://www.boe.es/boe/dias/2019/03/13/pdfs/BOE-A-2019-3563.pdf#page=35",
+      "documento": "1a6a8de5651202052e7e0fe4e099d5c4420dd424c30755a0684566e9df6ad0b6",
+      "facsimil": {
+        "tipo": "recorte-pdf",
+        "fichero": "facsimiles/116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7.png",
+        "sha256": "116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7",
+        "verificacion": "verificado",
+        "pixeles": {
+          "ancho": 1784,
+          "alto": 640
+        },
+        "resaltado": {
+          "x": 24,
+          "y": 200,
+          "ancho": 1480,
+          "alto": 36
+        }
+      },
+      "verificacion": "verificado"
+    },
+    {
+      "id": "boe-a-2019-3563.c0545",
+      "literal": "Cuota íntegra estatal ( [0545] = [0532] + [0540] ) ..................................................................................................................................... 0545",
+      "localizador": {
+        "tipo": "pdf",
+        "pagina": 35,
+        "paginaImpresa": "23815",
+        "referencia": "Anexo I, modelo D-100, página 16, sección Cuotas íntegras: cuota íntegra estatal (casilla 0545)",
+        "caja": {
+          "x0": 82,
+          "y0": 411,
+          "x1": 375,
+          "y1": 421
+        }
+      },
+      "enlace": "https://www.boe.es/boe/dias/2019/03/13/pdfs/BOE-A-2019-3563.pdf#page=35",
+      "documento": "1a6a8de5651202052e7e0fe4e099d5c4420dd424c30755a0684566e9df6ad0b6",
+      "facsimil": {
+        "tipo": "recorte-pdf",
+        "fichero": "facsimiles/116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7.png",
+        "sha256": "116869ccc44f5716baf5a02b4d8fa6f009667817cfac8c2d64ae922842d780a7",
+        "verificacion": "verificado",
+        "pixeles": {
+          "ancho": 1784,
+          "alto": 640
+        },
+        "resaltado": {
+          "x": 24,
+          "y": 556,
+          "ancho": 1172,
+          "alto": 40
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "0f2c66867d3f7cfda7a02358adaac5e8e595109e83f6396e227e007b77ecca58",
+      "formato": "xml",
+      "bytes": 35360,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas y de modificación parcial de las leyes de los Impuestos sobre Sociedades, sobre la Renta de no Residentes y sobre el Patrimonio. Texto consolidado, artículo 63 (bloque a63 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a63",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    },
+    {
+      "sha256": "1a6a8de5651202052e7e0fe4e099d5c4420dd424c30755a0684566e9df6ad0b6",
+      "formato": "pdf",
+      "bytes": 1942402,
+      "autoridad": "BOE",
+      "edicion": "publicacion-oficial",
+      "idOficial": "BOE-A-2019-3563",
+      "titulo": "Orden HAC/277/2019, de 4 de marzo, por la que se aprueban los modelos de declaración del Impuesto sobre la Renta de las Personas Físicas y del Impuesto sobre el Patrimonio, ejercicio 2018, se determinan el lugar, forma y plazos de presentación de los mismos, se establecen los procedimientos de obtención, modificación, confirmación y presentación del borrador de declaración del Impuesto sobre la Renta de las Personas Físicas, se determinan las condiciones generales y el procedimiento para la presentación de ambos por medios telemáticos o telefónicos y por la que se modifica la Orden HAP/2194/2013, de 22 de noviembre.",
+      "url": "https://www.boe.es/boe/dias/2019/03/13/pdfs/BOE-A-2019-3563.pdf",
+      "fechaPublicacion": "2019-03-13",
+      "vigencia": {
+        "desde": "2019-03-14",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}

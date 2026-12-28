@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-100/2025/deduccion-ceuta-melilla/d5644f7c54a6bc0220298378d5eecfbcb3a40de9a79c8063195a33c667fe66d7",
+  "huella": "d5644f7c54a6bc0220298378d5eecfbcb3a40de9a79c8063195a33c667fe66d7",
+  "paso": "deducciones.ceuta-melilla.art68-4.2025",
+  "entidad": "modelo-100/2025/deduccion-ceuta-melilla",
+  "titulo": "Deducción por rentas obtenidas en Ceuta o Melilla (60 %) · art. 68.4.1.º a) LIRPF",
+  "supuesto": {
+    "id": "CM-2025",
+    "descripcion": "Residente habitual y efectivo en Ceuta o Melilla en 2025 con 100 % de rentas locales y suma de cuotas íntegras estatal y autonómica de 4.000 €."
+  },
+  "devengo": "2025-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "cuotas",
+      "etiqueta": "Suma de cuotas íntegras estatal y autonómica imputables a rentas locales",
+      "valor": "4000",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "Suma de cuotas íntegras estatal (2.000 €) y autonómica (2.000 €) correspondiente al 100 % de rentas obtenidas en Ceuta o Melilla"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "deduccion",
+      "descripcion": "60 % sobre la suma de cuotas íntegras imputables a Ceuta o Melilla (art. 68.4.1.º a)",
+      "expresion": "cuotas * 60%",
+      "resultado": "2400",
+      "constantes": [
+        {
+          "valor": "60%",
+          "literal": "60",
+          "pasaje": "boe-a-2006-20764.a68.4a"
+        }
+      ]
+    }
+  ],
+  "salida": {
+    "exacto": "2400",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "El 60 % de 4.000 € resulta en 2.400 € exactos (1.200 € estatales y 1.200 € autonómicos). El resultado exacto (2400 €) no presenta subcéntimos, por lo que ambos desempates coinciden en 2400 €; el estado de cuantización permanece pendiente al no imprimir el modelo una regla general de desempate.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "2400"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "2400"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "cuotas = 4000 (Suma de cuotas íntegras estatal (2.000 €) y autonómica (2.000 €) correspondiente al 100 % de rentas obtenidas en Ceuta o Melilla)"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Precepto oficial que define el cálculo: Establece la deducción del 60 por ciento para residentes habituales y efectivos en Ceuta o Melilla.",
+      "pasaje": "boe-a-2006-20764.a68.4a"
+    },
+    {
+      "rol": "regla",
+      "nota": "Establece la deducción del 60 por ciento para residentes habituales y efectivos en Ceuta o Melilla.",
+      "pasaje": "boe-a-2006-20764.a68.4a"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2006-20764.a68.4a",
+      "literal": "a) Los contribuyentes que tengan su residencia habitual y efectiva en Ceuta o Melilla se deducirán el 60 por ciento de la parte de la suma de las cuotas íntegras estatal y autonómica que proporcionalmente corresponda a las rentas computadas para la determinación de las bases liquidables que hubieran sido obtenidas en Ceuta o Melilla.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 191239,
+        "fin": 191604,
+        "referencia": "Artículo 68.4.1.º a) LIRPF (deducción del 60 por ciento por rentas obtenidas en Ceuta o Melilla)",
+        "version": {
+          "idNorma": "BOE-A-2022-21739",
+          "fechaPublicacion": "2022-12-22",
+          "fechaVigencia": "2023-01-01"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a68",
+      "documento": "22dfa967b2c87d933194849f60d7a7d940003d4f6bbf60d29647fc4399d0b614",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/c09ca6d3996f7849f558f3ddcd6471faa466c95004aedb3483737abab37e96ee.xml",
+        "sha256": "c09ca6d3996f7849f558f3ddcd6471faa466c95004aedb3483737abab37e96ee",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 0,
+          "fin": 365
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "22dfa967b2c87d933194849f60d7a7d940003d4f6bbf60d29647fc4399d0b614",
+      "formato": "xml",
+      "bytes": 266956,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del IRPF. Texto consolidado, artículo 68 (bloque a68 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a68",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}

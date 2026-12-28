@@ -30,14 +30,31 @@ objetivos:
 
 ## Qué contiene
 
-La aplicación tiene tres rutas principales:
+La aplicación es una sola página que liquida un caso fiscal anual en el
+navegador y enseña de dónde sale cada cifra:
 
-- `/`: consulta individual de salario neto, IRPF, cotizaciones, carga efectiva,
-  cuña fiscal y poder adquisitivo neto ajustado por IPC.
-- `/auditoria`: exploración por rangos salariales, comunidades, años y modos de
-  gráfico para estudiar progresividad en frío e impacto normativo histórico.
-- `/liquidacion-irpf`: interfaz experta para liquidar un caso anual de IRPF con
-  más variables fiscales.
+- **Hoja**: las casillas de la liquidación en el orden del cálculo, de los
+  rendimientos a la cuota resultante y al resultado a ingresar o a devolver. Los
+  datos del caso se editan sobre la propia hoja: escribiendo el importe, con las
+  flechas o arrastrándolo. Unos carriles de color enseñan qué casillas alimentan
+  la elegida.
+- **Lente**: para la cifra elegida, su fórmula, la cuenta con los importes del
+  caso, los tramos de la escala cuando los hay y las normas que la fijan. En un
+  móvil es una hoja que sube desde abajo.
+- **Comparar**: el mismo caso con la normativa de un año anterior, en euros del
+  año de referencia ajustados por IPC, o con la de otra comunidad, columna a
+  columna y con la diferencia.
+- **Auditar**: contrasta una declaración ya hecha, la de ejemplo o una pegada en
+  JSON, con la liquidación de la ley. Señala las casillas donde se aparta y hasta
+  dónde arrastra esa diferencia.
+- **BOE**: el pasaje que fija cada cifra en el facsímil sellado del BOE, con su
+  huella SHA-256 comprobada en el navegador y el título oficial de la norma.
+- **Gráficas**: el tipo efectivo según el salario de un asalariado sin hijos ni
+  otras rentas, frente al de un año anterior y con tu caso encima; el reparto del
+  coste laboral hasta el salario neto, y tu base en cada escala, tramo a tramo.
+
+Lo que se ve (caso, vista, comparación, cifra elegida y tema) vive en el
+fragmento de la URL: un enlace reproduce la misma página.
 
 El motor cubre, según el caso soportado:
 
@@ -48,67 +65,87 @@ El motor cubre, según el caso soportado:
 - mínimos personales, familiares y por discapacidad;
 - escalas estatales y autonómicas;
 - reducciones por rendimientos del trabajo;
-- deducciones autonómicas de 2025, excepto regímenes forales;
+- deducciones autonómicas de 2025, excepto regímenes forales: 346 de las 351
+  se calculan con los datos de su solicitud, tres se liquidan desde los hechos
+  del caso y dos solo aplican el importe declarado;
 - cotizaciones sociales del trabajador y de la empresa;
 - retenciones del trabajo;
 - obligación de declarar;
-- IPC 2012-2026 para comparaciones reales.
+- IPC de diciembre del INE para comparaciones reales; el de 2026 es una previsión.
 
 Los datos normativos están versionados como código y acompañados, cuando existe
 trazabilidad suficiente, por fuentes normalizadas en `docs/fuentes/`.
 
 ## Cómo hostearlo
 
-IRoboPF es una aplicación Next.js. Los cálculos se ejecutan en el navegador o en
-el proceso de la aplicación, sin enviar salarios ni casos fiscales a un backend
-externo.
+IRoboPF es un sitio estático: `bun run build` deja en `dist/` todo lo que se
+publica. El cálculo fiscal se ejecuta en el navegador de quien lo usa, con el
+mismo motor que la CLI y el servidor MCP. Ni salarios ni casos fiscales salen
+del navegador, y no hay ningún servidor de cálculo que desplegar.
 
-Requisitos:
-
-- Bun.
-- Node compatible con Next.js 16.
-
-Instala dependencias:
+Requisitos: Bun (o el entorno fijado con `nix develop`).
 
 ```bash
 bun install --frozen-lockfile
+bun run dev      # desarrollo, en http://localhost:5173
+bun run build    # sitio estático en dist/
+bun run start    # sirve dist/ en local para revisarlo
 ```
 
-Ejecuta en desarrollo:
+Para publicarlo basta con servir `dist/` desde cualquier alojamiento de
+ficheros estáticos. En Vercel, `vercel.json` fija la instalación, la orden de
+build, la carpeta de salida y la caché de `/assets/`, cuyos nombres llevan huella. El sitio usa rutas relativas, así que también funciona desde
+una subcarpeta o un espejo estático.
+
+Las direcciones de la versión anterior siguen abriendo: `/auditoria` lleva a las
+gráficas por salario, `/liquidacion-irpf` a la hoja y `/errata` conserva la nota
+sobre el redondeo del script Python. `/auditoria` descarta `perfil=pareja_con_hijos`,
+`rango` y `grafica`, porque las gráficas solo cubren al asalariado sin hijos.
+El alojamiento tiene que servir `auditoria.html` en `/auditoria`; en Vercel ya
+lo hace `vercel.json`.
+
+### Originales del BOE (opcional)
+
+Los facsímiles sellados de `lib/procedencia/facsimiles/` viajan dentro del
+sitio y el navegador comprueba su huella SHA-256. Los documentos originales
+completos no se guardan en el repositorio. Si quieres que el navegador también
+compruebe los originales sin que el usuario los descargue a mano, publica el
+almacén direccionado por contenido de `bun run procedencia obtener` (ficheros
+`sha256/<huella>`) en un cubo R2 con dominio público y construye con su URL base.
+Con un remoto `r2` de rclone (tipo `s3`, proveedor `Cloudflare`):
 
 ```bash
-bun run dev
+rclone copy --immutable --header-upload "Cache-Control: public, max-age=31536000, immutable" \
+  <almacén>/sha256 r2:<cubo>/boe/sha256
+VITE_BOE_ARCHIVO_URL=https://<dominio-del-cubo>/boe bun run build
 ```
 
-Abre `http://localhost:3000`.
+El cubo necesita esta política CORS, porque el sitio lee los ficheros desde otro
+origen:
 
-Para publicar tu propia instancia en un servidor:
-
-```bash
-bun install --frozen-lockfile
-bun run build
-PORT=3000 bun run start
+```json
+[{ "AllowedOrigins": ["*"], "AllowedMethods": ["GET", "HEAD"] }]
 ```
 
-Pon ese proceso detrás de tu proxy inverso habitual, por ejemplo Caddy, Nginx o
-Traefik. No hacen falta variables de entorno para el cálculo fiscal. Si
-despliegas en Vercel, el flujo normal de Next.js funciona sin configuración
-especial: instalar dependencias, construir y servir.
+En Vercel la variable va en el entorno de build del proyecto. Vale cualquier otro
+almacenamiento estático que sirva las mismas rutas con CORS.
 
-Comprobaciones recomendadas antes de desplegar:
+Sin esa variable el sitio funciona igual: enlaza a boe.es y deja comprobar en
+local la huella de un original que el usuario haya descargado.
+
+Comprobaciones antes de desplegar o de publicar una rama (las mismas que ejecuta
+CI, con las herramientas fijadas por `flake.lock`): tipos, lint, Vitest, build
+y privacidad, que revisa también el `dist/` recién compilado.
 
 ```bash
-bun run test
-bun run typecheck
-bun run lint
-bun run build
+nix develop -c nu scripts/comprobar.nu rapidas
 ```
 
-Validaciones legacy pesadas:
+Validaciones legacy pesadas (el Excel histórico celda a celda y la liquidación
+euro a euro):
 
 ```bash
-bun run test:legacy-completo
-bun run test:liquidacion-legacy-completo
+nix develop -c nu scripts/comprobar.nu pesadas
 ```
 
 Regenerar el fixture canónico tabular:
@@ -117,26 +154,20 @@ Regenerar el fixture canónico tabular:
 bun run fixture:canonico-tabular
 ```
 
-Ejecutar el script Python original para regenerar el Excel legacy:
-
-```bash
-uv run --with-requirements requirements.txt python Calculo_Salario_IRPF.py
-```
-
 ## Arquitectura
 
-La arquitectura está documentada en `CONTEXT.md` y en `docs/adr/`. Esta sección
+La arquitectura está documentada en `GLOSSARY.md` y en `docs/adr/`. Esta sección
 resume las decisiones que más condicionan el código.
 
 ### Dominio antes que pantalla
 
-La UI vive en `app/` y `components/`. El cálculo vive en `lib/dominio/`.
+La UI vive en `web/`. El cálculo vive en `lib/dominio/`.
 
-Esa separación evita que una pantalla decida reglas fiscales. Las rutas pueden
-presentar consultas individuales, auditorías o liquidaciones expertas, pero el
-lenguaje del dominio sigue siendo el mismo: caso fiscal anual, liquidación,
-retención, cotización, mínimo, deducción, escala, impacto normativo y rastro de
-cálculo.
+Esa separación evita que una pantalla decida reglas fiscales. La hoja, la
+comparación, la auditoría de una declaración y las gráficas presentan la misma
+liquidación, y el lenguaje del dominio sigue siendo el mismo: caso fiscal
+anual, liquidación, retención, cotización, mínimo, deducción, escala, impacto
+normativo y rastro de cálculo.
 
 ### Legacy y canónico no son lo mismo
 
@@ -234,8 +265,7 @@ bun run test
 Pruebas pesadas:
 
 ```bash
-bun run test:legacy-completo
-bun run test:liquidacion-legacy-completo
+bun run test:pesadas
 ```
 
 Las pruebas pesadas existen porque parte del valor del proyecto es demostrar que

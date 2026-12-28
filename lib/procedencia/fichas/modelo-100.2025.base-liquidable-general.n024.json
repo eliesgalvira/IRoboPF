@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-100/2025/base-liquidable-general/d4838d2cc5cf5709d1408e5eda356aa5b4129cea0eaafbd29341667400d3a4ca",
+  "huella": "d4838d2cc5cf5709d1408e5eda356aa5b4129cea0eaafbd29341667400d3a4ca",
+  "paso": "modelo-100.2025.base-liquidable-general.n024",
+  "entidad": "modelo-100/2025/base-liquidable-general",
+  "titulo": "Base liquidable general tras reducción por previsión social · art. 52.1 LIRPF (N024)",
+  "supuesto": {
+    "id": "N024",
+    "descripcion": "Castilla-La Mancha 2025: base imponible general de 30.000 € minorada en 1.000 € de aportación individual a plan de pensiones (límite 1.500 €)."
+  },
+  "devengo": "2025-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "big",
+      "etiqueta": "Base imponible general procedente del rendimiento neto del trabajo",
+      "valor": "30000",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "paso",
+        "paso": "modelo-100.2025.trabajo.n024",
+        "salida": "exacto",
+        "ruta": "/procedencia/modelo-100/2025/trabajo/53fa2c14fb2d2542aa84e1a28e0a473114a28c66d11537fe50fa9b47362b17f3"
+      }
+    },
+    {
+      "id": "plan",
+      "etiqueta": "Aportación individual a plan de pensiones",
+      "valor": "1000",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "Aportación individual acreditada de 1.000 €, inferior al límite de 1.500 € y al 30 % de 30.000 € (9.000 €)"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "margen",
+      "descripcion": "Margen no agotado respecto al tope absoluto del art. 52.1.b) (1.500 €)",
+      "expresion": "1500 - plan",
+      "resultado": "500",
+      "constantes": [
+        {
+          "valor": "1500",
+          "literal": "1.500",
+          "pasaje": "boe-a-2006-20764.a52.1b"
+        }
+      ]
+    },
+    {
+      "id": "blg",
+      "descripcion": "Base liquidable general (base imponible general menos aportación deducible)",
+      "expresion": "big - plan",
+      "resultado": "29000",
+      "constantes": []
+    }
+  ],
+  "salida": {
+    "exacto": "29000",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "Al ser 1.000 € ≤ 1.500 € y ≤ 30 % × 30.000 € = 9.000 €, la reducción aplicada es íntegra. El resultado exacto (29000 €) no presenta subcéntimos, por lo que ambos desempates coinciden en 29000 €; el estado de cuantización permanece pendiente al no imprimir el modelo una regla general de desempate.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "29000"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "29000"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "plan = 1000 (Aportación individual acreditada de 1.000 €, inferior al límite de 1.500 € y al 30 % de 30.000 € (9.000 €))"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Precepto oficial que define el cálculo: Fija el límite máximo conjunto de reducción por previsión social individual en el menor entre el 30 % de rendimientos netos y 1.500 euros anuales.",
+      "pasaje": "boe-a-2006-20764.a52.1b"
+    },
+    {
+      "rol": "regla",
+      "nota": "Fija el límite máximo conjunto de reducción por previsión social individual en el menor entre el 30 % de rendimientos netos y 1.500 euros anuales.",
+      "pasaje": "boe-a-2006-20764.a52.1b"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2006-20764.a52.1b",
+      "literal": "1. Como límite máximo conjunto para las reducciones previstas en los apartados 1, 2, 3, 4 y 5 del artículo 51 de esta ley, se aplicará la menor de las cantidades siguientes: a) El 30 por 100 de la suma de los rendimientos netos del trabajo y de actividades económicas percibidos individualmente en el ejercicio. b) 1.500 euros anuales.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 17624,
+        "fin": 18051,
+        "referencia": "Artículo 52.1 LIRPF (límite general de reducción por previsión social: menor entre 30 % y 1.500 euros anuales)",
+        "version": {
+          "idNorma": "BOE-A-2022-22128",
+          "fechaPublicacion": "2022-12-24",
+          "fechaVigencia": "2023-01-01"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a52",
+      "documento": "8e0b74f1fad8f27afd64ec84f0fca14c16fba57d75661a2bd3ca2714629b271e",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/dfe39db1ff7392683d6021a55af5b902d38d6be931f04f08c5808749009ba689.xml",
+        "sha256": "dfe39db1ff7392683d6021a55af5b902d38d6be931f04f08c5808749009ba689",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 170,
+          "fin": 597
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "8e0b74f1fad8f27afd64ec84f0fca14c16fba57d75661a2bd3ca2714629b271e",
+      "formato": "xml",
+      "bytes": 24148,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del IRPF. Texto consolidado, artículo 52 (bloque a52 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a52",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}

@@ -1,126 +1,48 @@
-import type Decimal from "decimal.js"
-import { Context, Effect, Layer, Match, Option } from "effect"
+import Decimal from "decimal.js"
+import { Context, DateTime, Effect, Layer, Option } from "effect"
 
+import {
+  CatalogoNormativo,
+  type ServicioCatalogoNormativo,
+} from "../../../catalogo/catalogo-normativo"
+import type { Consulta, ReglaAplicada } from "../../../catalogo/consulta"
+import {
+  type Aplicacion,
+  conceptosMinimo,
+  type FechaCivil,
+  type ReglaEscala,
+  type ReglaMinimos,
+} from "../../../catalogo/esquema"
 import type { AnioFiscal } from "../../normativa/anio-fiscal"
-import type {
-  DeduccionAutonomicaCatalogada,
-  FichaDeduccionAutonomica,
-} from "../../normativa/datos/deducciones-autonomicas-2025"
-import {
-  DEDUCCIONES_AUTONOMICAS_2025_IMPLEMENTADAS,
-  CATALOGO_DEDUCCIONES_AUTONOMICAS_2025,
-  obtenerDeduccionAutonomicaCatalogada,
-} from "../../normativa/datos/deducciones-autonomicas-2025"
-import {
-  obtenerEscalaAutonomicaIrpf2025,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2025,
-  type EscalaAutonomicaIrpf2025,
-} from "../../normativa/datos/irpf-autonomico-2025"
-import {
-  obtenerEscalaAutonomicaIrpf2020,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2020,
-} from "../../normativa/datos/irpf-autonomico-2020"
-import {
-  obtenerEscalaAutonomicaIrpf2019,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2019,
-} from "../../normativa/datos/irpf-autonomico-2019"
-import {
-  obtenerEscalaAutonomicaIrpf2018,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2018,
-} from "../../normativa/datos/irpf-autonomico-2018"
-import {
-  obtenerEscalaAutonomicaIrpf2017,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2017,
-} from "../../normativa/datos/irpf-autonomico-2017"
-import {
-  obtenerEscalaAutonomicaIrpf2016,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2016,
-} from "../../normativa/datos/irpf-autonomico-2016"
-import {
-  obtenerEscalaAutonomicaIrpf2015,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2015,
-} from "../../normativa/datos/irpf-autonomico-2015"
-import {
-  obtenerEscalaAutonomicaIrpf2014,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2014,
-} from "../../normativa/datos/irpf-autonomico-2014"
-import {
-  obtenerEscalaAutonomicaIrpf2013,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2013,
-} from "../../normativa/datos/irpf-autonomico-2013"
-import {
-  obtenerEscalaAutonomicaIrpf2012,
-  TRAMOS_IRPF_ESTATAL_GENERAL_2012,
-} from "../../normativa/datos/irpf-autonomico-2012"
-import { obtenerEscalaAutonomicaIrpf2021 } from "../../normativa/datos/irpf-autonomico-2021"
-import { obtenerEscalaAutonomicaIrpf2022 } from "../../normativa/datos/irpf-autonomico-2022"
-import { obtenerEscalaAutonomicaIrpf2023 } from "../../normativa/datos/irpf-autonomico-2023"
-import { obtenerEscalaAutonomicaIrpf2024 } from "../../normativa/datos/irpf-autonomico-2024"
+import type { DeduccionAutonomicaCatalogada } from "../../normativa/datos/deducciones-autonomicas-2025"
+import { obtenerDeduccionAutonomicaCatalogada } from "../../normativa/datos/deducciones-autonomicas-2025"
 import type { TramosIrpf } from "../../normativa/datos/irpf-estatal-2012-2026"
 import {
-  MINIMOS_ESTATALES_2025,
-  obtenerMinimosAutonomicosIrpf2025,
-  type MinimosPersonalesFamiliaresIrpf,
-} from "../../normativa/datos/minimos-autonomicos-2025"
-import {
-  MINIMOS_ESTATALES_2024,
-  obtenerMinimosAutonomicosIrpf2024,
-} from "../../normativa/datos/minimos-autonomicos-2024"
-import {
-  MINIMOS_ESTATALES_2023,
-  obtenerMinimosAutonomicosIrpf2023,
-} from "../../normativa/datos/minimos-autonomicos-2023"
-import {
-  MINIMOS_ESTATALES_2022,
-  obtenerMinimosAutonomicosIrpf2022,
-} from "../../normativa/datos/minimos-autonomicos-2022"
-import {
-  MINIMOS_ESTATALES_2021,
-  obtenerMinimosAutonomicosIrpf2021,
-} from "../../normativa/datos/minimos-autonomicos-2021"
-import {
-  MINIMOS_ESTATALES_2020,
-  obtenerMinimosAutonomicosIrpf2020,
-} from "../../normativa/datos/minimos-autonomicos-2020"
-import {
-  MINIMOS_ESTATALES_2019,
-  obtenerMinimosAutonomicosIrpf2019,
-} from "../../normativa/datos/minimos-autonomicos-2019"
-import {
-  MINIMOS_ESTATALES_2018,
-  obtenerMinimosAutonomicosIrpf2018,
-} from "../../normativa/datos/minimos-autonomicos-2018"
-import {
-  MINIMOS_ESTATALES_2017,
-  obtenerMinimosAutonomicosIrpf2017,
-} from "../../normativa/datos/minimos-autonomicos-2017"
-import {
-  MINIMOS_ESTATALES_2016,
-  obtenerMinimosAutonomicosIrpf2016,
-} from "../../normativa/datos/minimos-autonomicos-2016"
-import {
-  MINIMOS_ESTATALES_2015,
-  obtenerMinimosAutonomicosIrpf2015,
-} from "../../normativa/datos/minimos-autonomicos-2015"
-import {
-  MINIMOS_ESTATALES_2014,
-  obtenerMinimosAutonomicosIrpf2014,
-} from "../../normativa/datos/minimos-autonomicos-2014"
-import {
-  MINIMOS_ESTATALES_2013,
-  obtenerMinimosAutonomicosIrpf2013,
-} from "../../normativa/datos/minimos-autonomicos-2013"
-import {
-  MINIMOS_ESTATALES_2012,
-  obtenerMinimosAutonomicosIrpf2012,
-} from "../../normativa/datos/minimos-autonomicos-2012"
+  type FuenteEscala,
+  fuenteEscalaAutonomica,
+} from "../../normativa/datos/manuales-renta-aeat"
 import type { ComunidadAutonoma } from "../caso-fiscal-anual"
+import { DISCREPANCIAS_LEGACY } from "./discrepancias-legacy"
+import {
+  minimosDe,
+  type MinimosPersonalesFamiliaresIrpf,
+  tramosDe,
+} from "./lectura-catalogo"
 
 export interface EntradaParametrosComunidadAutonoma {
   readonly anio: AnioFiscal
   readonly comunidadAutonoma: ComunidadAutonoma
   readonly baseLiquidableGeneral?: Decimal | undefined
+  /** Solo la pide el mínimo de Cataluña 2020-2021, que suma las dos bases. */
+  readonly baseLiquidableAhorro?: Decimal | undefined
   readonly fechaFallecimiento?: Date | undefined
+}
+
+export interface EscalaAutonomicaIrpf {
+  readonly comunidadAutonoma: ComunidadAutonoma
+  readonly nombre: string
+  readonly tramos: TramosIrpf
+  readonly fuente: FuenteEscala
 }
 
 export interface ParametrosComunidadAutonoma {
@@ -130,9 +52,9 @@ export interface ParametrosComunidadAutonoma {
   readonly minimoAutonomicoIgualEstatal: boolean
   readonly escalaAutonomicaIgualEstatal: boolean
   readonly escalaEstatalGeneral: TramosIrpf
-  readonly escalaAutonomica: EscalaAutonomicaIrpf2025
+  readonly escalaAutonomica: EscalaAutonomicaIrpf
+  readonly minimosEstatales: MinimosPersonalesFamiliaresIrpf
   readonly minimosAutonomicos: MinimosPersonalesFamiliaresIrpf
-  readonly deduccionesAutonomicasSoportadas: ReadonlyArray<FichaDeduccionAutonomica>
 }
 
 export interface ComunidadAutonomaNoSoportada {
@@ -143,449 +65,210 @@ export interface ComunidadAutonomaNoSoportada {
   readonly fuenteReconocida: string
 }
 
+export interface FechaFallecimientoInvalida {
+  readonly _tag: "FechaFallecimientoInvalida"
+  readonly motivo: string
+}
+
 export type ResultadoParametrosComunidadAutonoma =
   | ParametrosComunidadAutonoma
   | ComunidadAutonomaNoSoportada
+  | FechaFallecimientoInvalida
 
-const resolverParametrosComunidadAutonoma2012 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2012(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2012,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2012,
-    escalaAutonomicaIgualEstatal: false,
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2012,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2012(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
+const NOMBRES: Readonly<Record<ComunidadAutonoma, string>> = {
+  "simulada-estatal": "Simulada estatal",
+  andalucia: "Andalucía",
+  aragon: "Aragón",
+  asturias: "Principado de Asturias",
+  "illes-balears": "Illes Balears",
+  canarias: "Canarias",
+  cantabria: "Cantabria",
+  "castilla-la-mancha": "Castilla-La Mancha",
+  "castilla-y-leon": "Castilla y León",
+  catalunya: "Catalunya",
+  extremadura: "Extremadura",
+  galicia: "Galicia",
+  madrid: "Comunidad de Madrid",
+  murcia: "Región de Murcia",
+  "la-rioja": "La Rioja",
+  "comunitat-valenciana": "Comunitat Valenciana",
+  ceuta: "Ceuta",
+  melilla: "Melilla",
 }
 
-const resolverParametrosComunidadAutonoma2013 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2013(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2013,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2013,
-    escalaAutonomicaIgualEstatal: false,
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2013,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2013(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
+/**
+ * Sin fallecimiento, el impuesto se devenga el 31 de diciembre (art. 12 LIRPF).
+ * Un `Date` inválido no tiene devengo.
+ */
+const devengoDe = (
+  anio: AnioFiscal,
+  fechaFallecimiento?: Date
+): Option.Option<FechaCivil> => {
+  const primerDia = `${anio}-01-01` as FechaCivil
+  const ultimoDia = `${anio}-12-31` as FechaCivil
+  if (fechaFallecimiento === undefined) return Option.some(ultimoDia)
+  return DateTime.make(fechaFallecimiento).pipe(
+    Option.map(DateTime.formatIsoDateUtc),
+    Option.map((dia) => {
+      if (dia < primerDia) return primerDia
+      return dia > ultimoDia ? ultimoDia : (dia as FechaCivil)
+    })
+  )
 }
 
-const resolverParametrosComunidadAutonoma2014 = ({
-  baseLiquidableGeneral,
-  comunidadAutonoma,
-}: Pick<
-  EntradaParametrosComunidadAutonoma,
-  "baseLiquidableGeneral" | "comunidadAutonoma"
->): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2014(comunidadAutonoma)
+const nombreEscala = (
+  comunidadAutonoma: ComunidadAutonoma,
+  anio: AnioFiscal,
+  { condiciones, gravamen }: Aplicacion
+): string => {
+  const nombre = NOMBRES[comunidadAutonoma]
+  if (comunidadAutonoma === "simulada-estatal")
+    return gravamen === "estatal" ? nombre : `${nombre} / art. 65 LIRPF ${anio}`
 
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2014,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2014,
-    escalaAutonomicaIgualEstatal: false,
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2014,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2014({
-      baseLiquidableGeneral,
-      comunidadAutonoma,
-    }),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2015 = ({
-  baseLiquidableGeneral,
-  comunidadAutonoma,
-  fechaFallecimiento,
-}: Pick<
-  EntradaParametrosComunidadAutonoma,
-  "baseLiquidableGeneral" | "comunidadAutonoma" | "fechaFallecimiento"
->): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2015(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2015,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2015,
-    escalaAutonomicaIgualEstatal: false,
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2015,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2015({
-      baseLiquidableGeneral,
-      comunidadAutonoma,
-      fechaFallecimiento,
-    }),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2016 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2016(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2016,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2016,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2016,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2016(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2017 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2017(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2017,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2017,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2017,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2017(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2018 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2018(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2018,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2018,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2018,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2018(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2019 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2019(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2019,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2019,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2019,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2019(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2020 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2020(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2020,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2020,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2020,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2020(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2021 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2021(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2021,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2021,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2025,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2021(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2024 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2024(comunidadAutonoma)
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2024,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2024,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2025,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2024(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2023 = ({
-  comunidadAutonoma,
-  fechaFallecimiento,
-}: Pick<
-  EntradaParametrosComunidadAutonoma,
-  "comunidadAutonoma" | "fechaFallecimiento"
->): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos = obtenerMinimosAutonomicosIrpf2023({
-    comunidadAutonoma,
-    fechaFallecimiento,
+  const [supuesto] = condiciones.flatMap((condicion) => {
+    if (condicion._tag === "DevengoDesde") return []
+    if (condicion._tag === "DevengoAntesDe")
+      return `fallecido antes del ${condicion.fecha.split("-").reverse().join("/")}`
+    const limite = Number(condicion.limite).toFixed(2).replace(".", ",")
+    return `base liquidable general ${condicion._tag === "MagnitudHasta" ? "hasta" : "superior a"} ${limite}`
   })
+  return supuesto === undefined ? nombre : `${nombre} - ${supuesto}`
+}
 
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2023,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2023,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2025,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2023({
+/**
+ * La regla que rige con esas bases y sus adiciones. Si la ley pone un límite a
+ * las bases y falta alguna, es la que rige por encima. El catálogo cubre todos
+ * los ejercicios admitidos: un hueco o una lectura sin adjudicar es un defecto.
+ */
+const leer = Effect.fn("ParametrosNormativosIrpf.leer")(function* (
+  catalogo: ServicioCatalogoNormativo,
+  consulta: Consulta,
+  bases: EntradaParametrosComunidadAutonoma
+) {
+  const resolucion = yield* Effect.orDie(catalogo.consultar(consulta))
+  const elegir = () => {
+    if (resolucion._tag === "Determinada") return resolucion.rama
+    const ahorro =
+      resolucion.magnitud === "base-liquidable-general"
+        ? 0
+        : bases.baseLiquidableAhorro
+    return ahorro !== undefined &&
+      bases.baseLiquidableGeneral?.plus(ahorro).lte(resolucion.limite) === true
+      ? resolucion.hasta
+      : resolucion.superiorA
+  }
+  return yield* Effect.forEach([elegir(), ...resolucion.adiciones], (rama) =>
+    rama._tag === "Aplicable"
+      ? Effect.succeed(rama.regla)
+      : Effect.die(new Error(`Sin adjudicar: ${rama.lectura.aplicacion.id}`))
+  )
+})
+
+// El compilador del catálogo rechaza una regla que no sea de su componente.
+const tramosLeidos = (aplicadas: ReadonlyArray<ReglaAplicada>) =>
+  tramosDe(aplicadas.map(({ regla }) => regla as ReglaEscala))
+const minimosLeidos = (aplicadas: ReadonlyArray<ReglaAplicada>) => {
+  if (aplicadas.length !== 1) throw new Error("Mínimos con adiciones")
+  return aplicadas[0]!.regla as ReglaMinimos
+}
+
+const obtenerParametrosComunidadAutonoma = Effect.fn(
+  "ParametrosNormativosIrpf.obtenerParametrosComunidadAutonoma"
+)(function* (
+  catalogo: ServicioCatalogoNormativo,
+  entrada: EntradaParametrosComunidadAutonoma
+): Effect.fn.Return<ResultadoParametrosComunidadAutonoma> {
+  const { anio, comunidadAutonoma, fechaFallecimiento } = entrada
+  if (anio < 2012 || anio > 2026)
+    return {
+      _tag: "ComunidadAutonomaNoSoportada",
       comunidadAutonoma,
-      fechaFallecimiento,
-    }),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
-
-const resolverParametrosComunidadAutonoma2022 = ({
-  comunidadAutonoma,
-  fechaFallecimiento,
-}: Pick<
-  EntradaParametrosComunidadAutonoma,
-  "comunidadAutonoma" | "fechaFallecimiento"
->): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos = obtenerMinimosAutonomicosIrpf2022({
-    comunidadAutonoma,
-    fechaFallecimiento,
-  })
-
-  return {
-    _tag: "ParametrosComunidadAutonoma",
-    comunidadAutonoma,
-    anio: 2022,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2022,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2025,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2022({
+      anio,
+      motivo: `Escalas autonomicas del anio ${anio} aun no implementadas`,
+      fuenteReconocida:
+        "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html",
+    }
+  if (anio === 2026 && comunidadAutonoma !== "simulada-estatal")
+    return {
+      _tag: "ComunidadAutonomaNoSoportada",
       comunidadAutonoma,
-      fechaFallecimiento,
-    }),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas: [],
-  }
-}
+      anio,
+      motivo:
+        "IRPF 2026 solo esta modelado como caso técnico para soltero sin hijos con comunidad simulada estatal.",
+      fuenteReconocida: "docs/fuentes/aeat/algoritmo-retenciones-2026.md",
+    }
 
-const resolverParametrosComunidadAutonoma2025 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ParametrosComunidadAutonoma => {
-  const minimosAutonomicos =
-    obtenerMinimosAutonomicosIrpf2025(comunidadAutonoma)
+  const devengoPosible = devengoDe(anio, fechaFallecimiento)
+  if (Option.isNone(devengoPosible))
+    return {
+      _tag: "FechaFallecimientoInvalida",
+      motivo: "La fecha de fallecimiento no es una fecha válida.",
+    }
+  const devengo = devengoPosible.value
+  const discrepancia = DISCREPANCIAS_LEGACY.find(
+    ({ desde, hasta, residencia }) =>
+      residencia === comunidadAutonoma && desde <= devengo && devengo <= hasta
+  )
+  // El caso simulado no es una residencia del catálogo: hasta 2015 toma la escala
+  // de Ceuta y Melilla (art. 65 LIRPF) y después la estatal.
+  const simulada = comunidadAutonoma === "simulada-estatal"
+  const escalaAutonomicaIgualEstatal = simulada && anio > 2015
+  const estatal = {
+    residencia: simulada ? "ceuta" : comunidadAutonoma,
+    gravamen: "estatal",
+    devengo,
+  } as const
+  const autonomica = {
+    ...estatal,
+    gravamen: escalaAutonomicaIgualEstatal ? "estatal" : "autonomico",
+  } as const
+  const [escalaEstatal, minimoEstatal, escalaPropia, minimoPropio] =
+    yield* Effect.all([
+      leer(catalogo, { ...estatal, componente: "escala-general" }, entrada),
+      leer(catalogo, { ...estatal, componente: "minimos" }, entrada),
+      leer(catalogo, { ...autonomica, componente: "escala-general" }, entrada),
+      leer(catalogo, { ...autonomica, componente: "minimos" }, entrada),
+    ])
+  const minimosEstatales = minimosLeidos(minimoEstatal)
+  const minimosAutonomicos = minimosLeidos(minimoPropio)
 
   return {
     _tag: "ParametrosComunidadAutonoma",
     comunidadAutonoma,
-    anio: 2025,
-    minimoAutonomicoIgualEstatal: minimosAutonomicos === MINIMOS_ESTATALES_2025,
-    escalaAutonomicaIgualEstatal: comunidadAutonoma === "simulada-estatal",
-    escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2025,
-    escalaAutonomica: obtenerEscalaAutonomicaIrpf2025(comunidadAutonoma),
-    minimosAutonomicos,
-    deduccionesAutonomicasSoportadas:
-      deduccionesImplementadasPorComunidad(comunidadAutonoma),
+    anio,
+    minimoAutonomicoIgualEstatal:
+      minimosAutonomicos.generalMayor65 === null &&
+      conceptosMinimo.every(
+        (concepto) =>
+          minimosAutonomicos.cuantias[concepto] ===
+          minimosEstatales.cuantias[concepto]
+      ),
+    escalaAutonomicaIgualEstatal,
+    escalaEstatalGeneral: tramosLeidos(escalaEstatal),
+    escalaAutonomica: {
+      comunidadAutonoma,
+      nombre: nombreEscala(
+        comunidadAutonoma,
+        anio,
+        escalaPropia[0]!.aplicacion
+      ),
+      tramos: tramosLeidos(escalaPropia).map(([limite, ...resto]) => [
+        new Decimal(discrepancia?.limites[limite.toString()] ?? limite),
+        ...resto,
+      ]),
+      fuente: fuenteEscalaAutonomica(
+        anio,
+        comunidadAutonoma,
+        devengo,
+        escalaAutonomicaIgualEstatal
+      ),
+    },
+    minimosEstatales: minimosDe(minimosEstatales),
+    minimosAutonomicos: minimosDe(minimosAutonomicos),
   }
-}
-
-const resolverParametrosComunidadAutonoma2026 = (
-  comunidadAutonoma: ComunidadAutonoma
-): ResultadoParametrosComunidadAutonoma =>
-  Match.value(comunidadAutonoma).pipe(
-    Match.when(
-      "simulada-estatal",
-      () =>
-        ({
-          _tag: "ParametrosComunidadAutonoma",
-          comunidadAutonoma,
-          anio: 2026,
-          minimoAutonomicoIgualEstatal: true,
-          escalaAutonomicaIgualEstatal: true,
-          escalaEstatalGeneral: TRAMOS_IRPF_ESTATAL_GENERAL_2025,
-          escalaAutonomica: obtenerEscalaAutonomicaIrpf2025(comunidadAutonoma),
-          minimosAutonomicos: MINIMOS_ESTATALES_2025,
-          deduccionesAutonomicasSoportadas: [],
-        }) satisfies ParametrosComunidadAutonoma
-    ),
-    Match.orElse(
-      (comunidadAutonoma) =>
-        ({
-          _tag: "ComunidadAutonomaNoSoportada",
-          comunidadAutonoma,
-          anio: 2026,
-          motivo:
-            "IRPF 2026 solo esta modelado como caso técnico para soltero sin hijos con comunidad simulada estatal.",
-          fuenteReconocida: "docs/fuentes/aeat/algoritmo-retenciones-2026.md",
-        }) satisfies ComunidadAutonomaNoSoportada
-    )
-  )
-
-export const obtenerParametrosComunidadAutonoma = ({
-  anio,
-  baseLiquidableGeneral,
-  comunidadAutonoma,
-  fechaFallecimiento,
-}: EntradaParametrosComunidadAutonoma): ResultadoParametrosComunidadAutonoma =>
-  Match.value(anio).pipe(
-    Match.when(2012, () =>
-      resolverParametrosComunidadAutonoma2012(comunidadAutonoma)
-    ),
-    Match.when(2013, () =>
-      resolverParametrosComunidadAutonoma2013(comunidadAutonoma)
-    ),
-    Match.when(2014, () =>
-      resolverParametrosComunidadAutonoma2014({
-        baseLiquidableGeneral,
-        comunidadAutonoma,
-      })
-    ),
-    Match.when(2015, () =>
-      resolverParametrosComunidadAutonoma2015({
-        baseLiquidableGeneral,
-        comunidadAutonoma,
-        fechaFallecimiento,
-      })
-    ),
-    Match.when(2016, () =>
-      resolverParametrosComunidadAutonoma2016(comunidadAutonoma)
-    ),
-    Match.when(2017, () =>
-      resolverParametrosComunidadAutonoma2017(comunidadAutonoma)
-    ),
-    Match.when(2018, () =>
-      resolverParametrosComunidadAutonoma2018(comunidadAutonoma)
-    ),
-    Match.when(2019, () =>
-      resolverParametrosComunidadAutonoma2019(comunidadAutonoma)
-    ),
-    Match.when(2020, () =>
-      resolverParametrosComunidadAutonoma2020(comunidadAutonoma)
-    ),
-    Match.when(2021, () =>
-      resolverParametrosComunidadAutonoma2021(comunidadAutonoma)
-    ),
-    Match.when(2022, () =>
-      resolverParametrosComunidadAutonoma2022({
-        comunidadAutonoma,
-        fechaFallecimiento,
-      })
-    ),
-    Match.when(2023, () =>
-      resolverParametrosComunidadAutonoma2023({
-        comunidadAutonoma,
-        fechaFallecimiento,
-      })
-    ),
-    Match.when(2024, () =>
-      resolverParametrosComunidadAutonoma2024(comunidadAutonoma)
-    ),
-    Match.when(2025, () =>
-      resolverParametrosComunidadAutonoma2025(comunidadAutonoma)
-    ),
-    Match.when(2026, () =>
-      resolverParametrosComunidadAutonoma2026(comunidadAutonoma)
-    ),
-    Match.orElse(
-      (anio) =>
-        ({
-          _tag: "ComunidadAutonomaNoSoportada",
-          comunidadAutonoma,
-          anio,
-          motivo: `Escalas autonomicas del anio ${anio} aun no implementadas`,
-          fuenteReconocida:
-            "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html",
-        }) satisfies ComunidadAutonomaNoSoportada
-    )
-  )
-
-const deduccionesImplementadasPorComunidad = (
-  comunidadAutonoma: ComunidadAutonoma
-): ReadonlyArray<FichaDeduccionAutonomica> =>
-  Match.value(comunidadAutonoma).pipe(
-    Match.when("simulada-estatal", () => []),
-    Match.orElse((comunidadAutonoma) =>
-      Match.value(
-        CATALOGO_DEDUCCIONES_AUTONOMICAS_2025.valor[comunidadAutonoma]
-      ).pipe(
-        Match.when(Match.undefined, () => []),
-        Match.orElse((catalogo) => {
-          const codigosCatalogados = new Set(
-            catalogo.deducciones.map(
-              (deduccion: FichaDeduccionAutonomica) => deduccion.codigo
-            )
-          )
-
-          return DEDUCCIONES_AUTONOMICAS_2025_IMPLEMENTADAS.valor.filter(
-            (deduccion) => codigosCatalogados.has(deduccion.codigo)
-          )
-        })
-      )
-    )
-  )
+})
 
 export interface ServicioParametrosNormativosIrpf {
-  readonly minimosEstatales2025: MinimosPersonalesFamiliaresIrpf
-  readonly tramosIrpfEstatalGeneral2025: TramosIrpf
   readonly obtenerParametrosComunidadAutonoma: (
     entrada: EntradaParametrosComunidadAutonoma
   ) => Effect.Effect<ResultadoParametrosComunidadAutonoma>
@@ -600,18 +283,13 @@ export class ParametrosNormativosIrpf extends Context.Service<
 >()(
   "irobopf/lib/dominio/irpf/comunidades/comunidad-autonoma/ParametrosNormativosIrpf"
 ) {
-  static readonly layer = Layer.succeed(ParametrosNormativosIrpf, {
-    minimosEstatales2025: MINIMOS_ESTATALES_2025,
-    tramosIrpfEstatalGeneral2025: TRAMOS_IRPF_ESTATAL_GENERAL_2025,
-    obtenerParametrosComunidadAutonoma: Effect.fn(
-      "ParametrosNormativosIrpf.obtenerParametrosComunidadAutonoma"
-    )(function* (entrada: EntradaParametrosComunidadAutonoma) {
-      return obtenerParametrosComunidadAutonoma(entrada)
-    }),
-    obtenerDeduccionAutonomicaCatalogada: Effect.fn(
-      "ParametrosNormativosIrpf.obtenerDeduccionAutonomicaCatalogada"
-    )(function* (codigo: string) {
-      return obtenerDeduccionAutonomicaCatalogada(codigo)
-    }),
-  })
+  static readonly layer = Layer.effect(
+    ParametrosNormativosIrpf,
+    Effect.map(CatalogoNormativo.asEffect(), (catalogo) => ({
+      obtenerParametrosComunidadAutonoma: (entrada) =>
+        obtenerParametrosComunidadAutonoma(catalogo, entrada),
+      obtenerDeduccionAutonomicaCatalogada: (codigo) =>
+        Effect.succeed(obtenerDeduccionAutonomicaCatalogada(codigo)),
+    }))
+  )
 }

@@ -6,6 +6,11 @@ import {
   DEDUCCIONES_AUTONOMICAS_2025_IMPLEMENTADAS,
   DEDUCCIONES_AUTONOMICAS_2025_FALTANTES_SEGUN_GUIA,
 } from "../lib/dominio/normativa/datos/deducciones-autonomicas-2025"
+import { COMUNIDADES } from "../lib/dominio/irpf/deducciones-autonomicas-2025/evaluar"
+import {
+  EFICIENCIA_ENERGETICA_ESTATAL,
+  INVERSION_VIVIENDA_ESTATAL,
+} from "../lib/dominio/irpf/deducciones-autonomicas-2025/comunidad"
 import { categoriaCatalogadaDesdeCodigo } from "../lib/dominio/normativa/datos/deducciones-autonomicas-2025/helpers"
 
 describe("deducciones autonómicas 2025", () => {
@@ -47,6 +52,21 @@ describe("deducciones autonómicas 2025", () => {
 
   it("expone las 351 deducciones catalogadas de 2025 como implementadas", () => {
     expect(DEDUCCIONES_AUTONOMICAS_2025_IMPLEMENTADAS.valor).toHaveLength(351)
+  })
+
+  it("las reglas y las incompatibilidades solo citan fichas del catálogo o deducciones estatales", () => {
+    const catalogadas = new Set<string>([
+      INVERSION_VIVIENDA_ESTATAL,
+      EFICIENCIA_ENERGETICA_ESTATAL,
+      ...Object.values(DEDUCCIONES_AUTONOMICAS_2025_POR_COMUNIDAD)
+        .flat()
+        .map(({ codigo }) => codigo),
+    ])
+    const citadas = COMUNIDADES.flatMap(({ reglas, incompatibles = [] }) => [
+      ...Object.keys(reglas),
+      ...incompatibles.flatMap(({ fichas, con = [] }) => [...fichas, ...con]),
+    ])
+    expect(citadas.filter((codigo) => !catalogadas.has(codigo))).toEqual([])
   })
 
   it("clasifica códigos ASCII de adopción como circunstancias familiares", () => {

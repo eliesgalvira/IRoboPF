@@ -2,11 +2,19 @@ import type Decimal from "decimal.js"
 import { Array as EffectArray, Match } from "effect"
 
 import { IMPORTE_CERO } from "../../dinero/importe-monetario"
-import {
-  MINIMOS_ESTATALES_2025,
-  type MinimosPersonalesFamiliaresIrpf,
-} from "../../normativa/datos/minimos-autonomicos-2025"
 import type { FamiliarFiscal } from "../caso-fiscal-anual"
+import type { MinimosPersonalesFamiliaresIrpf } from "../comunidades/lectura-catalogo"
+import type { PeriodoCivil } from "../cuota-general/anualidades-alimentos"
+
+/**
+ * Descendiente con derecho potencial al mínimo que opcionalmente declara los
+ * períodos efectivos de convivencia en custodia compartida (STS 1054/2026) y
+ * el número de titulares con igual derecho (art. 61.1.ª).
+ */
+export interface DescendienteConConvivencia extends FamiliarFiscal {
+  readonly titulares?: number
+  readonly periodosConvivencia?: ReadonlyArray<PeriodoCivil>
+}
 
 const minimoPorOrden = (
   indice: number,
@@ -20,20 +28,29 @@ const minimoPorOrden = (
   )
 
 export const obtenerMinimoDescendientes = (
-  descendientes: ReadonlyArray<FamiliarFiscal>,
-  minimos: MinimosPersonalesFamiliaresIrpf = MINIMOS_ESTATALES_2025
+  descendientes: ReadonlyArray<DescendienteConConvivencia>,
+  minimos: MinimosPersonalesFamiliaresIrpf
 ): Decimal =>
   EffectArray.reduce(
-    descendientes.toSorted((a, b) => b.edad - a.edad),
+    descendientes
+      .filter(
+        (d) =>
+          d.periodosConvivencia === undefined ||
+          d.periodosConvivencia.length > 0
+      )
+      .toSorted((a, b) => b.edad - a.edad),
     IMPORTE_CERO,
     (total, descendiente, indice) => {
+      const titulares = descendiente.titulares ?? 1
       const incrementoMenorTres =
         descendiente.edad < 3
           ? minimos.descendientes.adicionalMenorTres
           : IMPORTE_CERO
 
-      return total
-        .plus(minimoPorOrden(indice, minimos))
-        .plus(incrementoMenorTres)
+      return total.plus(
+        minimoPorOrden(indice, minimos)
+          .plus(incrementoMenorTres)
+          .div(titulares)
+      )
     }
   )

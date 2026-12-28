@@ -18,3 +18,6 @@ export const IPC_ANUAL_DICIEMBRE: Readonly<
   2025: crearImporteMonetario("0.029"),
   2026: crearImporteMonetario("0.030"),
 }
+
+/** Años cuyo diciembre aún no ha publicado el INE: su tasa es una previsión. */
+export const IPC_PREVISTO: ReadonlySet<number> = new Set([2026])

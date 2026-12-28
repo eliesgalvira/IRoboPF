@@ -1,0 +1,54 @@
+/* La errata del script Python: una página de lectura con los tokens de la hoja, sin JavaScript de la aplicación. */
+@import "@fontsource-variable/public-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "./estilos.css";
+
+body {
+  height: auto;
+  overflow: auto;
+}
+.barra {
+  height: 50px;
+}
+.marca {
+  color: inherit;
+  text-decoration: none;
+}
+.errata {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.errata h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.errata h2 {
+  margin: 32px 0 0;
+  font-size: 18px;
+}
+.errata h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.errata .etiqueta {
+  margin: 0;
+  color: var(--sello);
+  font-size: 13px;
+}
+.errata .tarjeta {
+  margin-top: 16px;
+  padding: 16px;
+}
+.errata pre {
+  margin: 0;
+  overflow-x: auto;
+}
+.errata code,
+.errata pre {
+  font-family: var(--mono);
+  font-size: 13px;
+}

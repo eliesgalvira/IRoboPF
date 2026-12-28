@@ -6,7 +6,10 @@ import {
   crearImporteMonetario,
 } from "../dinero/importe-monetario"
 import type { AnioFiscal } from "../normativa/anio-fiscal"
-import { BASE_MAXIMA_COTIZACION_LEGACY } from "../normativa/datos/seguridad-social-2012-2026"
+import {
+  BASES_MAXIMAS_MENSUALES_2018,
+  BASE_MAXIMA_COTIZACION_LEGACY,
+} from "../normativa/datos/seguridad-social-2012-2026"
 
 type LadoCotizacion = "empresarial" | "trabajador"
 
@@ -257,11 +260,10 @@ export const calcularCotizacionesSocialesLegacy = ({
   }
 }
 
-export const calcularDesgloseCotizacionesSocialesLegacy = ({
-  salarioBrutoAnual,
-  anio,
-}: EntradaCotizacionesSocialesLegacy): DesgloseCotizacionesSociales => {
-  const parametros = obtenerParametrosCotizacionLegacy(anio)
+const desglosarCotizaciones = (
+  salarioBrutoAnual: Decimal,
+  parametros: ParametrosCotizacionLegacy
+): DesgloseCotizacionesSociales => {
   const baseCotizacion = baseCotizacionPara(salarioBrutoAnual, parametros)
   const cotizacionesOrdinarias = {
     cotizacionEmpresarial: baseCotizacion.baseOrdinaria.mul(
@@ -300,6 +302,33 @@ export const calcularDesgloseCotizacionesSocialesLegacy = ({
     solidaridadEmpresarial: cotizacionesSolidaridad.cotizacionEmpresarial,
     solidaridadTrabajador: cotizacionesSolidaridad.cotizacionTrabajador,
   }
+}
+
+export const calcularDesgloseCotizacionesSocialesLegacy = ({
+  salarioBrutoAnual,
+  anio,
+}: EntradaCotizacionesSocialesLegacy): DesgloseCotizacionesSociales =>
+  desglosarCotizaciones(
+    salarioBrutoAnual,
+    obtenerParametrosCotizacionLegacy(anio)
+  )
+
+/**
+ * El mismo desglose con el tope de la norma. En 2018 el salario se reparte en
+ * doce bases mensuales iguales, cada una con el máximo de su mes.
+ */
+export const calcularDesgloseCotizacionesSociales = ({
+  salarioBrutoAnual,
+  anio,
+}: EntradaCotizacionesSocialesLegacy): DesgloseCotizacionesSociales => {
+  const parametros = obtenerParametrosCotizacionLegacy(anio)
+  if (anio !== 2018) return desglosarCotizaciones(salarioBrutoAnual, parametros)
+  const mensual = salarioBrutoAnual.div(12)
+  const baseMaxima = BASES_MAXIMAS_MENSUALES_2018.reduce(
+    (suma, { meses, base }) => suma.plus(minimo(mensual, base).mul(meses)),
+    IMPORTE_CERO
+  )
+  return desglosarCotizaciones(salarioBrutoAnual, { ...parametros, baseMaxima })
 }
 
 export interface ServicioCotizacionesSociales {

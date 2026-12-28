@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-100/2025/minimo-estatal/101e3eb019844b4528a80520d257d574ccfd6880dd300401bb1fd032069bf9b7",
+  "huella": "101e3eb019844b4528a80520d257d574ccfd6880dd300401bb1fd032069bf9b7",
+  "paso": "modelo-100.2025.minimo-contribuyente.n024",
+  "entidad": "modelo-100/2025/minimo-estatal",
+  "titulo": "Mínimo personal del contribuyente estatal · art. 57.1 LIRPF (N024)",
+  "supuesto": {
+    "id": "N024",
+    "descripcion": "Castilla-La Mancha 2025: contribuyente de 40 años sin descendientes, ascendientes ni discapacidad."
+  },
+  "devengo": "2025-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "ajuste",
+      "etiqueta": "Incrementos por edad (>65 / >75) o cargas familiares",
+      "valor": "0",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "Contribuyente de 40 años sin familiares a cargo ni discapacidad"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "minimo",
+      "descripcion": "Mínimo general del contribuyente (art. 57.1 LIRPF)",
+      "expresion": "5550 + ajuste",
+      "resultado": "5550",
+      "constantes": [
+        {
+          "valor": "5550",
+          "literal": "5.550",
+          "pasaje": "boe-a-2006-20764.a57.1"
+        }
+      ]
+    }
+  ],
+  "salida": {
+    "exacto": "5550",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "El mínimo estatal del contribuyente es una cuantía entera fijada por ley. El resultado exacto (5550 €) no presenta subcéntimos, por lo que ambos desempates coinciden en 5550 €; el estado de cuantización permanece pendiente al no imprimir el modelo una regla general de desempate.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "5550"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "5550"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "ajuste = 0 (Contribuyente de 40 años sin familiares a cargo ni discapacidad)"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Precepto oficial que define el cálculo: Fija el mínimo del contribuyente con carácter general en 5.550 euros anuales.",
+      "pasaje": "boe-a-2006-20764.a57.1"
+    },
+    {
+      "rol": "regla",
+      "nota": "Fija el mínimo del contribuyente con carácter general en 5.550 euros anuales.",
+      "pasaje": "boe-a-2006-20764.a57.1"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2006-20764.a57.1",
+      "literal": "1. El mínimo del contribuyente será, con carácter general, de 5.550 euros anuales.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 5232,
+        "fin": 5340,
+        "referencia": "Artículo 57.1 LIRPF (mínimo del contribuyente general: 5.550 euros anuales)",
+        "version": {
+          "idNorma": "BOE-A-2014-12327",
+          "fechaPublicacion": "2014-11-28",
+          "fechaVigencia": "2015-01-01"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a57",
+      "documento": "14486b288ddec52bb0b7b81451c3aebf61a2298186396a6ea0c2a798626ba246",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/37a87bf7f1439aae58e008343383fc6a85cd706f52560d4b1615290b4a6dbe55.xml",
+        "sha256": "37a87bf7f1439aae58e008343383fc6a85cd706f52560d4b1615290b4a6dbe55",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 174,
+          "fin": 282
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "14486b288ddec52bb0b7b81451c3aebf61a2298186396a6ea0c2a798626ba246",
+      "formato": "xml",
+      "bytes": 6606,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2006-20764",
+      "titulo": "Ley 35/2006, de 28 de noviembre, del IRPF. Texto consolidado, artículo 57 (bloque a57 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2006-20764/texto/bloque/a57",
+      "fechaPublicacion": "2006-11-29",
+      "vigencia": {
+        "desde": "2007-01-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}

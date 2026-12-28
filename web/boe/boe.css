@@ -1,0 +1,531 @@
+/* ───────── La hoja del BOE ───────── */
+.boe-col {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 26px 24px;
+  min-width: 0;
+}
+.boe-izq {
+  background: var(--sup);
+  border-right: 1px solid var(--linea);
+}
+.boe-der {
+  background: var(--sup);
+  border-left: 1px solid var(--linea);
+}
+.boe-ojo {
+  margin-bottom: 8px;
+}
+.boe-cifra {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 2px 0 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.boe-cuenta {
+  font-size: 13px;
+}
+.boe-apoya {
+  margin-top: 28px;
+}
+
+.huella {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -10px;
+  padding: 0;
+  list-style: none;
+}
+.huella button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  line-height: 1.3;
+  text-align: left;
+}
+.huella button:hover {
+  background: var(--sup-2);
+}
+.huella button[aria-current="true"] {
+  background: var(--papel);
+  box-shadow: inset 0 0 0 1px var(--papel-linea);
+}
+.huella button b {
+  display: block;
+  font-weight: 500;
+}
+.huella button small {
+  display: block;
+  font: 400 12.5px var(--serif);
+  color: var(--tinta-3);
+}
+.huella button[aria-current="true"] small {
+  color: var(--papel-suave);
+}
+
+.boe-centro {
+  padding: 26px 34px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: var(--fondo);
+}
+.boe-pag {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.1),
+    0 12px 34px rgba(16, 24, 40, 0.13);
+  overflow: hidden;
+  flex: none;
+}
+.boe-pag img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+[data-tema="oscuro"] .boe-pag img {
+  filter: brightness(0.9) contrast(1.02);
+}
+.boe-pag .m {
+  position: absolute;
+  background: var(--marca-suave);
+  mix-blend-mode: multiply;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.boe-pag .m.usa {
+  background: var(--marca);
+}
+.boe-pag--espera {
+  min-height: 420px;
+  background: var(--sup);
+}
+.boe-pag--texto {
+  padding: 44px 52px;
+  color: #1c1b18;
+  font: 400 15.5px/1.65 var(--serif);
+}
+.boe-pag--texto h4 {
+  margin: 0 0 12px;
+  font: 600 15.5px var(--serif);
+}
+.boe-pag--texto p {
+  margin: 0 0 10px;
+}
+.boe-pag--texto [data-c="articulo"] {
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.boe-pag--texto [data-c="parrafo_2"],
+.boe-pag--texto [data-c="parrafo_3"] {
+  padding-left: 1.6em;
+}
+.boe-pag--texto [data-c="nota"] {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid #e4e1d8;
+  font-size: 13px;
+  color: #5d5a52;
+}
+.boe-pag--texto [data-c="nota"] p {
+  margin-bottom: 6px;
+}
+.boe-pag--texto table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  margin: 8px 0 12px;
+  font: 13px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.boe-pag--texto td,
+.boe-pag--texto th {
+  border: 1px solid #cfcabd;
+  padding: 3px 8px;
+  text-align: right;
+}
+/* El pasaje citado: una sola banda al margen, sin cortes entre párrafos. */
+.boe-pag--texto .en-pasaje {
+  margin: 0 0 0 -18px;
+  padding: 0 0 10px 15px;
+  border-left: 3px solid rgba(232, 184, 0, 0.85);
+}
+/* La banda va en el bloque de fuera: ni en las filas ni en los párrafos de una tabla citada. */
+.boe-pag--texto .en-pasaje .en-pasaje,
+.boe-pag--texto tr.en-pasaje,
+.boe-pag--texto :is(td, th) .en-pasaje {
+  margin: 0;
+  padding: 0;
+  border-left: 0;
+}
+.boe-pag--texto mark,
+.boe-literal mark {
+  background: var(--marca);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 600;
+}
+/* La página del BOE es blanca en los dos temas; la cita va sobre el papel del tema. */
+.boe-literal mark {
+  color: var(--marca-tinta, inherit);
+}
+.boe-pag--fallo {
+  color: #5d5a52;
+  font-size: 14px;
+}
+.boe-leyenda {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--tinta-3);
+  text-align: center;
+  max-width: 620px;
+}
+
+.boe-norma {
+  font: 400 14px var(--serif);
+  color: var(--tinta-2);
+  margin-right: 34px;
+}
+.boe-tit {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 4px 0 8px;
+}
+/* El título oficial entero, que en una orden ministerial pasa de las cincuenta palabras, se despliega. */
+.boe-titulo {
+  margin: -8px 0 18px;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+.boe-titulo summary,
+.verif-regla summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--tinta-2);
+  border-radius: 4px;
+  list-style: none;
+}
+.boe-titulo summary::-webkit-details-marker,
+.verif-regla summary::-webkit-details-marker {
+  display: none;
+}
+.boe-titulo summary::before,
+.verif-regla summary::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+.boe-titulo[open] summary::before,
+.verif-regla[open] summary::before {
+  transform: rotate(45deg);
+}
+.boe-titulo summary:hover,
+.verif-regla summary:hover {
+  color: var(--azul);
+}
+.boe-titulo p {
+  margin: 8px 0 0;
+  font: 400 13.5px/1.55 var(--serif);
+  color: var(--tinta-2);
+  text-wrap: pretty;
+}
+.boe-vigencia {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--tinta-3);
+}
+.boe-literal {
+  margin: 0 0 22px;
+}
+/* El pasaje XML ya comprobado, con sus párrafos y su tabla. */
+.boe-literal-xml p {
+  margin: 0 0 8px;
+}
+.boe-literal-xml p:last-child {
+  margin-bottom: 0;
+}
+/*
+ * Las cifras de la tabla no se parten (sin `overflow-wrap: anywhere`, solo
+ * el texto parte línea). La tabla aprovecha el margen
+ * interior de la cita y, si aun así no cabe, se desplaza en horizontal.
+ */
+.boe-literal-xml table {
+  border-collapse: collapse;
+  display: block;
+  max-width: calc(100% + 24px);
+  overflow-x: auto;
+  margin: 6px -12px 10px;
+  font: 11px/1.35 var(--sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.boe-literal-xml :is(td, th) {
+  border: 1px solid var(--papel-linea);
+  padding: 3px;
+  text-align: right;
+  vertical-align: bottom;
+}
+.boe-literal-xml :is(td, th) p {
+  margin: 0;
+}
+.boe-literal-xml [data-c="cabeza_tabla"] {
+  font-weight: 600;
+}
+.boe-sin-sello {
+  margin: 0 0 18px;
+}
+
+.verif {
+  display: flex;
+  flex-direction: column;
+}
+.verif-f {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 2px 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--linea);
+}
+.verif-f:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.verif-f .ic {
+  grid-row: 1 / 3;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+.verif-f .ic.bien {
+  color: var(--ok);
+}
+.verif-f .ic.mal {
+  color: var(--sello);
+}
+.verif-f .ic.gira {
+  color: var(--tinta-3);
+  animation: gira 0.8s linear infinite;
+}
+.verif-f .ic.espera {
+  color: var(--tinta-3);
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verif-f .ic.gira {
+    animation: none;
+  }
+}
+.verif-f b {
+  font-weight: 500;
+}
+.verif-f > span:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.huella-t {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--tinta-3);
+}
+.huella-hex {
+  display: block;
+  font: 400 11.5px/1.5 var(--mono);
+  color: var(--tinta-2);
+  margin: 1px 0 3px;
+  overflow-wrap: anywhere;
+}
+.verif-f small {
+  max-width: 100%;
+  font-size: 12.5px;
+  color: var(--tinta-3);
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+}
+.verif-regla {
+  padding: 10px 0 0;
+  border-top: 1px solid var(--linea);
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+.verif-regla p {
+  margin: 8px 0 6px;
+  text-wrap: pretty;
+}
+.regla-id {
+  display: block;
+  font: 400 11.5px/1.5 var(--mono);
+  color: var(--tinta);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.boton--fino {
+  margin-top: 8px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  white-space: normal;
+  text-align: left;
+}
+
+.boe-cifras-tit {
+  margin-top: 24px;
+}
+.cifras {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cifras td {
+  padding: 5px 0;
+  border-top: 1px solid var(--linea);
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+}
+.cifras td + td {
+  padding-left: 10px;
+}
+.cifras tr:first-child td {
+  border-top: 0;
+}
+.cifras td.b {
+  font: 600 13.5px var(--serif);
+  color: var(--papel-tinta);
+  white-space: nowrap;
+}
+.cifras td:last-child {
+  text-align: right;
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+.cifras tr.sin td {
+  color: var(--tinta-3);
+}
+.cifras tr.sin td.b {
+  color: var(--tinta-3);
+  font-weight: 400;
+}
+.boe-acc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* De 1000 a 1199 px: la columna del pasaje cede sitio al facsímil. */
+@media (max-width: 1199px) {
+  .boe {
+    width: calc(100vw - 48px);
+    grid-template-columns: 250px minmax(0, 1fr) 300px;
+  }
+  .boe-centro {
+    padding: 22px 20px 32px;
+  }
+  .boe-pag--texto {
+    padding: 32px 26px;
+  }
+  .boe-pag--texto table {
+    font-size: 12px;
+  }
+  .boe-pag--texto td,
+  .boe-pag--texto th {
+    padding: 3px 5px;
+  }
+}
+
+/*
+ * En un móvil la hoja ocupa la pantalla y se lee de arriba abajo: la cifra,
+ * el pasaje con su verificación, el facsímil y las demás citas.
+ */
+@media (max-width: 999px) {
+  .boe {
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--sup);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .boe-col {
+    overflow: visible;
+    padding: 0 16px;
+  }
+  .boe-izq {
+    display: contents;
+  }
+  .boe-cerrar {
+    position: sticky;
+    top: 8px;
+    order: 0;
+    align-self: flex-end;
+    flex: none;
+    margin: 8px 8px -52px 0;
+    background: var(--sup);
+    box-shadow: 0 0 0 1px var(--linea);
+  }
+  .boe-cab {
+    order: 1;
+    padding: 18px 64px 16px 16px;
+    border-bottom: 1px solid var(--linea);
+  }
+  .boe-der {
+    order: 2;
+    border-left: 0;
+    padding-top: 18px;
+    padding-bottom: 8px;
+  }
+  .boe-centro {
+    order: 3;
+    padding: 20px 12px 24px;
+    border-top: 1px solid var(--linea);
+  }
+  .boe-otras {
+    order: 4;
+    padding: 0 16px 28px;
+  }
+  .boe-otras .boe-apoya {
+    margin-top: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--linea);
+  }
+  .boe-norma {
+    margin-right: 0;
+  }
+  .boe-pag--texto {
+    padding: 24px 20px;
+    font-size: 15px;
+  }
+  .boe-pag--texto .en-pasaje {
+    margin-left: -12px;
+    padding-left: 9px;
+  }
+  .huella button {
+    min-height: 44px;
+  }
+}

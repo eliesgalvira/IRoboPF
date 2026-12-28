@@ -1,5 +1,6 @@
 import { Context, Effect, Layer, Match, Option } from "effect"
 
+import type { CatalogoNormativo } from "../../catalogo/catalogo-normativo"
 import {
   anotarImportesIrpfAuxiliares,
   type DesgloseLiquidado,
@@ -269,7 +270,7 @@ const calcularSalarioLegacyDesdeServicio = Effect.fn(
 
 export const calcularSalarioLegacy = (
   entrada: EntradaCalculoSalarioLegacy
-): Effect.Effect<DesgloseLiquidado> =>
+): Effect.Effect<DesgloseLiquidado, never, CatalogoNormativo> =>
   // @effect-diagnostics-next-line effect/strictEffectProvide:off
   calcularSalarioLegacyDesdeServicio(entrada).pipe(
     Effect.provide(CompatibilidadSalarioLegacy.layer)

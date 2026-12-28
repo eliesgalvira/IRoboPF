@@ -66,7 +66,7 @@ export const ASTURIAS_CENTROS_CERO_TRES_2025 = fichaImplementada(
     "General: base imponible general + ahorro máximo 26.000 euros individual y 37.000 conjunta",
     "Despoblamiento: máximo 35.000 euros individual y 45.000 conjunta",
   ],
-  [100, 101, 102]
+  [100, 101, 102, 103]
 )
 
 export const ASTURIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
@@ -250,7 +250,7 @@ export const ASTURIAS_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
         "100% de libros de texto y material escolar de Primaria/ESO, minorado por becas y ayudas, con límites por descendiente según base, tributación y familia numerosa.",
     },
     [
-      "Fórmula: min(100% de gastos - becas/ayudas, límite por descendiente aplicable).",
+      "Fórmula: min(100% de gastos, límite por descendiente aplicable) - becas/ayudas.",
       "Individual no numerosa: 50 euros hasta 6.500; 37,50 euros hasta 10.000; 25 euros hasta 26.000.",
       "Conjunta no numerosa: 100 euros hasta 12.000; 75 euros hasta 20.000; 50 euros hasta 37.000.",
       "Familia numerosa: 75 euros por descendiente en individual y 150 euros por descendiente en conjunta.",

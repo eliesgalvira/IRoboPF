@@ -1,0 +1,91 @@
+name: Privacidad
+
+# Toda rama empujada ya es pública: cada push revisa sus propios commits, no solo el árbol final.
+# Sin `concurrency` a propósito: GitHub cancela las ejecuciones pendientes de un grupo aunque no
+# cancele la que está en curso, y una ejecución omitida dejaría sus commits sin revisar.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  privacidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Historia completa sin árboles ni blobs: rev-list barato, ficheros bajo demanda.
+          fetch-depth: 0
+          filter: tree:0
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      # Desde dónde revisar: una base ya revisada, nunca la propia rama. Si no la hay, falla.
+      - name: Base revisada
+        id: base
+        env:
+          EVENTO: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          ANTES: ${{ github.event.before }}
+          RAMA_PRINCIPAL: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          es_commit() { [ -n "$1" ] && git cat-file -e "$1^{commit}" 2>/dev/null; }
+          # Tras un push forzado el SHA previo ya no cuelga de ninguna rama y el checkout no lo trae.
+          traer() { es_commit "$1" || git fetch --quiet --no-tags --filter=tree:0 origin "$1" 2>/dev/null || true; }
+          desde=""
+          if [ "$EVENTO" = pull_request ]; then
+            traer "$BASE_PR"
+            es_commit "$BASE_PR" && desde="$BASE_PR"
+          elif [ -n "$ANTES" ] && ! [[ "$ANTES" =~ ^0+$ ]]; then
+            traer "$ANTES"
+            if es_commit "$ANTES"; then
+              desde="$ANTES"
+            elif [ "$REF" != "refs/heads/$RAMA_PRINCIPAL" ]; then
+              # Lo que no está en la rama principal, que ya se revisó al publicarse.
+              desde="$(git rev-parse --verify "origin/$RAMA_PRINCIPAL^{commit}")"
+            fi
+          elif [ "$REF" != "refs/heads/$RAMA_PRINCIPAL" ] || [ "$EVENTO" = workflow_dispatch ]; then
+            # Rama nueva o ejecución manual.
+            desde="$(git rev-parse --verify "origin/$RAMA_PRINCIPAL^{commit}")"
+          elif [ "$EVENTO" = push ]; then
+            # Primer push de la rama principal: no hay base, se revisa toda su historia.
+            echo 'argumentos=--historia-completa' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$desde" ]; then
+            echo '::error::Privacidad: no hay una base revisada para este evento; ejecuta la guarda a mano con --desde <último commit revisado>.'
+            exit 1
+          fi
+          # Un rango vacío nunca aprueba: se revisa al menos el commit publicado.
+          if [ "$(git rev-list --count HEAD --not "$desde")" -eq 0 ]; then
+            if git rev-parse --verify --quiet "HEAD^" > /dev/null; then
+              desde="$(git rev-parse "HEAD^")"
+            else
+              echo 'argumentos=--historia-completa' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "argumentos=--desde $desde" >> "$GITHUB_OUTPUT"
+      # El secreto solo existe en este paso, y su fichero se borra al terminar.
+      - name: Privacidad del árbol y de los commits nuevos
+        timeout-minutes: 10
+        env:
+          ARGUMENTOS: ${{ steps.base.outputs.argumentos }}
+          PATRONES_PRIVADOS: ${{ secrets.PATRONES_PRIVADOS }}
+        run: |
+          set -euo pipefail
+          if [ -n "$PATRONES_PRIVADOS" ]; then
+            export IROBOPF_PATRONES_PRIVADOS="$RUNNER_TEMP/patrones-privados"
+            trap 'rm -f "$IROBOPF_PATRONES_PRIVADOS"' EXIT
+            (umask 077 && printf '%s\n' "$PATRONES_PRIVADOS" > "$IROBOPF_PATRONES_PRIVADOS")
+          fi
+          unset PATRONES_PRIVADOS
+          read -ra argumentos <<< "$ARGUMENTOS"
+          nix develop --no-update-lock-file -c nu scripts/privacidad.nu "${argumentos[@]}"

@@ -1,6 +1,8 @@
+import { resolveObjectURL } from "node:buffer"
+
 import ExcelJS from "exceljs"
 import type { CellValue } from "exceljs"
-import { Effect } from "effect"
+import { Cause, Deferred, Effect, Exit, Fiber } from "effect"
 import { describe, expect, it } from "@effect/vitest"
 
 import {
@@ -11,6 +13,7 @@ import {
   construirBlobXlsxCompatibleConProgreso,
   construirLibroAuditoriaCompatible,
   construirLibroAuditoriaCompatibleConProgreso,
+  exportarAuditoriaCompatibleExcelConProgreso,
   type ProgresoExportacionCompatible,
 } from "../lib/export/auditoria-excel"
 
@@ -372,5 +375,257 @@ describe("construirLibroAuditoriaCompatible", () => {
         CABECERAS_COMPARATIVA_INFLACION.length
       )
     })
+  )
+})
+
+const OPCIONES_DESCARGA_RAPIDA = {
+  detalle: { salarioMaximoEuros: 2 },
+  comparativa: { salarioMaximoEuros: 15_000 },
+} as const
+
+const conDocumentoDescarga = <A, E, R>(
+  alHacerClic: (enlace: {
+    readonly href: string
+    readonly download: string
+  }) => void,
+  programa: Effect.Effect<A, E, R>
+) =>
+  Effect.acquireUseRelease(
+    Effect.sync(() => {
+      const documentoOriginal = Object.getOwnPropertyDescriptor(
+        globalThis,
+        "document"
+      )
+      const documentoFalso = {
+        createElement(etiqueta: string) {
+          expect(etiqueta).toBe("a")
+          const enlace = {
+            href: "",
+            download: "",
+            click() {
+              alHacerClic(enlace)
+            },
+          }
+          return enlace
+        },
+      }
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        writable: true,
+        value: documentoFalso,
+      })
+      return documentoOriginal
+    }),
+    () => programa,
+    (documentoOriginal) =>
+      Effect.sync(() => {
+        if (documentoOriginal === undefined) {
+          Reflect.deleteProperty(globalThis, "document")
+          return
+        }
+        Object.defineProperty(globalThis, "document", documentoOriginal)
+      })
+  )
+
+describe("exportarAuditoriaCompatibleExcelConProgreso", () => {
+  it.live(
+    "revoca la URL del blob incluso si se interrumpe justo tras el clic de descarga",
+    () =>
+      Effect.gen(function* () {
+        const auditoria = yield* auditarRangoSalarial({
+          salarioBrutoAnualMinimoCentimos: 1_500_000,
+          salarioBrutoAnualMaximoCentimos: 1_500_000,
+          pasoCentimos: 100_000,
+          anioComparado: 2012,
+          anioReferencia: 2026,
+        })
+
+        const clicEmitido = yield* Deferred.make<void>()
+        const fases: Array<ProgresoExportacionCompatible["fase"]> = []
+        let hrefCapturado: string | undefined
+        let bytesEnElClic = 0
+        let clics = 0
+
+        let retenidoTrasInterrupcion: ReturnType<typeof resolveObjectURL>
+        try {
+          yield* conDocumentoDescarga(
+            (enlace) => {
+              hrefCapturado = enlace.href
+              bytesEnElClic = resolveObjectURL(enlace.href)?.size ?? 0
+              clics += 1
+              Deferred.doneUnsafe(clicEmitido, Effect.void)
+            },
+            Effect.gen(function* () {
+              const fibra = yield* Effect.forkChild(
+                exportarAuditoriaCompatibleExcelConProgreso(auditoria, {
+                  ...OPCIONES_DESCARGA_RAPIDA,
+                  onProgreso: (progreso) => {
+                    fases.push(progreso.fase)
+                  },
+                })
+              )
+
+              yield* Deferred.await(clicEmitido)
+              yield* Fiber.interrupt(fibra)
+              yield* Fiber.await(fibra)
+            })
+          )
+          retenidoTrasInterrupcion =
+            hrefCapturado === undefined
+              ? undefined
+              : resolveObjectURL(hrefCapturado)
+        } finally {
+          if (
+            hrefCapturado !== undefined &&
+            resolveObjectURL(hrefCapturado) !== undefined
+          ) {
+            URL.revokeObjectURL(hrefCapturado)
+          }
+        }
+
+        expect(clics).toBe(1)
+        expect(bytesEnElClic).toBeGreaterThan(0)
+        expect(hrefCapturado).toBeDefined()
+        expect(retenidoTrasInterrupcion).toBeUndefined()
+        expect(fases.at(-1)).toBe("completado")
+      })
+  )
+
+  it.live(
+    "no crea URL ni hace clic si se cancela antes de iniciar la descarga",
+    () =>
+      Effect.gen(function* () {
+        const auditoria = yield* auditarRangoSalarial({
+          salarioBrutoAnualMinimoCentimos: 1_500_000,
+          salarioBrutoAnualMaximoCentimos: 1_500_000,
+          pasoCentimos: 100_000,
+          anioComparado: 2012,
+          anioReferencia: 2026,
+        })
+
+        const preparandoEmitido = yield* Deferred.make<void>()
+        let clics = 0
+        let hrefCapturado: string | undefined
+
+        const salida = yield* conDocumentoDescarga(
+          (enlace) => {
+            hrefCapturado = enlace.href
+            clics += 1
+          },
+          Effect.gen(function* () {
+            const fibra = yield* Effect.forkChild(
+              exportarAuditoriaCompatibleExcelConProgreso(auditoria, {
+                ...OPCIONES_DESCARGA_RAPIDA,
+                onProgreso: (progreso) => {
+                  if (progreso.fase === "preparando") {
+                    Deferred.doneUnsafe(preparandoEmitido, Effect.void)
+                  }
+                },
+              })
+            )
+
+            yield* Deferred.await(preparandoEmitido)
+            yield* Fiber.interrupt(fibra)
+            return yield* Fiber.await(fibra)
+          })
+        )
+
+        expect(clics).toBe(0)
+        expect(hrefCapturado).toBeUndefined()
+        expect(
+          Exit.isFailure(salida) && Cause.hasInterruptsOnly(salida.cause)
+        ).toBe(true)
+      })
+  )
+
+  it.live(
+    "mantiene vivo el blob durante el clic y lo revoca al completar normalmente",
+    () =>
+      Effect.gen(function* () {
+        const auditoria = yield* auditarRangoSalarial({
+          salarioBrutoAnualMinimoCentimos: 1_500_000,
+          salarioBrutoAnualMaximoCentimos: 1_500_000,
+          pasoCentimos: 100_000,
+          anioComparado: 2012,
+          anioReferencia: 2026,
+        })
+
+        const fases: Array<ProgresoExportacionCompatible["fase"]> = []
+        let hrefCapturado: string | undefined
+        let bytesEnElClic = 0
+        let clics = 0
+
+        yield* conDocumentoDescarga(
+          (enlace) => {
+            hrefCapturado = enlace.href
+            bytesEnElClic = resolveObjectURL(enlace.href)?.size ?? 0
+            clics += 1
+          },
+          exportarAuditoriaCompatibleExcelConProgreso(auditoria, {
+            ...OPCIONES_DESCARGA_RAPIDA,
+            onProgreso: (progreso) => {
+              fases.push(progreso.fase)
+            },
+          })
+        )
+
+        expect(clics).toBe(1)
+        expect(bytesEnElClic).toBeGreaterThan(0)
+        expect(hrefCapturado).toBeDefined()
+        expect(
+          hrefCapturado === undefined
+            ? undefined
+            : resolveObjectURL(hrefCapturado)
+        ).toBeUndefined()
+        expect(fases.at(-1)).toBe("completado")
+      })
+  )
+
+  it.live(
+    "revoca la URL del blob si enlace.click lanza un error síncrono",
+    () =>
+      Effect.gen(function* () {
+        const auditoria = yield* auditarRangoSalarial({
+          salarioBrutoAnualMinimoCentimos: 1_500_000,
+          salarioBrutoAnualMaximoCentimos: 1_500_000,
+          pasoCentimos: 100_000,
+          anioComparado: 2012,
+          anioReferencia: 2026,
+        })
+
+        let hrefCapturado: string | undefined
+        let retenidoTrasError: ReturnType<typeof resolveObjectURL>
+
+        const salida = yield* conDocumentoDescarga(
+          (enlace) => {
+            hrefCapturado = enlace.href
+            throw new Error("fallo simulado al hacer clic")
+          },
+          Effect.exit(
+            exportarAuditoriaCompatibleExcelConProgreso(
+              auditoria,
+              OPCIONES_DESCARGA_RAPIDA
+            )
+          )
+        )
+
+        try {
+          retenidoTrasError =
+            hrefCapturado === undefined
+              ? undefined
+              : resolveObjectURL(hrefCapturado)
+        } finally {
+          if (
+            hrefCapturado !== undefined &&
+            resolveObjectURL(hrefCapturado) !== undefined
+          ) {
+            URL.revokeObjectURL(hrefCapturado)
+          }
+        }
+
+        expect(Exit.isFailure(salida)).toBe(true)
+        expect(hrefCapturado).toBeDefined()
+        expect(retenidoTrasError).toBeUndefined()
+      })
   )
 })

@@ -1,0 +1,448 @@
+{
+  "nombre": "renta-web-open-murcia-2024",
+  "oraculo": {
+    "tipo": "renta-web-open",
+    "rol": "verdad",
+    "descripcion": "5 capturas reales de Renta WEB Open 2024 en Región de Murcia (verificadas SES y PDF en rama archivada `procedencia-documental`). Contrastan trabajo, escala general y mínimos hasta cuota íntegra."
+  },
+  "procedencia": {
+    "corte": "2026-11-20",
+    "ubicacion": "Rama archivada procedencia-documental@a66968a8f29c675820793fdeb8a28a73da26470c",
+    "manifiesto": {
+      "archivo": "tests/fixtures/revision-b05-capturas2024.json",
+      "sha256": "48fe4916c86c5c5d01cdef49514c7c1492a43af91da2a6e6f1321cca2748e259"
+    },
+    "fuentes": [
+      {
+        "archivo": "tests/fixtures/revision-b05-capturas2024.json",
+        "sha256": "48fe4916c86c5c5d01cdef49514c7c1492a43af91da2a6e6f1321cca2748e259"
+      }
+    ],
+    "generador": "bun tests/contraste/generar-p22-suites.ts"
+  },
+  "convenciones": "Capturas reales de Renta WEB Open 2024 (v1.24, modelo 0.09, reglas N000086471). Sin base del ahorro, las casillas 0505, 0532 y 0533 igualan respectivamente base liquidable general y cuotas íntegras estatal y autonómica.",
+  "modelo100": {
+    "2024": {
+      "estado": "modelo_anual_definitivo_publicado",
+      "casillas": {
+        "base_imponible_general": "0435",
+        "base_imponible_ahorro": "0460",
+        "base_liquidable_general": "0500",
+        "base_liquidable_ahorro": "0510",
+        "minimo_estatal": "0519",
+        "minimo_autonomico": "0520",
+        "cuota_integra_estatal": "0545",
+        "cuota_integra_autonomica": "0546",
+        "cuota_liquida_estatal": "0570",
+        "cuota_liquida_autonomica": "0571"
+      }
+    }
+  },
+  "casos": [
+    {
+      "id": "open2024-mur24-17000-renovables",
+      "ejercicio": 2024,
+      "territorio": "Murcia",
+      "categoria": "murcia-2024-open",
+      "defecto": null,
+      "estadoBanco": "captura verificada de Renta WEB Open 2024 (SES y PDF con huella SHA-256)",
+      "hechosTexto": "Murcia 2024, declaración individual, 40 años, trabajo íntegro 17000 €, cotizaciones efectivas 1000 €; incluye inversión energética autonómica (10000 €), por lo que el contraste del primer corte se detiene en la cuota íntegra (casillas 0532 y 0533).",
+      "hechos": {
+        "edad": 40,
+        "trabajo": {
+          "integro": 1700000,
+          "cotizacionesTrabajador": 100000,
+          "prolongacionLaboralTras65": false,
+          "gastosDefensaJuridica": 0
+        },
+        "discapacidadContribuyente": null,
+        "interesesCapitalMobiliario": 0,
+        "alquilerLocal": null,
+        "transmisiones": [],
+        "perdidasNoTransmision": 0,
+        "saldosPendientesPerdidasAhorro": [],
+        "descendientes": [],
+        "titularesMinimoDescendientes": 1,
+        "ascendientes": [],
+        "anualidadesAlimentosHijos": 0,
+        "aportacionesPlanPensiones": 0,
+        "deduccionAutonomicaCuantificada": 0
+      },
+      "esperado": {
+        "base_liquidable_general": 870700,
+        "cuota_integra_estatal": 29992,
+        "cuota_integra_autonomica": 29992
+      },
+      "deducciones": [
+        "autonomica"
+      ],
+      "empates": [],
+      "escenarios": [],
+      "deduccionAutonomica": {
+        "estado": "aplicada_en_captura_open",
+        "adicionalVerificada": 29992
+      },
+      "arbitraje": null,
+      "trazabilidad": {
+        "campana": 2024,
+        "sesion": {
+          "VersionReglas": "N000086471",
+          "VersionModelo": "0.09",
+          "VersionVisible": "1.24"
+        },
+        "lote": "revision-b05-capturas2024",
+        "fuente": {
+          "archivo": "tests/fixtures/revision-b05-capturas2024.json",
+          "sha256": "48fe4916c86c5c5d01cdef49514c7c1492a43af91da2a6e6f1321cca2748e259"
+        },
+        "huellas": {
+          "ses": "48cfd3e825a1aec68408b73bc64336a7c4dbc02afc673b9683ebdb1dab268fc4",
+          "pdf": "272c8618d477e911e73db6aac4a5e6fb3078232deadb45168afd538b4e62f0a5"
+        },
+        "casillas": {
+          "1055": 29992,
+          "2038": 500000,
+          "2039": 470008,
+          "0025": 870700,
+          "0505": 870700,
+          "0528": 82717,
+          "0529": 82717,
+          "0530": 52725,
+          "0531": 52725,
+          "0532": 29992,
+          "0533": 29992
+        },
+        "lectura": "pdf=ses",
+        "equivalencias": {
+          "base_liquidable_general": "0505",
+          "cuota_integra_estatal": "0532",
+          "cuota_integra_autonomica": "0533"
+        }
+      }
+    },
+    {
+      "id": "open2024-mur24-18000-renovables",
+      "ejercicio": 2024,
+      "territorio": "Murcia",
+      "categoria": "murcia-2024-open",
+      "defecto": null,
+      "estadoBanco": "captura verificada de Renta WEB Open 2024 (SES y PDF con huella SHA-256)",
+      "hechosTexto": "Murcia 2024, declaración individual, 40 años, trabajo íntegro 18000 €, cotizaciones efectivas 1000 €; incluye inversión energética autonómica (10000 €), por lo que el contraste del primer corte se detiene en la cuota íntegra (casillas 0532 y 0533).",
+      "hechos": {
+        "edad": 40,
+        "trabajo": {
+          "integro": 1800000,
+          "cotizacionesTrabajador": 100000,
+          "prolongacionLaboralTras65": false,
+          "gastosDefensaJuridica": 0
+        },
+        "discapacidadContribuyente": null,
+        "interesesCapitalMobiliario": 0,
+        "alquilerLocal": null,
+        "transmisiones": [],
+        "perdidasNoTransmision": 0,
+        "saldosPendientesPerdidasAhorro": [],
+        "descendientes": [],
+        "titularesMinimoDescendientes": 1,
+        "ascendientes": [],
+        "anualidadesAlimentosHijos": 0,
+        "aportacionesPlanPensiones": 0,
+        "deduccionAutonomicaCuantificada": 0
+      },
+      "esperado": {
+        "base_liquidable_general": 1145700,
+        "cuota_integra_estatal": 56117,
+        "cuota_integra_autonomica": 56117
+      },
+      "deducciones": [
+        "autonomica"
+      ],
+      "empates": [],
+      "escenarios": [],
+      "deduccionAutonomica": {
+        "estado": "aplicada_en_captura_open",
+        "adicionalVerificada": 56117
+      },
+      "arbitraje": null,
+      "trazabilidad": {
+        "campana": 2024,
+        "sesion": {
+          "VersionReglas": "N000086471",
+          "VersionModelo": "0.09",
+          "VersionVisible": "1.24"
+        },
+        "lote": "revision-b05-capturas2024",
+        "fuente": {
+          "archivo": "tests/fixtures/revision-b05-capturas2024.json",
+          "sha256": "48fe4916c86c5c5d01cdef49514c7c1492a43af91da2a6e6f1321cca2748e259"
+        },
+        "huellas": {
+          "ses": "6c68ccfd5f32fbad3e22da14fda6885606efafa3a411091d9ce4558f4b7940a9",
+          "pdf": "fe757ae732c1aa11bb5072ba9be94a8c06e9a971e2f2f4ea2e66ce53a7d7a843"
+        },
+        "casillas": {
+          "1055": 56117,
+          "2038": 500000,
+          "2039": 443883,
+          "0025": 1145700,
+          "0505": 1145700,
+          "0528": 108842,
+          "0529": 108842,
+          "0530": 52725,
+          "0531": 52725,
+          "0532": 56117,
+          "0533": 56117
+        },
+        "lectura": "pdf=ses",
+        "equivalencias": {
+          "base_liquidable_general": "0505",
+          "cuota_integra_estatal": "0532",
+          "cuota_integra_autonomica": "0533"
+        }
+      }
+    },
+    {
+      "id": "open2024-mur24-20000-renovables",
+      "ejercicio": 2024,
+      "territorio": "Murcia",
+      "categoria": "murcia-2024-open",
+      "defecto": null,
+      "estadoBanco": "captura verificada de Renta WEB Open 2024 (SES y PDF con huella SHA-256)",
+      "hechosTexto": "Murcia 2024, declaración individual, 40 años, trabajo íntegro 20000 €, cotizaciones efectivas 1000 €; incluye inversión energética autonómica (10000 €), por lo que el contraste del primer corte se detiene en la cuota íntegra (casillas 0532 y 0533).",
+      "hechos": {
+        "edad": 40,
+        "trabajo": {
+          "integro": 2000000,
+          "cotizacionesTrabajador": 100000,
+          "prolongacionLaboralTras65": false,
+          "gastosDefensaJuridica": 0
+        },
+        "discapacidadContribuyente": null,
+        "interesesCapitalMobiliario": 0,
+        "alquilerLocal": null,
+        "transmisiones": [],
+        "perdidasNoTransmision": 0,
+        "saldosPendientesPerdidasAhorro": [],
+        "descendientes": [],
+        "titularesMinimoDescendientes": 1,
+        "ascendientes": [],
+        "anualidadesAlimentosHijos": 0,
+        "aportacionesPlanPensiones": 0,
+        "deduccionAutonomicaCuantificada": 0
+      },
+      "esperado": {
+        "base_liquidable_general": 1614785,
+        "cuota_integra_estatal": 109924,
+        "cuota_integra_autonomica": 106966
+      },
+      "deducciones": [
+        "autonomica"
+      ],
+      "empates": [],
+      "escenarios": [],
+      "deduccionAutonomica": {
+        "estado": "aplicada_en_captura_open",
+        "adicionalVerificada": 106966
+      },
+      "arbitraje": null,
+      "trazabilidad": {
+        "campana": 2024,
+        "sesion": {
+          "VersionReglas": "N000086471",
+          "VersionModelo": "0.09",
+          "VersionVisible": "1.24"
+        },
+        "lote": "revision-b05-capturas2024",
+        "fuente": {
+          "archivo": "tests/fixtures/revision-b05-capturas2024.json",
+          "sha256": "48fe4916c86c5c5d01cdef49514c7c1492a43af91da2a6e6f1321cca2748e259"
+        },
+        "huellas": {
+          "ses": "813b8b01d3e0328d3433108ad1fc646b65ccdaac17fd77ffb9ccf8acf409d7f8",
+          "pdf": "30816c6cd69666637dc690d043e3c07b3d384fdd72232e1a2e99414e7cb76a93"
+        },
+        "casillas": {
+          "1055": 106966,
+          "2038": 500000,
+          "2039": 393034,
+          "0025": 1614785,
+          "0505": 1614785,
+          "0528": 162649,
+          "0529": 159691,
+          "0530": 52725,
+          "0531": 52725,
+          "0532": 109924,
+          "0533": 106966
+        },
+        "lectura": "pdf=ses",
+        "equivalencias": {
+          "base_liquidable_general": "0505",
+          "cuota_integra_estatal": "0532",
+          "cuota_integra_autonomica": "0533"
+        }
+      }
+    },
+    {
+      "id": "open2024-mur24-30000-coste-10000.01-renovables",
+      "ejercicio": 2024,
+      "territorio": "Murcia",
+      "categoria": "murcia-2024-open",
+      "defecto": null,
+      "estadoBanco": "captura verificada de Renta WEB Open 2024 (SES y PDF con huella SHA-256)",
+      "hechosTexto": "Murcia 2024, declaración individual, 40 años, trabajo íntegro 30000 €, cotizaciones efectivas 2000 €; incluye inversión energética autonómica (10000.01 €), por lo que el contraste del primer corte se detiene en la cuota íntegra (casillas 0532 y 0533).",
+      "hechos": {
+        "edad": 40,
+        "trabajo": {
+          "integro": 3000000,
+          "cotizacionesTrabajador": 200000,
+          "prolongacionLaboralTras65": false,
+          "gastosDefensaJuridica": 0
+        },
+        "discapacidadContribuyente": null,
+        "interesesCapitalMobiliario": 0,
+        "alquilerLocal": null,
+        "transmisiones": [],
+        "perdidasNoTransmision": 0,
+        "saldosPendientesPerdidasAhorro": [],
+        "descendientes": [],
+        "titularesMinimoDescendientes": 1,
+        "ascendientes": [],
+        "anualidadesAlimentosHijos": 0,
+        "aportacionesPlanPensiones": 0,
+        "deduccionAutonomicaCuantificada": 0
+      },
+      "esperado": {
+        "base_liquidable_general": 2600000,
+        "cuota_integra_estatal": 245550,
+        "cuota_integra_autonomica": 229490
+      },
+      "deducciones": [
+        "autonomica"
+      ],
+      "empates": [],
+      "escenarios": [],
+      "deduccionAutonomica": {
+        "estado": "aplicada_en_captura_open",
+        "adicionalVerificada": 229490
+      },
+      "arbitraje": null,
+      "trazabilidad": {
+        "campana": 2024,
+        "sesion": {
+          "VersionReglas": "N000086471",
+          "VersionModelo": "0.09",
+          "VersionVisible": "1.24"
+        },
+        "lote": "revision-b05-capturas2024",
+        "fuente": {
+          "archivo": "tests/fixtures/revision-b05-capturas2024.json",
+          "sha256": "48fe4916c86c5c5d01cdef49514c7c1492a43af91da2a6e6f1321cca2748e259"
+        },
+        "huellas": {
+          "ses": "7dc2f30ebb5e2dec0c569945d22519fa7a799a1ba470eefb6f4d389bf5c6c689",
+          "pdf": "902103136d8d50d7fc3573a60ddc372fe9fb2369e28237bdd0b3aeea607f8671"
+        },
+        "casillas": {
+          "1055": 229490,
+          "2038": 500001,
+          "2039": 270511,
+          "0025": 2600000,
+          "0505": 2600000,
+          "0528": 298275,
+          "0529": 282215,
+          "0530": 52725,
+          "0531": 52725,
+          "0532": 245550,
+          "0533": 229490
+        },
+        "lectura": "pdf=ses",
+        "equivalencias": {
+          "base_liquidable_general": "0505",
+          "cuota_integra_estatal": "0532",
+          "cuota_integra_autonomica": "0533"
+        }
+      }
+    },
+    {
+      "id": "open2024-mur24-30000-renovables",
+      "ejercicio": 2024,
+      "territorio": "Murcia",
+      "categoria": "murcia-2024-open",
+      "defecto": null,
+      "estadoBanco": "captura verificada de Renta WEB Open 2024 (SES y PDF con huella SHA-256)",
+      "hechosTexto": "Murcia 2024, declaración individual, 40 años, trabajo íntegro 30000 €, cotizaciones efectivas 2000 €; incluye inversión energética autonómica (10000 €), por lo que el contraste del primer corte se detiene en la cuota íntegra (casillas 0532 y 0533).",
+      "hechos": {
+        "edad": 40,
+        "trabajo": {
+          "integro": 3000000,
+          "cotizacionesTrabajador": 200000,
+          "prolongacionLaboralTras65": false,
+          "gastosDefensaJuridica": 0
+        },
+        "discapacidadContribuyente": null,
+        "interesesCapitalMobiliario": 0,
+        "alquilerLocal": null,
+        "transmisiones": [],
+        "perdidasNoTransmision": 0,
+        "saldosPendientesPerdidasAhorro": [],
+        "descendientes": [],
+        "titularesMinimoDescendientes": 1,
+        "ascendientes": [],
+        "anualidadesAlimentosHijos": 0,
+        "aportacionesPlanPensiones": 0,
+        "deduccionAutonomicaCuantificada": 0
+      },
+      "esperado": {
+        "base_liquidable_general": 2600000,
+        "cuota_integra_estatal": 245550,
+        "cuota_integra_autonomica": 229490
+      },
+      "deducciones": [
+        "autonomica"
+      ],
+      "empates": [],
+      "escenarios": [],
+      "deduccionAutonomica": {
+        "estado": "aplicada_en_captura_open",
+        "adicionalVerificada": 229490
+      },
+      "arbitraje": null,
+      "trazabilidad": {
+        "campana": 2024,
+        "sesion": {
+          "VersionReglas": "N000086471",
+          "VersionModelo": "0.09",
+          "VersionVisible": "1.24"
+        },
+        "lote": "revision-b05-capturas2024",
+        "fuente": {
+          "archivo": "tests/fixtures/revision-b05-capturas2024.json",
+          "sha256": "48fe4916c86c5c5d01cdef49514c7c1492a43af91da2a6e6f1321cca2748e259"
+        },
+        "huellas": {
+          "ses": "0bf443c03e662f435cce0bb4de10d841665b1dc178853091d0a3dd656df76403",
+          "pdf": "2f5ae760b964df018c6299a1fcc79dfca7e0081f3ada3c831499a62ab23210e2"
+        },
+        "casillas": {
+          "1055": 229490,
+          "2038": 500000,
+          "2039": 270510,
+          "0025": 2600000,
+          "0505": 2600000,
+          "0528": 298275,
+          "0529": 282215,
+          "0530": 52725,
+          "0531": 52725,
+          "0532": 245550,
+          "0533": 229490
+        },
+        "lectura": "pdf=ses",
+        "equivalencias": {
+          "base_liquidable_general": "0505",
+          "cuota_integra_estatal": "0532",
+          "cuota_integra_autonomica": "0533"
+        }
+      }
+    }
+  ]
+}

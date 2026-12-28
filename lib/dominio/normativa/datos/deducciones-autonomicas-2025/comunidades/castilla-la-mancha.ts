@@ -48,7 +48,7 @@ export const CLM_NACIMIENTO_ADOPCION_2025 = {
   ],
   fuenteManual: {
     documento: "ManualRenta2025Parte2",
-    paginas: [238],
+    paginas: [238, 239],
   },
 } as const satisfies FichaDeduccionAutonomica
 
@@ -214,7 +214,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [240, 241],
     ["clm_familia_monoparental:importe", "clm_familia_monoparental:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -232,7 +232,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [241, 242, 243, 244],
     [
       "clm_libros_idiomas_otros_gastos_educacion:importe",
       "clm_libros_idiomas_otros_gastos_educacion:cumple",
@@ -253,7 +253,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [244, 245, 246],
     ["clm_gastos_guarderia:importe", "clm_gastos_guarderia:cumple"],
     ["Cumplir los requisitos indicados en la ficha normativa normalizada."]
   ),
@@ -271,7 +271,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [249, 250],
     [
       "clm_cuidado_ascendientes_mayores_75:importe",
       "clm_cuidado_ascendientes_mayores_75:cumple",
@@ -296,7 +296,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [250, 251],
     [
       "clm_acogimiento_familiar_no_remunerado_menores:importe",
       "clm_acogimiento_familiar_no_remunerado_menores:cumple",
@@ -321,7 +321,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [251, 252],
     [
       "clm_acogimiento_no_remunerado_mayores_65_discapacidad:importe",
       "clm_acogimiento_no_remunerado_mayores_65_discapacidad:cumple",
@@ -342,7 +342,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [252, 253, 254],
     [
       "clm_arrendamiento_menores_36:importe",
       "clm_arrendamiento_menores_36:cumple",
@@ -363,7 +363,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [254, 255],
     [
       "clm_arrendamiento_dacion_pago:importe",
       "clm_arrendamiento_dacion_pago:cumple",
@@ -384,7 +384,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [255, 256, 257],
     [
       "clm_arrendamiento_familias_numerosas:importe",
       "clm_arrendamiento_familias_numerosas:cumple",
@@ -405,7 +405,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [257, 258, 259],
     [
       "clm_arrendamiento_familias_monoparentales:importe",
       "clm_arrendamiento_familias_monoparentales:cumple",
@@ -426,7 +426,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [259, 260],
     [
       "clm_arrendamiento_personas_discapacidad:importe",
       "clm_arrendamiento_personas_discapacidad:cumple",
@@ -451,7 +451,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [260, 261],
     [
       "clm_donaciones_cooperacion_lucha_pobreza_discapacidad:importe",
       "clm_donaciones_cooperacion_lucha_pobreza_discapacidad:cumple",
@@ -472,7 +472,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [261, 262],
     [
       "clm_donaciones_idi_innovacion_empresarial:importe",
       "clm_donaciones_idi_innovacion_empresarial:cumple",
@@ -495,7 +495,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [262, 263, 264],
     [
       "clm_donaciones_bienes_culturales_mecenazgo:importe",
       "clm_donaciones_bienes_culturales_mecenazgo:cumple",
@@ -516,7 +516,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [264, 265],
     [
       "clm_intereses_primera_vivienda_menores_40:importe",
       "clm_intereses_primera_vivienda_menores_40:cumple",
@@ -537,7 +537,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [265, 266, 267, 268],
     [
       "clm_residencia_zonas_rurales:importe",
       "clm_residencia_zonas_rurales:cumple",
@@ -562,7 +562,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [269, 270, 271, 272],
     [
       "clm_adquisicion_rehabilitacion_vivienda_zonas_rurales:importe",
       "clm_adquisicion_rehabilitacion_vivienda_zonas_rurales:cumple",
@@ -583,7 +583,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [272, 273, 274],
     [
       "clm_traslado_vivienda_habitual:importe",
       "clm_traslado_vivienda_habitual:cumple",
@@ -608,7 +608,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [275, 276],
     [
       "clm_inversion_acciones_participaciones_mercantiles:importe",
       "clm_inversion_acciones_participaciones_mercantiles:cumple",
@@ -629,7 +629,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [276, 277, 278],
     [
       "clm_inversion_economia_social:importe",
       "clm_inversion_economia_social:cumple",
@@ -650,7 +650,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [278, 279, 280],
     [
       "clm_ahorro_inversion_primera_vivienda:importe",
       "clm_ahorro_inversion_primera_vivienda:cumple",
@@ -673,7 +673,7 @@ export const CLM_DEDUCCIONES_PENDIENTES_IMPLEMENTADAS_2025 = [
       "Ficha normalizada desde el Manual Renta 2025 Parte 2, páginas 238 a 281.",
       "El cálculo se verifica mediante el control de deducción correspondiente.",
     ],
-    [238, 281],
+    [280, 281],
     [
       "clm_controles_veterinarios_perros_asistencia:importe",
       "clm_controles_veterinarios_perros_asistencia:cumple",

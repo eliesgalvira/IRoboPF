@@ -1,5 +1,5 @@
 import Decimal from "decimal.js"
-import { Context, Effect, Layer, Match } from "effect"
+import { Context, Effect, Layer, Match, Option } from "effect"
 
 import type { ModoCalculo } from "../perfil-calculo"
 import type { RastroCalculo } from "../../explicacion/rastro-calculo"
@@ -14,6 +14,16 @@ import {
   maximoUmbralRetencionTrabajoEuros,
   umbralRetencionTrabajoRequeridoEuros,
 } from "../../normativa/datos/irpf-retenciones-trabajo-2012-2026"
+import {
+  urlBloqueConsolidado,
+  type ReferenciaNormativa,
+} from "../cuota-diferencial/procedencia"
+import { periodosDelEjercicio } from "../cuota-diferencial/retencion-trabajo/parametros-retencion-trabajo"
+import {
+  simularRetencionTrabajo,
+  type ContratoRetencion as ContratoSimulador,
+  type SimulacionRetencionTrabajo,
+} from "../cuota-diferencial/retencion-trabajo/simulador-retencion-trabajo"
 
 export interface CasoRetencionTrabajo {
   readonly anio: AnioFiscal
@@ -126,12 +136,38 @@ const max = (...valores: ReadonlyArray<Decimal.Value>) =>
 const min = (...valores: ReadonlyArray<Decimal.Value>) =>
   Decimal.min(...valores)
 
+// El algoritmo AEAT 2026 lleva los parámetros de 2025 y 2026, iguales en los
+// dos ejercicios. Los demás salen de los parámetros de cada período de
+// `simularRetencionTrabajo`, que no supone la fecha del pago cuando la norma
+// cambia dentro del año.
+const ANIOS_ALGORITMO_2026: ReadonlyArray<AnioFiscal> = [2025, 2026]
+
+const ALGORITMO_2026 = "docs/fuentes/aeat/algoritmo-retenciones-2026.md"
+
+const fuenteBoe = (referencia: ReferenciaNormativa) => ({
+  titulo: `${referencia.norma}, ${referencia.precepto}`,
+  referencia: urlBloqueConsolidado(referencia),
+})
+
+// Fuera de 2025 y 2026 el caso se reconoce con los preceptos de los períodos
+// del ejercicio, no con el algoritmo de 2026.
+const fuentesDelProcedimiento = (anio: AnioFiscal) =>
+  ANIOS_ALGORITMO_2026.includes(anio)
+    ? [{ titulo: "Algoritmo de retenciones 2026", referencia: ALGORITMO_2026 }]
+    : [
+        ...new Set(
+          periodosDelEjercicio(anio).flatMap((periodo) => periodo.referencias)
+        ),
+      ].map(fuenteBoe)
+
 const resultadoNoSoportadoRetencion = (
   caso: CasoRetencionTrabajo
 ): ResultadoNoSoportadoRetencion => ({
   _tag: "ResultadoNoSoportado",
   motivo: "Caso de retención de trabajo no soportado con las entradas actuales",
-  fuenteReconocida: "docs/fuentes/aeat/algoritmo-retenciones-2026.md",
+  fuenteReconocida: ANIOS_ALGORITMO_2026.includes(caso.anio)
+    ? ALGORITMO_2026
+    : "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820",
   rastro: {
     titulo: `Procedimiento de retención de trabajo ${caso.anio}`,
     pasos: [
@@ -140,12 +176,7 @@ const resultadoNoSoportadoRetencion = (
         titulo: "Caso de retención reconocido",
         descripcion:
           "El motor ha recibido rendimientos del trabajo para calcular una retención a cuenta, no una liquidación anual del IRPF.",
-        fuentes: [
-          {
-            titulo: "Algoritmo de retenciones 2026",
-            referencia: "docs/fuentes/aeat/algoritmo-retenciones-2026.md",
-          },
-        ],
+        fuentes: fuentesDelProcedimiento(caso.anio),
       },
     ],
   },
@@ -845,6 +876,134 @@ const calcularRetencionTrabajo = (
   }
 }
 
+const GRADO_SIMULADOR = {
+  "sin-discapacidad": "sin_discapacidad",
+  de33a65: "desde_33_hasta_65",
+  desde65: "desde_65",
+} as const
+
+const CONTRATO_SIMULADOR: Partial<
+  Record<ContratoRetencion, ContratoSimulador>
+> = {
+  general: "general",
+  "inferior-anio": "duracion_inferior_al_anio",
+  especial: "relacion_laboral_especial",
+  manuales: "general",
+}
+
+const retencionCalculadaDelEjercicio = (
+  caso: CasoRetencionTrabajo,
+  simulacion: SimulacionRetencionTrabajo
+): RetencionTrabajoCalculada => ({
+  _tag: "RetencionTrabajoCalculada",
+  anio: caso.anio,
+  rendimientoNetoTrabajoCentimos: aCentimos(simulacion.rendimientoNetoPrevio),
+  reduccionRendimientosTrabajoCentimos: aCentimos(
+    simulacion.reduccionRendimientosTrabajo
+  ),
+  rendimientoNetoReducidoCentimos: aCentimos(
+    simulacion.rendimientoNetoReducido
+  ),
+  minimoPersonalFamiliarCentimos: aCentimos(simulacion.minimo.total),
+  baseRetencionCentimos: aCentimos(simulacion.baseRetencion),
+  cuotaRetencionCentimos: aCentimos(simulacion.cuotaRetencion),
+  limite43Centimos: aCentimos(
+    Option.getOrElse(simulacion.limiteCuota, () => simulacion.cuotaRetencion)
+  ),
+  tipoRetencionPorcentaje: simulacion.tipoRetencion.toFixed(2),
+  importeRetencionAnualCentimos: aCentimos(simulacion.importeAnual.liquidado),
+  rastro: {
+    titulo: `Procedimiento de retención de trabajo ${caso.anio}`,
+    pasos: simulacion.traza.map((paso) => ({
+      _tag: "PasoExplicacion",
+      titulo: paso.paso,
+      descripcion: paso.formula,
+      lineasCalculo: [
+        {
+          etiqueta: paso.paso,
+          formula: paso.formula,
+          resultado: euros(paso.resultado),
+        },
+      ],
+      fuentes: paso.procedencia.referencias.map(fuenteBoe),
+    })),
+  },
+})
+
+const calcularRetencionDelEjercicio = (
+  caso: Parameters<typeof calcularRetencionTrabajo>[0]
+) => {
+  const contrato = CONTRATO_SIMULADOR[caso.contrato]
+  if (caso.situacionLaboral === "otra-situacion" || contrato === undefined) {
+    return Effect.fail(resultadoNoSoportadoRetencion(caso))
+  }
+  const discapacidad = (
+    grado: DiscapacidadRetencion,
+    asistenciaOMovilidadReducida: boolean
+  ) => ({ grado: GRADO_SIMULADOR[grado], asistenciaOMovilidadReducida })
+
+  return simularRetencionTrabajo({
+    anio: caso.anio,
+    fechaPago: Option.none(),
+    mesDevengo: Option.none(),
+    diferimientoPagador: Option.none(),
+    retribucionesAnuales: centimosAEuros(caso.retribucionAnualCentimos),
+    reduccionesIrregulares: importeOpcional(caso.irregular1Centimos).plus(
+      importeOpcional(caso.irregular2Centimos)
+    ),
+    cotizaciones: centimosAEuros(caso.cotizacionesCentimos),
+    situacionFamiliar: caso.situacionFamiliar,
+    tipoPerceptor: caso.situacionLaboral,
+    edad: caso.edad ?? 40,
+    discapacidad: discapacidad(
+      caso.discapacidad,
+      caso.movilidadReducidaPerceptor === true
+    ),
+    movilidadGeografica: caso.movilidadGeografica === true,
+    // Art. 20.2.a LIRPF hasta 2014: el activo mayor de 65 años continúa la actividad.
+    prolongacionActividadLaboral:
+      caso.situacionLaboral === "activo" && (caso.edad ?? 40) >= 65,
+    descendientes: caso.descendientes.map((descendiente) => ({
+      edad: descendiente.edad,
+      computoPorEntero: descendiente.computoPorEntero,
+      adopcionOAcogimientoConIncremento:
+        descendiente.adopcionOAcogimientoMenosTresAnios,
+      discapacidad: discapacidad(
+        descendiente.discapacidad,
+        descendiente.movilidadReducida
+      ),
+    })),
+    ascendientes: caso.ascendientes.map((ascendiente) => ({
+      edad: ascendiente.edad,
+      contribuyentesConDerecho: ascendiente.convivencia,
+      discapacidad: discapacidad(
+        ascendiente.discapacidad,
+        ascendiente.movilidadReducida
+      ),
+    })),
+    pensionCompensatoriaConyuge: importeOpcional(
+      caso.pensionCompensatoriaConyugeCentimos
+    ),
+    anualidadesAlimentosHijos: importeOpcional(
+      caso.anualidadesAlimentosHijosCentimos
+    ),
+    contrato,
+    pagosViviendaHabitualConFinanciacionAjena:
+      caso.pagosViviendaHabitual === true,
+    rendimientosCeutaMelilla:
+      caso.residenciaCeutaMelilla === true &&
+      caso.rendimientosCeutaMelilla === true,
+  }).pipe(
+    Effect.map((simulacion) =>
+      retencionCalculadaDelEjercicio(caso, simulacion)
+    ),
+    Effect.mapError((error) => ({
+      ...resultadoNoSoportadoRetencion(caso),
+      motivo: error.motivo,
+    }))
+  )
+}
+
 const calcularRetencionTrabajoAeatImpl = Effect.fn(
   "RetencionTrabajoAeat.calcular"
 )(function* (caso: CasoRetencionTrabajo, contexto: ContextoRetencionTrabajo) {
@@ -853,7 +1012,9 @@ const calcularRetencionTrabajoAeatImpl = Effect.fn(
 
   return yield* Match.value(caso).pipe(
     Match.when(esCasoCalculable, (casoCalculable) =>
-      Effect.succeed(calcularRetencionTrabajo(casoCalculable))
+      ANIOS_ALGORITMO_2026.includes(casoCalculable.anio)
+        ? Effect.succeed(calcularRetencionTrabajo(casoCalculable))
+        : calcularRetencionDelEjercicio(casoCalculable)
     ),
     Match.orElse((casoNoSoportado) =>
       Effect.fail(resultadoNoSoportadoRetencion(casoNoSoportado))

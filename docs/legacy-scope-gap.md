@@ -1,6 +1,6 @@
 # Alcance legacy del motor Effect
 
-Revisión: 2026-04-25.
+Revisión: 2026-04-25. Nota del 20-12-2026: la interfaz Next.js de entonces ya no existe; la web es el sitio estático en Solid 2 de `web/`, que no ofrece la exportación compatible. Este documento sigue siendo válido para el motor y sus pruebas.
 
 ## Decisión de producto
 
@@ -8,21 +8,23 @@ El lenguaje de dominio define **Exportacion compatible** como una salida que rep
 el Excel original y define **Equivalencia tabular** como igualdad de cada hoja,
 columna, fila y celda de datos. Esa es la decisión de producto: la compatibilidad
 legacy debe replicar el libro Excel original completo generado por
-`Calculo_Salario_IRPF.py`.
+`Calculo_Salario_IRPF.py`, hoy transcrito en
+`tests/oraculo-legacy/calculo-salario-irpf.ts`.
 
 La brecha funcional detectada se cerró en el exportador Effect: la exportación
 compatible genera las hojas de control, la comparativa de inflación y las hojas
 anuales `DAT_2012` ... `DAT_2026`.
 
-La validación pesada con fixture completo ya existe y compara todas las hojas y
-filas contra el oracle Python. Se ejecuta con `bun run test:legacy-completo`. La
+La validación pesada compara todas las hojas y filas contra el oracle legacy, cuya
+salida coincide celda a celda con el Excel original (`tests/oraculo-legacy/huellas.json`).
+Se ejecuta con `nu scripts/comprobar.nu pesadas`, también en CI. La
 suite rápida valida la comparativa contra el fixture versionado en streaming,
 cubre estructura, controles y detalle anual con rangos acotados, e incluye una
 validación de equivalencia tabular completa contra un fixture canónico del
 contrato legacy. El fixture versiona hashes exactos por hoja generados desde las
 tablas Effect para evitar leer el `.xlsx` completo en cada ejecución normal.
 
-## Definiciones relevantes en CONTEXT.md
+## Definiciones relevantes en GLOSSARY.md
 
 - **Exportacion compatible**: replica el Excel original, incluyendo nombres de
   hojas, columnas, orden y redondeos.
@@ -33,8 +35,8 @@ tablas Effect para evitar leer el `.xlsx` completo en cada ejecución normal.
   referencia fija para validar la migracion inicial.
 - **Fixture legacy Excel**: archivo Excel generado por el oracle legacy congelado
   y usado como referencia rapida de equivalencia tabular.
-- **Regeneracion legacy**: proceso pesado que vuelve a ejecutar el script Python
-  legacy para comprobar o actualizar el fixture legacy Excel.
+- **Regeneracion legacy**: proceso pesado que recalcula todas las hojas con el
+  oracle legacy congelado y comprueba su huella contra la del fixture legacy Excel.
 - **Modo compatible legacy**: modo de salida que replica el Excel original,
   incluso cuando requiere conservar decisiones tecnicas heredadas observables.
 - **Modo canonico**: modo de salida que aplica reglas del dominio con decimal
@@ -49,9 +51,6 @@ La ejecucion por defecto llama a `generar_excel_completo()` y escribe
 2. `CONTROL_TRAMOS_IRPF`
 3. `COMPARATIVA_INFLACION`
 4. `DAT_2012` ... `DAT_2026`
-
-Existe un modo reducido mediante `IROBOPF_LEGACY_SOLO_COMPARATIVA=1`, que solo
-genera `COMPARATIVA_INFLACION`.
 
 ### `CONTROL_GENERAL`
 
@@ -162,7 +161,8 @@ por `pandas.to_excel`.
   trabajador, IRPF final y salario neto anual.
 - Comparacion ajustada por IPC contra ano de referencia, con importes reexpresados
   en euros de referencia.
-- Barrido salarial configurable para la experiencia educativa.
+- Barrido salarial configurable. La web lo usa para la curva del tipo efectivo
+  (`web/modelo/curva.ts`).
 - Exportacion compatible completa con `CONTROL_GENERAL`,
   `CONTROL_TRAMOS_IRPF`, `COMPARATIVA_INFLACION` y `DAT_2012` ... `DAT_2026`.
 - Tests que comparan `COMPARATIVA_INFLACION` contra el fixture existente.
@@ -171,18 +171,13 @@ por `pandas.to_excel`.
 
 ### Validación implementada
 
-- **Equivalencia tabular exhaustiva**: `tests/auditoria-excel-pesada.test.ts`
-  compara el fixture completo contra las tablas Effect en streaming.
+- **Equivalencia tabular exhaustiva**: `tests/pesadas/excel-legacy.pesada.ts`
+  compara todas las hojas del oracle contra las tablas Effect.
 - **Equivalencia tabular canónica**: `tests/auditoria-fixture-canonico.test.ts`
   compara las tablas Effect contra `tests/fixtures/canonical-tabular-hashes.json`,
   generado desde las tablas Effect con `bun run fixture:canonico-tabular`.
 - **Fixture Excel legacy completo**: el archivo local sin versionar contiene las
   hojas de control, `COMPARATIVA_INFLACION` y `DAT_2012` ... `DAT_2026`.
-
-### No implementado
-
-- Ejecutar `bun run test:legacy-completo` en CI, si el coste de tiempo y memoria
-  es aceptable para la pipeline.
 
 ### Pendiente de decisión técnica
 
@@ -203,11 +198,3 @@ por `pandas.to_excel`.
 - La prueba rápida usa opciones de rango para acotar `DAT_YYYY`; la exportación
   por defecto conserva el rango legacy completo de 0 a 100.000 euros en pasos de
   1 euro.
-
-## Siguiente estrategia con TDD
-
-1. Decidir si `bun run test:legacy-completo` entra en CI o queda como verificacion
-   manual antes de releases.
-2. Si entra en CI, asignarle un job separado con timeout amplio.
-3. Si no entra en CI, documentar en el checklist de release que debe ejecutarse
-   tras regenerar el fixture legacy.

@@ -144,6 +144,7 @@ describe("calcularRetencionTrabajoAeat", () => {
         {
           ...casoRetencionCalculable(),
           anio: 2019,
+          retribucionAnualCentimos: 21_000_00,
           situacionFamiliar: "situacion2",
           descendientes: [
             {
@@ -165,8 +166,81 @@ describe("calcularRetencionTrabajoAeat", () => {
         { modo: "canonico" }
       )
 
-      expect(resultado.limite43Centimos).toBe(531_738)
+      // 43 % de 21.000 menos el umbral de 17.634 (art. 81 RIRPF, RD 1461/2018).
+      expect(resultado.limite43Centimos).toBe(144_738)
     })
+  )
+
+  it.effect("fuera de 2025 y 2026 aplica los parámetros del ejercicio", () =>
+    Effect.gen(function* () {
+      // Hasta 2022 el límite del 43 % solo alcanza retribuciones de hasta
+      // 22.000 euros (art. 85.3 RIRPF); 35.200 rige desde 2023.
+      const sinLimite = yield* calcularRetencionTrabajoAeat(
+        { ...casoRetencionCalculable(), anio: 2019 },
+        { modo: "canonico" }
+      )
+      expect(sinLimite.limite43Centimos).toBe(sinLimite.cuotaRetencionCentimos)
+
+      // 2013: mínimo de 5.151 euros, escala con gravamen complementario y
+      // anualidades por alimentos con el mínimo incrementado en 1.600 euros.
+      const anualidades2013 = yield* calcularRetencionTrabajoAeat(
+        {
+          ...casoRetencionCalculable(),
+          anio: 2013,
+          cotizacionesCentimos: 1_905_00,
+          anualidadesAlimentosHijosCentimos: 3_000_00,
+        },
+        { modo: "canonico" }
+      )
+      expect(anualidades2013).toMatchObject({
+        minimoPersonalFamiliarCentimos: 515_100,
+        baseRetencionCentimos: 2_544_300,
+        cuotaRetencionCentimos: 487_490,
+        tipoRetencionPorcentaje: "16.00",
+      })
+
+      // 2013: el activo de 66 años duplica la reducción de 2.652 euros.
+      const mayor65 = yield* calcularRetencionTrabajoAeat(
+        {
+          ...casoRetencionCalculable(),
+          anio: 2013,
+          edad: 66,
+          retribucionAnualCentimos: 20_000_00,
+          cotizacionesCentimos: 1_270_00,
+        },
+        { modo: "canonico" }
+      )
+      expect(mayor65).toMatchObject({
+        reduccionRendimientosTrabajoCentimos: 530_400,
+        baseRetencionCentimos: 1_342_600,
+        tipoRetencionPorcentaje: "9.00",
+      })
+    })
+  )
+
+  it.effect(
+    "no supone la fecha del pago cuando los parámetros cambian dentro del ejercicio",
+    () =>
+      Effect.gen(function* () {
+        const error = yield* calcularRetencionTrabajoAeat(
+          { ...casoRetencionCalculable(), anio: 2015 },
+          { modo: "canonico" }
+        ).pipe(Effect.flip)
+
+        expect(error._tag).toBe("ResultadoNoSoportado")
+        expect(error.motivo).toContain("2015-07-12")
+        // El rechazo cita el reglamento de 2015, no el algoritmo de 2026.
+        expect(error.fuenteReconocida).toBe(
+          "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820"
+        )
+        const fuentes = error.rastro.pasos.flatMap((paso) => paso.fuentes)
+        expect(fuentes.map((fuente) => fuente.referencia)).not.toContain(
+          "docs/fuentes/aeat/algoritmo-retenciones-2026.md"
+        )
+        expect(fuentes.map((fuente) => fuente.titulo)).toContain(
+          "Real Decreto 439/2007, Reglamento del IRPF, art. 86 (tipo de retención con dos decimales y tipos mínimos)"
+        )
+      })
   )
 
   it.effect("expone el procedimiento de retención como servicio Effect", () =>

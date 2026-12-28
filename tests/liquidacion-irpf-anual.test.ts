@@ -1,8 +1,9 @@
 // Tests are Effect entry points, so they provide the service layer directly.
 // @effect-diagnostics effect/strictEffectProvide:off
 import { DateTime, Effect } from "effect"
-import { describe, expect, it } from "@effect/vitest"
+import { expect, layer } from "@effect/vitest"
 
+import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
 import {
   LiquidacionIrpfAnual,
   liquidarIrpfAnual,
@@ -14,13 +15,21 @@ import {
   sinDiscapacidad,
 } from "../lib/dominio/irpf/caso-fiscal-anual"
 
+const catalogo = await Effect.runPromise(
+  CatalogoNormativo.asEffect().pipe(Effect.provide(CatalogoNormativo.layer))
+)
+
 const liquidarCasoCanonico = (caso: CasoFiscalAnual) =>
-  Effect.runSync(liquidarIrpfAnual(caso, { modo: "canonico" }))
+  Effect.runSync(
+    liquidarIrpfAnual(caso, { modo: "canonico" }).pipe(
+      Effect.provideService(CatalogoNormativo, catalogo)
+    )
+  )
 
 const fechaUtc = (fechaIso: string) =>
   DateTime.toDateUtc(DateTime.makeUnsafe(fechaIso))
 
-describe("liquidarIrpfAnual", () => {
+layer(CatalogoNormativo.layer)("liquidarIrpfAnual", (it) => {
   it.effect("expone la liquidación anual como servicio Effect", () =>
     Effect.gen(function* () {
       const caso = {
@@ -92,6 +101,29 @@ describe("liquidarIrpfAnual", () => {
         })
       })
   )
+
+  it("explica cada ejercicio con su año y sin los manuales de 2025", () => {
+    const resultado = liquidarCasoCanonico({
+      anio: 2018,
+      comunidadAutonoma: "madrid",
+      situacionFamiliar: {
+        tipo: "individual",
+        edad: 40,
+        descendientes: [],
+        ascendientes: [],
+        discapacidad: sinDiscapacidad,
+      },
+      rendimientos: { trabajo: [{ importeIntegroCentimos: 30_000_00 }] },
+      reducciones: [],
+      deducciones: [],
+      retencionesSoportadasCentimos: 0,
+      pagosACuentaCentimos: 0,
+    })
+    const rastro = JSON.stringify(resultado.rastro)
+
+    expect(rastro).toContain("aplica su escala autonómica general de 2018")
+    expect(rastro).not.toContain("2025")
+  })
 
   it("explica la conciliacion entre cuota anual e IRPF final del simulador legacy", () => {
     const caso = {
@@ -1747,6 +1779,42 @@ describe("liquidarIrpfAnual", () => {
       cuotaDiferencialCentimos: 482_780,
     })
   })
+
+  it.effect(
+    "falla con ResultadoNoSoportado si la fecha de fallecimiento es inválida",
+    () =>
+      Effect.gen(function* () {
+        const caso = {
+          anio: 2025,
+          // @effect-diagnostics-next-line effect/globalDateInEffect:off
+          fechaFallecimiento: new Date("sin fecha"),
+          comunidadAutonoma: "madrid",
+          situacionFamiliar: {
+            tipo: "individual",
+            edad: 40,
+            descendientes: [],
+            ascendientes: [],
+            discapacidad: sinDiscapacidad,
+          },
+          rendimientos: {
+            trabajo: [{ importeIntegroCentimos: 30_000_00 }],
+          },
+          reducciones: [],
+          deducciones: [],
+          retencionesSoportadasCentimos: 0,
+          pagosACuentaCentimos: 0,
+        } satisfies CasoFiscalAnual
+
+        const error = yield* liquidarIrpfAnual(caso, {
+          modo: "canonico",
+        }).pipe(Effect.flip)
+
+        expect(error).toMatchObject({
+          _tag: "ResultadoNoSoportado",
+          motivo: "La fecha de fallecimiento no es una fecha válida.",
+        })
+      })
+  )
 
   it.effect(
     "falla con ResultadoNoSoportado para deducciones autonómicas catalogadas no implementadas",

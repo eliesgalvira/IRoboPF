@@ -2,16 +2,15 @@ import type Decimal from "decimal.js"
 import { Array as EffectArray, Match } from "effect"
 
 import { IMPORTE_CERO } from "../../dinero/importe-monetario"
-import {
-  MINIMOS_ESTATALES_2025,
-  type MinimoDiscapacidadIrpf,
-  type MinimosPersonalesFamiliaresIrpf,
-} from "../../normativa/datos/minimos-autonomicos-2025"
 import type {
   DiscapacidadFiscal,
   FamiliarFiscal,
   SituacionFamiliarIndividual,
 } from "../caso-fiscal-anual"
+import type {
+  MinimoDiscapacidadIrpf,
+  MinimosPersonalesFamiliaresIrpf,
+} from "../comunidades/lectura-catalogo"
 
 const obtenerMinimoPorDiscapacidad = (
   discapacidad: DiscapacidadFiscal,
@@ -29,7 +28,7 @@ const obtenerMinimoPorDiscapacidad = (
 
 export const obtenerMinimoDiscapacidadContribuyente = (
   situacionFamiliar: SituacionFamiliarIndividual,
-  minimos: MinimosPersonalesFamiliaresIrpf = MINIMOS_ESTATALES_2025
+  minimos: MinimosPersonalesFamiliaresIrpf
 ): Decimal =>
   obtenerMinimoPorDiscapacidad(
     situacionFamiliar.discapacidad,
@@ -38,7 +37,7 @@ export const obtenerMinimoDiscapacidadContribuyente = (
 
 export const obtenerMinimoDiscapacidadFamiliares = (
   familiares: ReadonlyArray<FamiliarFiscal>,
-  minimos: MinimosPersonalesFamiliaresIrpf = MINIMOS_ESTATALES_2025
+  minimos: MinimosPersonalesFamiliaresIrpf
 ): Decimal =>
   EffectArray.reduce(familiares, IMPORTE_CERO, (total, familiar) =>
     total.plus(
@@ -51,7 +50,7 @@ export const obtenerMinimoDiscapacidadFamiliares = (
 
 export const obtenerMinimoDiscapacidadAscendientes = (
   ascendientes: ReadonlyArray<FamiliarFiscal>,
-  minimos: MinimosPersonalesFamiliaresIrpf = MINIMOS_ESTATALES_2025
+  minimos: MinimosPersonalesFamiliaresIrpf
 ): Decimal =>
   EffectArray.reduce(ascendientes, IMPORTE_CERO, (total, ascendiente) =>
     total.plus(

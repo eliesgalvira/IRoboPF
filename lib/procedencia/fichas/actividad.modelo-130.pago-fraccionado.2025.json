@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "ruta": "/procedencia/modelo-130/2025/pago-fraccionado/0833bbce546686ad43f9662473c9756bb70974928feb4d44591d3cae1364ece6",
+  "huella": "0833bbce546686ad43f9662473c9756bb70974928feb4d44591d3cae1364ece6",
+  "paso": "actividad.modelo-130.pago-fraccionado.2025",
+  "entidad": "modelo-130/2025/pago-fraccionado",
+  "titulo": "Pago fraccionado trimestral en estimación directa (Modelo 130) · art. 110.1.a) RIRPF",
+  "supuesto": {
+    "id": "ACT-DS-2025",
+    "descripcion": "Actividad en estimación directa simplificada (2025) con rendimiento neto acumulado anual de 28.500 € y 1.800 € de retenciones soportadas."
+  },
+  "devengo": "2025-12-31",
+  "verificacion": {
+    "modo": "completo",
+    "resultado": "pendiente",
+    "herramientas": {
+      "lecturaPdf": {
+        "paquete": "pdfjs-dist",
+        "version": "6.5.438",
+        "algoritmo": "lectura-pdf-v1"
+      },
+      "renderizadoPdf": {
+        "paquete": "@hyzyla/pdfium",
+        "version": "2.1.13",
+        "wasmSha256": "71aec412a303a0405baee21c3d6d3f30ad2033dc02444130fe476be3976e2d09",
+        "codificacion": "png-rgb8-filtro0-zlib9"
+      },
+      "lecturaXml": {
+        "algoritmo": "lectura-xml-v1"
+      }
+    }
+  },
+  "entradas": [
+    {
+      "id": "rnneto",
+      "etiqueta": "Rendimiento neto acumulado de la actividad económica",
+      "valor": "28500",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "paso",
+        "paso": "actividad.directa-simplificada.dificil-justificacion.2025",
+        "salida": "exacto",
+        "ruta": "/procedencia/actividad/2025/gastos-dificil-justificacion/80c0210159c9a471a14ad31e0d337561165e5563a66f514545fcbea297206604"
+      }
+    },
+    {
+      "id": "retenciones",
+      "etiqueta": "Retenciones profesionales acumuladas soportadas",
+      "valor": "1800",
+      "unidad": "EUR",
+      "origen": {
+        "tipo": "dato-del-supuesto",
+        "nota": "Retenciones certificadas del 15 % sobre 12.000 € de ingresos con retención"
+      }
+    }
+  ],
+  "operacion": [
+    {
+      "id": "bruto130",
+      "descripcion": "20 % del rendimiento neto acumulado (art. 110.1.a RIRPF)",
+      "expresion": "rnneto * 20%",
+      "resultado": "5700",
+      "constantes": [
+        {
+          "valor": "20%",
+          "literal": "20",
+          "pasaje": "boe-a-2007-6820.a110.1a"
+        }
+      ]
+    },
+    {
+      "id": "ingresar130",
+      "descripcion": "Pago fraccionado acumulado neto tras descontar retenciones soportadas",
+      "expresion": "bruto130 - retenciones",
+      "resultado": "3900",
+      "constantes": []
+    }
+  ],
+  "salida": {
+    "exacto": "3900",
+    "unidad": "EUR",
+    "cuantizacion": {
+      "estado": "pendiente",
+      "motivo": "El 20 % de 28.500 € (5.700 €) menos 1.800 € de retenciones da 3.900 € exactos. El resultado exacto (3900 €) no presenta subcéntimos, por lo que ambos desempates coinciden en 3900 €; el estado de cuantización permanece pendiente al no imprimir el modelo una regla general de desempate.",
+      "candidatos": [
+        {
+          "regla": "mitad-alejandose-de-cero",
+          "importe": "3900"
+        },
+        {
+          "regla": "mitad-al-par",
+          "importe": "3900"
+        }
+      ]
+    },
+    "condicionadoA": [
+      "retenciones = 1800 (Retenciones certificadas del 15 % sobre 12.000 € de ingresos con retención)"
+    ]
+  },
+  "soportes": [
+    {
+      "rol": "definicion",
+      "nota": "Precepto oficial que define el cálculo: Fija el pago fraccionado de actividades en estimación directa en el 20 por ciento del rendimiento neto acumulado.",
+      "pasaje": "boe-a-2007-6820.a110.1a"
+    },
+    {
+      "rol": "regla",
+      "nota": "Fija el pago fraccionado de actividades en estimación directa en el 20 por ciento del rendimiento neto acumulado.",
+      "pasaje": "boe-a-2007-6820.a110.1a"
+    }
+  ],
+  "pasajes": [
+    {
+      "id": "boe-a-2007-6820.a110.1a",
+      "literal": "a) Por las actividades que estuvieran en el método de estimación directa, en cualquiera de sus modalidades, el 20 por ciento del rendimiento neto correspondiente al período de tiempo transcurrido desde el primer día del año hasta el último día del trimestre a que se refiere el pago fraccionado.",
+      "localizador": {
+        "tipo": "xml",
+        "inicio": 66723,
+        "fin": 67050,
+        "referencia": "Artículo 110.1.a) RIRPF (pago fraccionado del 20 por ciento en estimación directa, Modelo 130)",
+        "version": {
+          "idNorma": "BOE-A-2018-17601",
+          "fechaPublicacion": "2018-12-22",
+          "fechaVigencia": "2018-12-23"
+        },
+        "vigenteEn": "2025-12-31"
+      },
+      "enlace": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2007-6820/texto/bloque/a110",
+      "documento": "c872ff79d82c5e12a35003c7541ef224b5f92489e1b9f5d9e7c7ea16cd0c1c26",
+      "facsimil": {
+        "tipo": "fragmento-xml",
+        "fichero": "facsimiles/2d2f769c57987b8a14fa8ed861ef921a0345a1d8b898d3342f0c9de87ba5405c.xml",
+        "sha256": "2d2f769c57987b8a14fa8ed861ef921a0345a1d8b898d3342f0c9de87ba5405c",
+        "verificacion": "verificado",
+        "resaltado": {
+          "inicio": 324,
+          "fin": 651
+        }
+      },
+      "verificacion": "verificado"
+    }
+  ],
+  "documentos": [
+    {
+      "sha256": "c872ff79d82c5e12a35003c7541ef224b5f92489e1b9f5d9e7c7ea16cd0c1c26",
+      "formato": "xml",
+      "bytes": 93792,
+      "autoridad": "BOE",
+      "edicion": "texto-consolidado",
+      "idOficial": "BOE-A-2007-6820",
+      "titulo": "Real Decreto 439/2007, de 30 de marzo, Reglamento del IRPF. Texto consolidado, artículo 110 (bloque a110 de la API de datos abiertos).",
+      "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2007-6820/texto/bloque/a110",
+      "fechaPublicacion": "2007-03-31",
+      "vigencia": {
+        "desde": "2007-04-01",
+        "hasta": null
+      },
+      "capturadoEl": "2026-12-19",
+      "verificacion": "verificado"
+    }
+  ]
+}
