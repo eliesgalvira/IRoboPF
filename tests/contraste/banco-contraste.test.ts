@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { contrastarSuite } from "./contrastar"
 import { diferenciasLineaBase, lineaBase } from "./linea-base"
+import { MOTOR_CORTE1 } from "./motor-corte1"
 import { cargarSuites } from "./suites"
 
 const suites = cargarSuites()
@@ -9,16 +10,16 @@ const suites = cargarSuites()
 describe.each(suites.map((s) => [s.suite.nombre, s] as const))(
   "suite %s",
   (_, enDisco) => {
-    it("el motor reproduce la línea base de fallos conocidos", () => {
+    it("liquidarCorte1 reproduce la línea base", () => {
       expect(
         enDisco.lineaBase,
-        "falta linea-base.json: `bun run contraste:linea-base`"
+        "falta linea-base-corte1.json: `bun run contraste:linea-base`"
       ).toBeDefined()
       // Una mejora también falla: revisa el cambio y regenera con `bun run contraste:linea-base`.
       expect(
         diferenciasLineaBase(
           enDisco.lineaBase ?? {},
-          lineaBase(contrastarSuite(enDisco.suite))
+          lineaBase(contrastarSuite(enDisco.suite, MOTOR_CORTE1))
         )
       ).toEqual([])
     })

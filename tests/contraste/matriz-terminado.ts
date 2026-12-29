@@ -8,13 +8,13 @@ import type {
   PendienteLocalizado,
 } from "../../lib/catalogo/consulta"
 import { residencias, type Residencia } from "../../lib/catalogo/esquema"
-import { COMUNIDADES } from "./adaptador"
+import { RESIDENCIAS } from "./adaptador-corte1"
 import type {
   CampoContraste,
   ClasificacionDiscrepancia,
   ResultadoCaso,
+  SuiteContrastada,
 } from "./contrastar"
-import type { SuiteContrastada } from "./matriz"
 import type {
   CampoBanco,
   CasoContraste,
@@ -695,7 +695,7 @@ export const matrizTerminado = ({
   for (const { suite, resultados } of suites) {
     const porId = new Map(resultados.map((r) => [r.id, r]))
     for (const caso of suite.casos) {
-      const territorio = COMUNIDADES[caso.territorio]
+      const territorio = RESIDENCIAS[caso.territorio]
       const resultado = porId.get(caso.id)
       if (territorio === undefined || resultado === undefined) {
         throw new Error(
@@ -962,21 +962,13 @@ const compactar = (celdas: ReadonlyArray<CeldaTerminado>) => {
 }
 
 /** Matriz de un motor, para comparar líneas base en la cabecera del informe. */
-export interface LineaBaseMotor {
-  readonly motor: string
-  readonly matriz: MatrizTerminado
-}
-
 export const matrizTerminadoMarkdown = (
   m: MatrizTerminado,
   {
     motor,
-    lineasBase = [],
   }: {
     /** Motor cuyo contraste juzga esta matriz. */
     readonly motor?: string
-    /** Matrices de cada motor sobre las mismas suites, para verlas juntas. */
-    readonly lineasBase?: ReadonlyArray<LineaBaseMotor>
   } = {}
 ): string => {
   const total = m.celdas.length
@@ -1015,27 +1007,6 @@ export const matrizTerminadoMarkdown = (
     "- Se calcula al vuelo desde el catálogo normativo y las suites de contraste: `bun tests/contraste/cli.ts terminado`. Nadie la edita.",
     "- Jerarquía: Renta WEB Open (`verdad`) > catálogo BOE y Modelo 100 > banco ciego (`regresion`). Si Open discrepa, la celda es roja aunque el banco coincida. Open solo anula una discrepancia del banco sobre los mismos hechos fiscales y la misma casilla; un acierto de Open en otro contribuyente no borra el rojo del banco. Ambos casos se señalan abajo.",
     "",
-    ...(lineasBase.length === 0
-      ? []
-      : [
-          "## Líneas base por motor",
-          "",
-          "Mismas suites y mismo catálogo; solo cambia el motor contrastado.",
-          "",
-          tabla(
-            [
-              "Motor",
-              ...ESTADOS_TERMINADO.map((e) => TITULO_ESTADO[e]),
-              "Terminado",
-            ],
-            lineasBase.map((l) => [
-              `\`${l.motor}\``,
-              ...ESTADOS_TERMINADO.map((e) => l.matriz.resumen[e]),
-              l.matriz.terminado ? "sí" : "no",
-            ])
-          ),
-          "",
-        ]),
     "## Estados",
     "",
     tabla(

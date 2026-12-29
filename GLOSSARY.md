@@ -64,6 +64,22 @@ _Avoid_: Cotizacion empresarial, seguridad social total
 Cotizacion social anadida al salario bruto para calcular el coste laboral.
 _Avoid_: Cotizacion del trabajador, seguridad social total
 
+**MEI**:
+Mecanismo de Equidad Intergeneracional: cotizacion adicional desde 2023 sobre la base de cotizacion, repartida entre empresa y trabajador.
+_Avoid_: Cuota de solidaridad
+
+**Base maxima de cotizacion**:
+Tope del salario que cotiza por tipos ordinarios; desde 2025 el exceso genera **Cuota de solidaridad**.
+_Avoid_: Salario bruto anual
+
+**Cuota de solidaridad**:
+Cotizacion adicional desde 2025 sobre el salario que supera la **Base maxima de cotizacion**, 5/6 a cargo de la empresa y 1/6 del trabajador.
+_Avoid_: MEI
+
+**Minimo exento de retencion**:
+Importe con el que la **Estimacion IRPF legacy** aplica el limite del 43 % sobre el exceso de salario bruto.
+_Avoid_: Minimo personal y familiar
+
 **Salario bruto anual**:
 Importe anual antes de cotizacion del trabajador e IRPF usado como entrada monetaria del caso fiscal simplificado.
 _Avoid_: Salario bruto, sueldo, salario mensual
@@ -189,7 +205,7 @@ Salida acotada que replica solo la hoja `COMPARATIVA_INFLACION` del Excel origin
 _Avoid_: Exportacion compatible completa, equivalencia tabular completa
 
 **Exportacion compatible completa**:
-Salida compatible implementada que replica todas las hojas del Excel original: control, comparativa de inflacion y hojas anuales `DAT_YYYY`.
+Tablas que replican todas las hojas del Excel original: control, comparativa de inflacion y hojas anuales `DAT_YYYY`.
 _Avoid_: Exportacion compatible de comparativa, exportacion educativa
 
 **Exportacion educativa**:
@@ -622,11 +638,9 @@ _Avoid_: Informe, reporte
 
 ## Estado de implementacion
 
-- La implementacion Effect actual entrega **Exportacion compatible completa** desde `lib/export/auditoria-excel.ts`: `CONTROL_GENERAL`, `CONTROL_TRAMOS_IRPF`, `COMPARATIVA_INFLACION` y `DAT_2012` ... `DAT_2026`.
-- La validacion rapida compara `COMPARATIVA_INFLACION` contra el fixture versionado y comprueba estructura, controles y detalle anual con rangos acotados.
-- La validacion pesada (`nu scripts/comprobar.nu pesadas`) compara todas las filas de todas las hojas contra el oracle por equivalencia tabular exhaustiva.
+- Las tablas de la **Exportacion compatible completa** salen de `lib/dominio/compatibilidad-legacy/progresividad-frio.ts`: `CONTROL_GENERAL`, `CONTROL_TRAMOS_IRPF`, `COMPARATIVA_INFLACION` y `DAT_2012` ... `DAT_2026`. El repositorio ya no escribe ese libro Excel.
+- La validacion pesada (`nu scripts/comprobar.nu pesadas`) compara todas las filas de todas las hojas contra el oracle por equivalencia tabular exhaustiva y contra las huellas exactas de `tests/fixtures/canonical-tabular-hashes.json`.
 - El historial de la brecha de alcance esta documentado en `docs/legacy-scope-gap.md`.
-- Los terminos fiscales abreviados que aparecen en el codigo de dominio se explican en `docs/glosario-fiscal-motor.md`.
 
 ## Example dialogue
 

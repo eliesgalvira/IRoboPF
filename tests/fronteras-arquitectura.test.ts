@@ -5,28 +5,14 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "@effect/vitest"
 
-const archivosProducto = [
-  ...readdirSync("web", { recursive: true })
-    .map(String)
-    .filter((ruta) => /\.tsx?$/.test(ruta))
-    .map((ruta) => join("web", ruta)),
-  "lib/export/auditoria-excel.ts",
-]
+const archivosWeb = readdirSync("web", { recursive: true })
+  .map(String)
+  .filter((ruta) => /\.tsx?$/.test(ruta) && !ruta.includes(".test."))
+  .map((ruta) => join("web", ruta))
 
 describe("fronteras de arquitectura", () => {
-  it("evita imports de UI y exportación hacia el módulo legacy interno de progresividad", () => {
-    for (const archivo of archivosProducto) {
-      const contenido = readFileSync(archivo, "utf8")
-
-      expect(contenido).not.toContain("lib/domain/progresividad")
-      expect(contenido).not.toContain("../domain/progresividad")
-    }
-  })
-
   it("la web solo importa módulos que existen en un navegador", () => {
-    for (const archivo of archivosProducto.filter(
-      (ruta) => ruta.startsWith("web") && !ruta.includes(".test.")
-    )) {
+    for (const archivo of archivosWeb) {
       const contenido = readFileSync(archivo, "utf8")
 
       expect(contenido).not.toMatch(/from "node:/)

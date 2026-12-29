@@ -22,7 +22,7 @@ import {
 } from "./ayudas"
 
 describe("estimación directa simplificada", () => {
-  it("fisioterapia 2024: IVA soportado como gasto y gastos con límite propio", () => {
+  it("actividad sanitaria 2024: IVA soportado como gasto y gastos con límite propio", () => {
     const resultado = calculado(
       calcularRendimientoNeto(
         datosRendimiento({
@@ -31,7 +31,7 @@ describe("estimación directa simplificada", () => {
           ingresos: d(48000),
           gastos: [
             gasto("alquiler del local", 9600, 2016),
-            gasto("material sanitario", 1000, 210),
+            gasto("material", 1000, 210),
             gasto("colegio profesional", 300),
           ],
           cuotasSeguridadSocial: d(3600),
@@ -80,9 +80,9 @@ describe("estimación directa simplificada", () => {
               diasEjercicio: 366,
             },
             {
-              descripcion: "camilla",
+              descripcion: "equipo",
               grupo: "instalaciones-mobiliario",
-              adquisicion: gasto("camilla", 2000, 420),
+              adquisicion: gasto("equipo", 2000, 420),
               coeficiente: d(10),
               diasAfecto: 183,
               diasEjercicio: 366,
@@ -311,9 +311,9 @@ describe("supuestos sin regla o fuera de alcance", () => {
         ingresos: d(10000),
         amortizaciones: [
           {
-            descripcion: "camilla",
+            descripcion: "equipo",
             grupo: "instalaciones-mobiliario",
-            adquisicion: gasto("camilla", 2000),
+            adquisicion: gasto("equipo", 2000),
             coeficiente: d(10),
             diasAfecto: 365,
             diasEjercicio: 365,

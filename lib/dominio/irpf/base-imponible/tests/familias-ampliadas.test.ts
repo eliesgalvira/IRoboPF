@@ -29,7 +29,7 @@ const baseEntrada = (
   ...cambios,
 })
 
-describe("P14 · familias ampliadas de base imponible y liquidable", () => {
+describe("familias ampliadas de base imponible y liquidable", () => {
   it.effect(
     "ganancia desde la operación (arts. 34–37) con amortizaciones y exención vivienda > 65 (art. 33.4.b)",
     () =>

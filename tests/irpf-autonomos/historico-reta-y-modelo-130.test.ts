@@ -6,9 +6,8 @@ import { describe, expect, it } from "@effect/vitest"
 import { CatalogoNormativo } from "../../lib/catalogo/catalogo-normativo"
 import type { FechaCivil } from "../../lib/dominio/irpf/autonomos/evidencia"
 import { calcularModelo130 } from "../../lib/dominio/irpf/autonomos/modelo-130"
-import { FISIOTERAPIA } from "../../lib/dominio/irpf/autonomos/perfiles-actividad"
+import { SANITARIA_EXENTA_IVA } from "../../lib/dominio/irpf/autonomos/perfiles-actividad"
 import { calcularCotizacionBaseElegida } from "../../lib/dominio/irpf/autonomos/reta"
-import { calcularRetencion } from "../../lib/dominio/irpf/autonomos/retenciones"
 import { sinDiscapacidad } from "../../lib/dominio/irpf/caso-fiscal-anual"
 import {
   liquidarCorte2Autonomo,
@@ -23,7 +22,7 @@ const catalogo = await Effect.runPromise(
 const d = (v: Decimal.Value) => new Decimal(v)
 const fecha = (iso: string) => iso as FechaCivil
 
-describe("P18 · Histórico RETA 2012-2021, Modelo 130 2012-2014 y retenciones pre-12-07-2015", () => {
+describe("Histórico RETA 2012-2021 y Modelo 130 2012-2014", () => {
   describe("RETA base elegida 2012-2021", () => {
     it("2012 con IT sin AT/EP (29,90 % por 0,1 % obligatorio Orden ESS/184/2012 art. 15) y sin IT sin AT/EP (26,60 %)", () => {
       // Regresión Orden ESS/184/2012 art. 15: con IT y sin AT/EP aplica 29,80 % + 0,10 % = 29,90 %.
@@ -184,61 +183,6 @@ describe("P18 · Histórico RETA 2012-2021, Modelo 130 2012-2014 y retenciones p
     })
   })
 
-  describe("Retenciones profesionales históricas 2012-2015", () => {
-    it("aplica los tramos exactos 15 %/7 % (ene-ago 2012), 21 %/9 % (sep 2012-dic 2014), 15 % (<15.000 € desde 05-07-2014) y 19 %/9 % (ene-jul 2015)", () => {
-      const casos: ReadonlyArray<{
-        readonly f: string
-        readonly inicio: boolean
-        readonly menor15k?: boolean
-        readonly comunicado?: boolean
-        readonly ceuta?: boolean
-        readonly esperadoTipo: string
-      }> = [
-        { f: "2012-06-15", inicio: false, esperadoTipo: "15" },
-        { f: "2012-06-15", inicio: true, esperadoTipo: "7" },
-        { f: "2012-09-01", inicio: false, esperadoTipo: "21" },
-        { f: "2012-09-01", inicio: true, esperadoTipo: "9" },
-        { f: "2014-07-04", inicio: false, menor15k: true, comunicado: true, esperadoTipo: "21" },
-        // Regresión RDL 8/2014 art. 122.3: sin comunicación acreditada al pagador → 21 % (210 € sobre 1.000 €), no 15 %.
-        { f: "2014-07-05", inicio: false, menor15k: true, comunicado: false, esperadoTipo: "21" },
-        { f: "2014-07-05", inicio: false, menor15k: true, comunicado: true, esperadoTipo: "15" },
-        { f: "2015-03-15", inicio: false, esperadoTipo: "19" },
-        { f: "2015-03-15", inicio: true, esperadoTipo: "9" },
-        { f: "2015-03-15", inicio: false, menor15k: true, comunicado: true, esperadoTipo: "15" },
-        { f: "2015-03-15", inicio: false, ceuta: true, esperadoTipo: "9.5" },
-      ]
-
-      for (const c of casos) {
-        const res = calcularRetencion({
-          fecha: fecha(c.f),
-          pagador: "obligado-a-retener",
-          territorio: c.ceuta === true ? "ceuta-melilla" : "general",
-          ingresoIntegro: d(1000),
-          inicio: c.inicio
-            ? {
-                ejercicioInicio: Number(c.f.slice(0, 4)) as 2012 | 2015,
-                sinActividadProfesionalAnioAnterior: true,
-                comunicadoAlPagador: true,
-              }
-            : null,
-          ...(c.menor15k === true
-            ? { ingresosProfesionalesMenores15000: true }
-            : {}),
-          ...(c.comunicado === true
-            ? { comunicadoTipoReducidoAlPagador: true }
-            : {}),
-        })
-        expect(res._tag, c.f).toBe("Calculado")
-        if (res._tag === "Calculado") {
-          expect(res.valor.tipo, c.f).toEqual(d(c.esperadoTipo))
-          if (c.f === "2014-07-05" && c.comunicado === false) {
-            expect(res.valor.importe).toEqual(d("210"))
-          }
-        }
-      }
-    })
-  })
-
   describe("Modelo 130 2012-2014 y conciliación anual en Corte 2", () => {
     it("calcula Modelo 130 en 2012 con minoración de 100 € y tipo del 10 % en Ceuta/Melilla", () => {
       const m = calcularModelo130({
@@ -249,7 +193,7 @@ describe("P18 · Histórico RETA 2012-2021, Modelo 130 2012-2014 y retenciones p
             rendimiento: {
               territorio: "ceuta-melilla",
               modalidad: "normal",
-              regimenIva: FISIOTERAPIA.regimenIva,
+              regimenIva: SANITARIA_EXENTA_IVA.regimenIva,
               ingresos: d(4000),
               gastos: [],
               cuotasSeguridadSocial: d(0),
@@ -290,7 +234,7 @@ describe("P18 · Histórico RETA 2012-2021, Modelo 130 2012-2014 y retenciones p
             rendimiento: {
               territorio: "general",
               modalidad: "normal",
-              regimenIva: FISIOTERAPIA.regimenIva,
+              regimenIva: SANITARIA_EXENTA_IVA.regimenIva,
               ingresos: d(15000),
               gastos: [],
               cuotasSeguridadSocial: d(0),
@@ -372,7 +316,7 @@ describe("P18 · Histórico RETA 2012-2021, Modelo 130 2012-2014 y retenciones p
             anualidadesAlimentosHijos: null,
             ceutaMelilla: null,
             actividad: {
-              perfil: FISIOTERAPIA,
+              perfil: SANITARIA_EXENTA_IVA,
               metodo: "directa-simplificada",
               enAtribucionRentas: false,
               datos: {

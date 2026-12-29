@@ -11,37 +11,31 @@ export const DIRECTORIO_SUITES = resolve(import.meta.dirname, "suites")
 
 export interface SuiteEnDisco {
   readonly suite: SuiteContraste
-  readonly carpeta: string
   readonly rutaLineaBase: string
   /** `undefined` si la suite aún no tiene línea base comprometida. */
   readonly lineaBase: LineaBase | undefined
 }
 
-/** Línea base comprometida en `ruta`, o `undefined` si aún no existe. */
-export const leerLineaBase = (ruta: string): LineaBase | undefined =>
+const leerLineaBase = (ruta: string): LineaBase | undefined =>
   existsSync(ruta)
     ? (JSON.parse(readFileSync(ruta, "utf8")) as LineaBase)
     : undefined
 
-/** Línea base de `liquidarCorte1`, junto a la del motor anterior. */
-export const rutaLineaBaseCorte1 = (carpeta: string) =>
-  join(carpeta, "linea-base-corte1.json")
-
 /**
  * Suites con oráculo de verdad (Renta WEB Open) primero; después las de
- * regresión. Cada carpeta contiene `casos.json` y su `linea-base.json`.
+ * regresión. Cada carpeta contiene `casos.json` y su
+ * `linea-base-corte1.json`.
  */
 export const cargarSuites = (): ReadonlyArray<SuiteEnDisco> =>
   readdirSync(DIRECTORIO_SUITES, { withFileTypes: true })
     .filter((entrada) => entrada.isDirectory())
     .map((entrada) => {
       const carpeta = join(DIRECTORIO_SUITES, entrada.name)
-      const rutaLineaBase = join(carpeta, "linea-base.json")
+      const rutaLineaBase = join(carpeta, "linea-base-corte1.json")
       return {
         suite: JSON.parse(
           readFileSync(join(carpeta, "casos.json"), "utf8")
         ) as SuiteContraste,
-        carpeta,
         rutaLineaBase,
         lineaBase: leerLineaBase(rutaLineaBase),
       }

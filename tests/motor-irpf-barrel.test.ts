@@ -9,7 +9,7 @@ import { describe, expect, it } from "@effect/vitest"
 
 import {
   DEVENGO_ORDINARIO,
-  FISIOTERAPIA,
+  SANITARIA_EXENTA_IVA,
   crearMotorIrpf,
   estadoModelo100,
   numeroCasillaUnificada,
@@ -164,19 +164,19 @@ const HECHOS_N024_2025: HechosCorte1 = {
   ceutaMelilla: null,
 }
 
-const trimestreFisio = (n: 1 | 2 | 3 | 4): TrimestreCorte2 => {
+const trimestreProfesional = (n: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   const f = d(n).div(4)
   return {
     rendimiento: {
       ingresos: f.mul(46_000),
       gastos: [
         {
-          concepto: "alquiler consulta",
+          concepto: "alquiler local",
           base: f.mul(7200),
           cuotaIva: f.mul(1512),
         },
         {
-          concepto: "material sanitario",
+          concepto: "material",
           base: f.mul(1200),
           cuotaIva: f.mul(252),
         },
@@ -196,13 +196,13 @@ const trimestreFisio = (n: 1 | 2 | 3 | 4): TrimestreCorte2 => {
 }
 
 const HECHOS_AUTONOMO_MADRID_2025: HechosCorte2 = (() => {
-  const anual = trimestreFisio(4).rendimiento
+  const anual = trimestreProfesional(4).rendimiento
   const { cuotasSeguridadSocial, ...datos } = anual
   return {
     ejercicio: 2025,
     residencia: "madrid",
     devengo: DEVENGO_ORDINARIO,
-    contribuyente: { edad: 38, discapacidad: sinDiscapacidad },
+    contribuyente: { edad: 45, discapacidad: sinDiscapacidad },
     trabajo: null,
     capitalInmobiliario: [],
     capitalMobiliario: [],
@@ -215,7 +215,7 @@ const HECHOS_AUTONOMO_MADRID_2025: HechosCorte2 = (() => {
     anualidadesAlimentosHijos: null,
     ceutaMelilla: null,
     actividad: {
-      perfil: FISIOTERAPIA,
+      perfil: SANITARIA_EXENTA_IVA,
       metodo: "directa-simplificada",
       enAtribucionRentas: false,
       datos: { ...datos, optaReduccionArt32_2: false },
@@ -231,10 +231,10 @@ const HECHOS_AUTONOMO_MADRID_2025: HechosCorte2 = (() => {
       },
       modelo130: {
         trimestres: [
-          trimestreFisio(1),
-          trimestreFisio(2),
-          trimestreFisio(3),
-          trimestreFisio(4),
+          trimestreProfesional(1),
+          trimestreProfesional(2),
+          trimestreProfesional(3),
+          trimestreProfesional(4),
         ],
         referenciaDispensa: {
           _tag: "EjercicioAnterior",
@@ -285,7 +285,7 @@ describe("API pública del motor IRPF (lib/dominio/irpf/index.ts)", () => {
   it("el grafo completo del barrel y de la exportación es 100 % puro de navegador (0 imports Node/Next.js)", () => {
     const hallazgos = recopilarImportsProhibidos([
       resolve(RUTA_RAIZ, "lib/dominio/irpf/index.ts"),
-      resolve(RUTA_RAIZ, "lib/export/index.ts"),
+      resolve(RUTA_RAIZ, "lib/export/auditoria-liquidacion-unificada.ts"),
     ])
 
     expect(hallazgos).toEqual([])

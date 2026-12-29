@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { COMUNIDADES } from "./adaptador"
+import { RESIDENCIAS } from "./adaptador-corte1"
 import {
   contrastarCaso,
   contrastarSuite,
   type MotorContraste,
 } from "./contrastar"
 import { informeCorte1 } from "./informe-corte1"
-import { diferenciasLineaBase, lineaBase } from "./linea-base"
 import {
   coberturaCatalogo,
   juzgar,
@@ -21,7 +20,7 @@ import {
   IDENTIDAD_CATALOGO,
   MOTOR_CORTE1,
 } from "./motor-corte1"
-import { cargarSuites, leerLineaBase, rutaLineaBaseCorte1 } from "./suites"
+import { cargarSuites } from "./suites"
 
 const enDisco = cargarSuites()
 const open = enDisco.find((s) => s.suite.nombre === "renta-web-open")!
@@ -41,18 +40,6 @@ const sinAlternativas = contrastarSuite(open.suite, MOTOR_SIN_ALTERNATIVAS)
 const cobertura = await coberturaCatalogo()
 
 describe("liquidarCorte1 frente a Renta WEB Open (verdad)", () => {
-  it("reproduce su línea base", () => {
-    const comprometida = leerLineaBase(rutaLineaBaseCorte1(open.carpeta))
-    expect(
-      comprometida,
-      "falta linea-base-corte1.json: `bun run contraste:linea-base`"
-    ).toBeDefined()
-    // Una mejora también falla: revisa el cambio y regenera con `bun run contraste:linea-base`.
-    expect(
-      diferenciasLineaBase(comprometida ?? {}, lineaBase(resultados))
-    ).toEqual([])
-  })
-
   it("en 2018–2020 contrasta la cuota íntegra con la cuota general 0532 y 0533 que acredita Open", () => {
     // Sin base del ahorro, la cuota íntegra (0545, 0546) es la cuota general.
     const conCuota = open.suite.casos.filter(
@@ -184,14 +171,13 @@ describe("liquidarCorte1 frente a Renta WEB Open (verdad)", () => {
   it("el informe no afirma los 15 campos cuando Open solo fija una parte", () => {
     const informe = informeCorte1({
       suite: open.suite,
-      antes: contrastarSuite(open.suite),
-      despues: resultados,
+      resultados,
       empatesMotor: empatesMotorCorte1(open.suite.casos),
       catalogo: { identidad: IDENTIDAD_CATALOGO, corte: CORTE_CATALOGO },
     })
     expect(informe).not.toContain("15 campos")
     expect(informe).toContain(
-      "- Al céntimo en todos los campos comparados: 0 → 19 de 85.\n- Campos comparados en los casos que coinciden (oráculo y motor con importe): 9 de 15 en 13; 4 de 15 en 1; 1 de 15 en 5."
+      "- Al céntimo en todos los campos comparados: 19 de 85.\n- Campos comparados en los casos que coinciden (oráculo y motor con importe): 9 de 15 en 13; 4 de 15 en 1; 1 de 15 en 5."
     )
     // Open no declara empates: los 49 pendientes salen de la traza del motor.
     expect(informe).not.toContain("que declara el oráculo")
@@ -199,7 +185,7 @@ describe("liquidarCorte1 frente a Renta WEB Open (verdad)", () => {
       "- Empates de medio céntimo pendientes: 49, todos de la traza del motor (`alternativas`); el oráculo no declara ninguno; en 43 el motor da el importe del oráculo (½ hacia arriba)."
     )
     expect(informe).toContain(
-      "- Dependen de una lectura de la norma que su texto no fija (la reducción mixta de 2018 con cada cuantía de la DA 47.ª.1 LIRPF al céntimo o sin redondeos intermedios): 17; en 11 el oráculo da el importe de la lectura principal, sin redondeos intermedios. Tampoco cuentan como acierto.\n- Discrepancias: 0 → 0."
+      "- Dependen de una lectura de la norma que su texto no fija (la reducción mixta de 2018 con cada cuantía de la DA 47.ª.1 LIRPF al céntimo o sin redondeos intermedios): 17; en 11 el oráculo da el importe de la lectura principal, sin redondeos intermedios. Tampoco cuentan como acierto.\n- Discrepancias: 0."
     )
   })
 
@@ -561,7 +547,7 @@ describe("matriz de terminado juzgada con liquidarCorte1", () => {
       const celdas = matriz.celdas.filter(
         (c) =>
           c.ejercicio === caso.ejercicio &&
-          c.territorio === COMUNIDADES[caso.territorio] &&
+          c.territorio === RESIDENCIAS[caso.territorio] &&
           ["trabajo", "escala-general", "minimos"].includes(c.componente)
       )
       expect(celdas, caso.id).toHaveLength(3)

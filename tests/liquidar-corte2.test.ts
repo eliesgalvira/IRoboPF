@@ -1,4 +1,4 @@
-// Liquidación completa de un fisioterapeuta autónomo en estimación directa
+// Liquidación completa de un profesional autónomo exento de IVA en estimación directa
 // simplificada (Corte 2) sobre el motor y el catálogo C1. Perfiles sintéticos;
 // cada importe esperado está calculado a mano en el comentario que lo precede
 // con la LIRPF, el RIRPF y las escalas y mínimos del catálogo C1.
@@ -11,7 +11,7 @@ import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
 import {
   AGRICOLA_MODULOS,
   EMPRESARIAL_MODULOS,
-  FISIOTERAPIA,
+  SANITARIA_EXENTA_IVA,
 } from "../lib/dominio/irpf/autonomos/perfiles-actividad"
 import { diasDelMes } from "../lib/dominio/irpf/autonomos/reta"
 import { sinDiscapacidad } from "../lib/dominio/irpf/caso-fiscal-anual"
@@ -49,63 +49,62 @@ const gasto = (concepto: string, base: Decimal, cuotaIva: Decimal = d(0)) => ({
   cuotaIva,
 })
 
-// Consulta propia, gastos anuales: alquiler 600 + 126 de IVA al mes,
-// material sanitario, seguro de responsabilidad civil (exento), colegio y
+// Local propio, gastos anuales: alquiler 600 + 126 de IVA al mes,
+// material, seguro de responsabilidad civil (exento), colegio y
 // gestoría. Con el IVA soportado no deducible suman 11.430 €.
-const gastosConsulta = (fraccion: Decimal) => [
-  gasto("alquiler de la consulta", fraccion.mul(7200), fraccion.mul(1512)),
-  gasto("material sanitario", fraccion.mul(1200), fraccion.mul(252)),
+const gastosActividad = (fraccion: Decimal) => [
+  gasto("alquiler del local", fraccion.mul(7200), fraccion.mul(1512)),
+  gasto("material", fraccion.mul(1200), fraccion.mul(252)),
   gasto("seguro de responsabilidad civil", fraccion.mul(300)),
   gasto("colegio profesional", fraccion.mul(240)),
   gasto("gestoría", fraccion.mul(600), fraccion.mul(126)),
 ]
 
-// Camilla eléctrica de 3.000 + 660 de IVA no deducible al 10 %: 366 € al año,
+// Equipo profesional de 3.000 + 660 de IVA no deducible al 10 %: 366 € al año,
 // 1 € al día en 2024.
-const camilla = (diasAfecto: number) => ({
-  descripcion: "camilla eléctrica",
+const equipo = (diasAfecto: number) => ({
+  descripcion: "equipo profesional",
   grupo: "instalaciones-mobiliario" as const,
-  adquisicion: gasto("camilla eléctrica", d(3000), d(660)),
+  adquisicion: gasto("equipo profesional", d(3000), d(660)),
   coeficiente: d(10),
   diasAfecto,
   diasEjercicio: 366,
 })
 
-interface Consulta {
+interface Supuesto {
   readonly ejercicio: AnioFiscal
   readonly residencia: HechosCorte1["residencia"]
   readonly ingresos: Decimal.Value
-  /** Facturado a una mutua que retiene el 15 %; el resto, a particulares. */
-  readonly mutua: number
+  /** Facturado a una entidad que retiene el 15 %; el resto, a particulares. */
+  readonly entidad: number
   readonly cuotaMensualReta: Decimal.Value
-  /** Días de afectación acumulados de la camilla por trimestre (solo 2024). */
-  readonly camilla: readonly [number, number, number, number] | null
+  /** Días de afectación acumulados del equipo por trimestre (solo 2024). */
+  readonly equipo: readonly [number, number, number, number] | null
 }
 
-const trimestre = (c: Consulta, numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
+const trimestre = (c: Supuesto, numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   const fraccion = d(numero).div(4)
   return {
     rendimiento: {
       ingresos: fraccion.mul(c.ingresos),
-      gastos: gastosConsulta(fraccion),
+      gastos: gastosActividad(fraccion),
       cuotasSeguridadSocial: d(c.cuotaMensualReta).mul(3 * numero),
       primasSeguroEnfermedad: [
         { asegurado: "titular", prima: fraccion.mul(600), discapacidad: false },
       ],
       suministrosVivienda: null,
       manutencion: [],
-      amortizaciones:
-        c.camilla === null ? [] : [camilla(c.camilla[numero - 1]!)],
+      amortizaciones: c.equipo === null ? [] : [equipo(c.equipo[numero - 1]!)],
     },
     rendimientoIrregularAcumulado: d(0),
-    retencionesAcumuladas: fraccion.mul(c.mutua).mul("0.15"),
-    ingresosConRetencionAcumulados: fraccion.mul(c.mutua),
+    retencionesAcumuladas: fraccion.mul(c.entidad).mul("0.15"),
+    ingresosConRetencionAcumulados: fraccion.mul(c.entidad),
   }
 }
 
 const SIN_OTRAS_RENTAS: Omit<HechosCorte1, "ejercicio" | "residencia"> = {
   devengo: DEVENGO_ORDINARIO,
-  contribuyente: { edad: 38, discapacidad: sinDiscapacidad },
+  contribuyente: { edad: 45, discapacidad: sinDiscapacidad },
   trabajo: null,
   capitalInmobiliario: [],
   capitalMobiliario: [],
@@ -123,8 +122,8 @@ type HechosDirecta = Omit<HechosCorte2, "actividad"> & {
   readonly actividad: ActividadDirectaCorte2
 }
 
-/** Fisioterapeuta exento de IVA (art. 20.Uno.3.º LIVA) sin otras rentas. */
-const fisioterapeuta = (c: Consulta): HechosDirecta => {
+/** Profesional exento de IVA (art. 20.Uno.3.º LIVA) sin otras rentas. */
+const profesional = (c: Supuesto): HechosDirecta => {
   const anual = trimestre(c, 4).rendimiento
   const { cuotasSeguridadSocial, ...datos } = anual
   return {
@@ -132,7 +131,7 @@ const fisioterapeuta = (c: Consulta): HechosDirecta => {
     ejercicio: c.ejercicio,
     residencia: c.residencia,
     actividad: {
-      perfil: FISIOTERAPIA,
+      perfil: SANITARIA_EXENTA_IVA,
       metodo: "directa-simplificada",
       enAtribucionRentas: false,
       datos: { ...datos, optaReduccionArt32_2: false },
@@ -170,36 +169,36 @@ const fisioterapeuta = (c: Consulta): HechosDirecta => {
   }
 }
 
-const CATALUNYA_2024: Consulta = {
+const CATALUNYA_2024: Supuesto = {
   ejercicio: 2024,
   residencia: "catalunya",
-  // Particulares 30.000 + mutua 12.000.
+  // Particulares 30.000 + entidad 12.000.
   ingresos: 42000,
-  mutua: 12000,
+  entidad: 12000,
   // Base provisional 1.000 al 31,3 %.
   cuotaMensualReta: 313,
-  camilla: [91, 182, 274, 366],
+  equipo: [91, 182, 274, 366],
 }
 
-const MADRID_2025: Consulta = {
+const MADRID_2025: Supuesto = {
   ejercicio: 2025,
   residencia: "madrid",
-  // Particulares 31.000 + mutua 14.000.
+  // Particulares 31.000 + entidad 14.000.
   ingresos: 45000,
-  mutua: 14000,
+  entidad: 14000,
   // Base provisional 1.100 al 31,4 %.
   cuotaMensualReta: "345.40",
-  camilla: null,
+  equipo: null,
 }
 
-const CATALUNYA_2026: Consulta = {
+const CATALUNYA_2026: Supuesto = {
   ejercicio: 2026,
   residencia: "catalunya",
-  // Particulares 32.000 + mutua 12.000.
+  // Particulares 32.000 + entidad 12.000.
   ingresos: 44000,
-  mutua: 12000,
+  entidad: 12000,
   cuotaMensualReta: 378,
-  camilla: null,
+  equipo: null,
 }
 
 const etapas = (liquidacion: LiquidacionCorte2) => [
@@ -288,15 +287,15 @@ const TRABAJO_15000: NonNullable<HechosCorte1["trabajo"]> = {
   obtenidoEnCeutaMelilla: false,
 }
 
-describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplificada", () => {
+describe("liquidarCorte2Autonomo: profesional exento de IVA en estimación directa simplificada", () => {
   it.effect(
     "2024, Cataluña: de la actividad a la cuota diferencial con el modelo 130",
     () =>
       Effect.gen(function* () {
         const liquidacion = yield* liquidar({
-          ...fisioterapeuta(CATALUNYA_2024),
+          ...profesional(CATALUNYA_2024),
           actividad: {
-            ...fisioterapeuta(CATALUNYA_2024).actividad,
+            ...profesional(CATALUNYA_2024).actividad,
             reta: {
               cuotasPagadas: d(3756),
               basesProvisionales: Array.from({ length: 12 }, (_, i) => ({
@@ -400,7 +399,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
 
   it.effect("2025, Madrid: mismo perfil con la escala madrileña", () =>
     Effect.gen(function* () {
-      const liquidacion = yield* liquidar(fisioterapeuta(MADRID_2025))
+      const liquidacion = yield* liquidar(profesional(MADRID_2025))
       const { actividad, corte1 } = liquidacion
 
       // 11.430 + 4.144,80 + 500 = 16.074,80; 45.000 − 16.074,80 = 28.925,20;
@@ -434,7 +433,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
     "2026, Cataluña: DA 67.ª, 10 % y 3.000 € en el año y en el 4T; 5 % y 2.000 € en 1T-3T",
     () =>
       Effect.gen(function* () {
-        const liquidacion = yield* liquidar(fisioterapeuta(CATALUNYA_2026))
+        const liquidacion = yield* liquidar(profesional(CATALUNYA_2026))
         const { actividad, corte1, modelo130 } = liquidacion
 
         // 11.430 + 4.536 + 500 = 16.466; previo 27.534; 10 % = 2.753,40,
@@ -473,7 +472,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
     () =>
       Effect.gen(function* () {
         const liquidacion = yield* liquidar({
-          ...fisioterapeuta(CATALUNYA_2024),
+          ...profesional(CATALUNYA_2024),
           trabajo: TRABAJO_15000,
           pagosACuenta: {
             retencionesTrabajoCentimos: 120_000,
@@ -502,12 +501,12 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
     "pérdida de la actividad: rendimiento negativo integrado en la base general",
     () =>
       Effect.gen(function* () {
-        const consulta: Consulta = {
+        const supuesto: Supuesto = {
           ...MADRID_2025,
           ingresos: 12000,
-          mutua: 0,
+          entidad: 0,
         }
-        const hechos = fisioterapeuta(consulta)
+        const hechos = profesional(supuesto)
         const liquidacion = yield* liquidar({
           ...hechos,
           capitalInmobiliario: [
@@ -552,7 +551,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
       Effect.gen(function* () {
         // Previo 25.948,10: 5 % = 1.297,405.
         const liquidacion = yield* liquidar(
-          fisioterapeuta({ ...CATALUNYA_2024, ingresos: "42000.10" })
+          profesional({ ...CATALUNYA_2024, ingresos: "42000.10" })
         )
         expect(liquidacion.empates.map((p) => p.id)).toEqual([
           "actividad.dificil-justificacion",
@@ -573,7 +572,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
       Effect.gen(function* () {
         // De los 45.000 de Madrid 2025, 1.000 de rendimiento neto son un
         // encargo de más de dos años imputado entero en el cuarto trimestre.
-        const hechos = conIrregular4T(fisioterapeuta(MADRID_2025), d(1000))
+        const hechos = conIrregular4T(profesional(MADRID_2025), d(1000))
         const liquidacion = yield* liquidar(hechos)
         const { actividad, corte1, modelo130 } = liquidacion
 
@@ -622,7 +621,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
     () =>
       Effect.gen(function* () {
         const liquidacion = yield* liquidar(
-          inicioEn2025(fisioterapeuta(MADRID_2025))
+          inicioEn2025(profesional(MADRID_2025))
         )
         // 20 % × 27.478,94 = 5.495,788 → 5.495,79.
         expect(liquidacion.actividad.reduccionesCentimos.inicioActividad).toBe(
@@ -651,7 +650,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
           metodo: "directa-normal" | "directa-simplificada",
           coeficiente: number
         ): HechosCorte2 => {
-          const base = fisioterapeuta(MADRID_2025)
+          const base = profesional(MADRID_2025)
           const [t1, t2, t3, t4] = base.actividad.modelo130.trimestres
           const enTrimestre = (t: TrimestreCorte2, dias: number): TrimestreCorte2 => ({
             ...t,
@@ -924,7 +923,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
   )
 
   describe("falla cerrado", () => {
-    const base = fisioterapeuta(MADRID_2025)
+    const base = profesional(MADRID_2025)
 
     it.effect(
       "el cuarto trimestre del modelo 130 acumula otros ingresos que el año",
@@ -1125,10 +1124,10 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
       "estimación directa normal antes de 2015 con amortizaciones",
       () =>
         Effect.gen(function* () {
-          const base2014 = fisioterapeuta({
+          const base2014 = profesional({
             ...CATALUNYA_2024,
             ejercicio: 2014,
-            camilla: [91, 182, 273, 365],
+            equipo: [91, 182, 273, 365],
           })
           const error = yield* fallo(
             conActividad(base2014, { metodo: "directa-normal" })
@@ -1245,7 +1244,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
       Effect.gen(function* () {
         // Actividad de 8.478,94: la reducción llegaría a 1.426,03 sin el trabajo.
         const error = yield* fallo({
-          ...fisioterapeuta({ ...MADRID_2025, ingresos: 25000, mutua: 0 }),
+          ...profesional({ ...MADRID_2025, ingresos: 25000, entidad: 0 }),
           trabajo: TRABAJO_15000,
         })
         assert(error._tag === "ReglaPendienteCorte2")
@@ -1260,7 +1259,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
           // Ganancia del ahorro de 4.000: con ella las rentas son 12.478,94
           // (sin reducción); sin ella, 8.478,94 (1.426,03 de reducción).
           const error = yield* fallo({
-            ...fisioterapeuta({ ...MADRID_2025, ingresos: 25000, mutua: 0 }),
+            ...profesional({ ...MADRID_2025, ingresos: 25000, entidad: 0 }),
             transmisiones: [
               {
                 naturaleza: "valores",
@@ -1349,13 +1348,13 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
     () =>
       Effect.gen(function* () {
         const liq = yield* liquidar(
-          fisioterapeuta({
+          profesional({
             ejercicio: 2025,
             residencia: "madrid",
             ingresos: 46_000,
-            mutua: 12_000,
+            entidad: 12_000,
             cuotaMensualReta: "345.40",
-            camilla: null,
+            equipo: null,
           })
         )
 
@@ -1376,7 +1375,7 @@ describe("liquidarCorte2Autonomo: fisioterapeuta en estimación directa simplifi
     "asigna retenciones a 0597 (intereses) y 0598 (alquiler) con desglose explícito y falla cerrado ante agregado ambiguo",
     () =>
       Effect.gen(function* () {
-        const base = fisioterapeuta(MADRID_2025)
+        const base = profesional(MADRID_2025)
         const conCapitales: HechosCorte2 = {
           ...base,
           capitalMobiliario: [

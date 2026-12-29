@@ -124,7 +124,7 @@ describe("deducción por obtención de rendimientos del trabajo (DA 61.ª)", () 
       "actividad de 17.356 € netos",
       alternarDespliegue(sueldo(1_700_000n), "actividad"),
     ],
-    ["sin rendimientos del trabajo", casoInicial("fisioterapeuta")],
+    ["sin rendimientos del trabajo", casoInicial("arquitecto-tecnico")],
   ]
   for (const [nombre, caso] of sin)
     it.effect(`no se aplica: ${nombre}`, () =>

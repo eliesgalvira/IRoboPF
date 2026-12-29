@@ -9,6 +9,7 @@ import {
   type ResultadoCaso,
 } from "./contrastar"
 import type { CampoBanco, CasoContraste, SuiteContraste } from "./modelo"
+import { MOTOR_CORTE1 } from "./motor-corte1"
 import { cargarSuites } from "./suites"
 
 const banco = cargarSuites().find(
@@ -43,13 +44,25 @@ const suiteOpenParcial = (
 const campo = (resultado: ResultadoCaso, nombre: string) =>
   resultado.campos.find((c) => c.campo === nombre)!
 
+/** Un motor que solo expone la cuota líquida total. */
+const soloLiquidaTotal = (centimos: number): MotorContraste => ({
+  nombre: "sintético",
+  ejecutar: () => ({
+    _tag: "Liquidacion",
+    sustituciones: [],
+    lecturas: { cuota_liquida_total: centimos },
+    desempates: [],
+  }),
+})
+
 describe("contraste con oráculos parciales", () => {
   it("N109 (Ceuta 2022): las dos cuotas líquidas bastan para detectar el exceso de 17.340,60 €", () => {
     const [resultado] = contrastarSuite(
       suiteOpenParcial("N109", [
         "cuota_liquida_estatal",
         "cuota_liquida_autonomica",
-      ])
+      ]),
+      soloLiquidaTotal(2_890_100)
     )
 
     expect(campo(resultado!, "cuota_liquida_total")).toMatchObject({
@@ -73,7 +86,10 @@ describe("contraste con oráculos parciales", () => {
       ["cuota_integra_estatal"],
     ]
     for (const casillas of sinComparables) {
-      const [resultado] = contrastarSuite(suiteOpenParcial("N109", casillas))
+      const [resultado] = contrastarSuite(
+        suiteOpenParcial("N109", casillas),
+        soloLiquidaTotal(1_156_040)
+      )
       expect(
         resultado!.campos.every(
           (c) => c.estado === "sin_oraculo" || c.estado === "no_expuesto"
@@ -99,9 +115,10 @@ describe("contraste con oráculos parciales", () => {
     expect(conEscenario).toHaveLength(6)
     for (const caso of banco.casos) {
       const modelo = banco.modelo100[String(caso.ejercicio)]
-      expect(contrastarCaso(sinTotal(caso), modelo), caso.id).toEqual(
-        contrastarCaso(caso, modelo)
-      )
+      expect(
+        contrastarCaso(sinTotal(caso), modelo, MOTOR_CORTE1),
+        caso.id
+      ).toEqual(contrastarCaso(caso, modelo, MOTOR_CORTE1))
     }
   })
 })

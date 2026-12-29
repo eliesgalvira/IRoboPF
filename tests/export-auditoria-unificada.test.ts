@@ -17,7 +17,7 @@ import {
   exportarBufferXlsxLiquidacionUnificada,
   formatearCentimosExacto,
   leerAuditoriaLiquidacionUnificada,
-} from "../lib/export"
+} from "../lib/export/auditoria-liquidacion-unificada"
 
 const hechosN024 = (ejercicio: AnioFiscal): HechosCorte1 => ({
   ejercicio,
@@ -53,7 +53,7 @@ const hechosN024 = (ejercicio: AnioFiscal): HechosCorte1 => ({
   ceutaMelilla: null,
 })
 
-describe("P29 · exportación local de auditoría desde liquidarAnualUnificada", () => {
+describe("exportación local de auditoría desde liquidarAnualUnificada", () => {
   it("formatea céntimos enteros exactos con signo en BigInt sin coma flotante", () => {
     expect(formatearCentimosExacto(0)).toBe("0.00")
     expect(formatearCentimosExacto(81_100)).toBe("811.00")

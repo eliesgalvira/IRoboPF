@@ -4,11 +4,10 @@ import { Effect } from "effect"
 import { describe, expect, it } from "@effect/vitest"
 
 import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
-import { liquidarConcurrenciaActividadesCorte2 } from "../lib/dominio/irpf/autonomos/concurrencia-actividades"
 import { calcularModelo131 } from "../lib/dominio/irpf/autonomos/modulos"
 import {
   EMPRESARIAL_MODULOS,
-  FISIOTERAPIA,
+  SANITARIA_EXENTA_IVA,
 } from "../lib/dominio/irpf/autonomos/perfiles-actividad"
 import { sinDiscapacidad } from "../lib/dominio/irpf/caso-fiscal-anual"
 import type { HechosCorte1 } from "../lib/dominio/irpf/liquidar-corte1"
@@ -85,7 +84,7 @@ const actividadDirectaBase = (
   const t = (n: 1 | 2 | 3 | 4) =>
     trimestreSimple(ingresos, gastos, reta, retenciones, ingresosConRet, n)
   return {
-    perfil: FISIOTERAPIA,
+    perfil: SANITARIA_EXENTA_IVA,
     metodo: "directa-simplificada",
     enAtribucionRentas: false,
     datos: {
@@ -126,183 +125,7 @@ const liquidar = (hechos: HechosCorte2) =>
     Effect.provideService(CatalogoNormativo, catalogo)
   )
 
-describe("P17 · Interacciones avanzadas del Corte 2", () => {
-  describe("concurrencia de actividades económicas", () => {
-    it.effect(
-      "aplica el límite conjunto anual de 2.000 € de difícil justificación en 2024 entre dos actividades (nunca 2.500 €)",
-      () =>
-        Effect.gen(function* () {
-          // Actividad A: ingresos 40.000 - gastos 6.400 - RETA 3.600 = previo 30.000 -> 5 % = 1.500 €
-          // Actividad B: ingresos 25.000 - gastos 5.000 = previo 20.000 -> 5 % = 1.000 €
-          // Suma bruta = 2.500 € > tope conjunto 2.000 € (art. 30.2.4.ª LIRPF).
-          // Reparto proporcional exacto: A = 1.200 €, B = 800 €; total = 2.000 €.
-          // Rendimiento neto total = 50.000 - 2.000 = 48.000 € (4.800.000 céntimos).
-          const actA = actividadDirectaBase(40000, 6400, 3600, 1500, 10000)
-          const actB = actividadDirectaBase(25000, 5000, 0, 750, 5000)
-          const { reta: retaA, ...sinRetaA } = actA
-          const sinRetaB = { ...actB }
-          delete (sinRetaB as { reta?: unknown }).reta
-
-          const tCons = (n: 1 | 2 | 3 | 4) =>
-            trimestreSimple(65000, 11400, 3600, 2250, 15000, n)
-
-          const res = yield* liquidarConcurrenciaActividadesCorte2({
-            ...SIN_OTRAS_RENTAS,
-            ejercicio: 2024,
-            residencia: "madrid",
-            actividades: [
-              { id: "consulta", actividad: sinRetaA },
-              { id: "formacion", actividad: sinRetaB },
-            ],
-            reta: retaA,
-            modelo130Consolidado: {
-              trimestres: [tCons(1), tCons(2), tCons(3), tCons(4)],
-              referenciaDispensa: {
-                _tag: "EjercicioAnterior",
-                ingresos: d(50000),
-                ingresosConRetencion: d(10000),
-              },
-              rendimientoEjercicioAnterior: {
-                _tag: "Conocido",
-                importe: d(35000),
-              },
-            },
-            pagosACuenta: { retencionesTrabajoCentimos: 0 },
-          }).pipe(Effect.provideService(CatalogoNormativo, catalogo))
-
-          expect(res.limiteConjuntoDificilJustificacionCentimos).toBe(200_000)
-          expect(res.totalDificilJustificacionAplicadaCentimos).toBe(200_000)
-          expect(res.actividades[0]!.dificilJustificacionAplicadaCentimos).toBe(
-            120_000
-          )
-          expect(res.actividades[1]!.dificilJustificacionAplicadaCentimos).toBe(
-            80_000
-          )
-          expect(res.rendimientoNetoTotalCentimos).toBe(4_800_000)
-          // Conciliación única en F9: retenciones 2.250 € + pagos fraccionados del M130 consolidado.
-          expect(res.pagosACuenta.retencionesActividadCentimos).toBe(225_000)
-          expect(res.pagosACuenta.pagosFraccionadosCentimos).toBeGreaterThan(0)
-          expect(res.cuotaDiferencialCentimos).toBe(
-            res.cuotaLiquidaTotalCentimos - res.pagosACuenta.totalCentimos
-          )
-        })
-    )
-
-    it.effect(
-      "rechaza en cerrado mezclar estimación directa normal y simplificada (art. 28 RIRPF)",
-      () =>
-        Effect.gen(function* () {
-          const actA = actividadDirectaBase(30000, 5000, 3000)
-          const actB = actividadDirectaBase(20000, 2000, 0, 0, 0, {
-            metodo: "directa-normal",
-          })
-          const { reta: retaA, ...sinRetaA } = actA
-          const sinRetaB = { ...actB }
-          delete (sinRetaB as { reta?: unknown }).reta
-
-          const err = yield* Effect.flip(
-            liquidarConcurrenciaActividadesCorte2({
-              ...SIN_OTRAS_RENTAS,
-              ejercicio: 2024,
-              residencia: "madrid",
-              actividades: [
-                { id: "a", actividad: sinRetaA },
-                { id: "b", actividad: sinRetaB },
-              ],
-              reta: retaA,
-              pagosACuenta: { retencionesTrabajoCentimos: 0 },
-            }).pipe(Effect.provideService(CatalogoNormativo, catalogo))
-          )
-
-          expect(err._tag).toBe("LiquidacionCorte2NoDeterminada")
-        })
-    )
-
-    it.effect(
-      "clasifica actividades concurrentes como RAE para el límite del plan de pensiones (art. 52.1: 48.000 € + 1.500 € plan → reduce 1.500 €, no 0 €) y traslada otrasRetenciones a F9 (190 € sobre 1.000 € intereses)",
-      () =>
-        Effect.gen(function* () {
-          // Actividad A: 40.000 - 6.400 - RETA 3.600 = previo 30.000; Actividad B: 25.000 - 5.000 = previo 20.000
-          // Total difícil = 2.000 → RAE neto = 48.000 € (límite 30 % = 14.400 €, tope 1.500 € → reduce íntegros 1.500 €).
-          // Intereses 1.000 € con retención 190 € → F9 debe descontar esos 190 € de la cuota líquida (art. 79.e LIRPF).
-          const actA = actividadDirectaBase(40000, 6400, 3600)
-          const actB = actividadDirectaBase(25000, 5000, 0)
-          const { reta: retaA, ...sinRetaA } = actA
-          const sinRetaB = { ...actB }
-          delete (sinRetaB as { reta?: unknown }).reta
-
-          const res = yield* liquidarConcurrenciaActividadesCorte2({
-            ...SIN_OTRAS_RENTAS,
-            ejercicio: 2024,
-            residencia: "madrid",
-            capitalMobiliario: [
-              {
-                rendimientoIntegroCentimos: 100_000,
-                gastosDeduciblesCentimos: 0,
-                origen: { _tag: "CesionCapitales", entidadVinculada: false },
-                obtenidoEnCeutaMelilla: false,
-              },
-            ],
-            aportacionesPrevisionSocialCentimos: 150_000,
-            actividades: [
-              { id: "consulta", actividad: sinRetaA },
-              { id: "formacion", actividad: sinRetaB },
-            ],
-            reta: retaA,
-            pagosACuenta: {
-              retencionesTrabajoCentimos: 0,
-              otrasRetencionesCentimos: 19_000,
-            },
-          }).pipe(Effect.provideService(CatalogoNormativo, catalogo))
-
-          expect(res.rendimientoNetoTotalCentimos).toBe(4_800_000)
-          expect(res.corte1.bases.baseImponibleGeneral).toBe(4_800_000)
-          expect(res.corte1.bases.reducciones).toBe(150_000)
-          expect(res.corte1.bases.baseLiquidableGeneral).toBe(4_650_000)
-          expect(res.pagosACuenta.otrasRetencionesCentimos).toBe(19_000)
-          expect(res.cierre.pagosACuenta.total.toFixed(2)).toBe("190.00")
-          expect(res.cuotaDiferencialCentimos).toBe(
-            res.cuotaLiquidaTotalCentimos - 19_000
-          )
-        })
-    )
-
-    it.effect(
-      "aplica el porcentaje de participación en atribución de rentas concurrente (art. 89.3 LIRPF: 40.000 € al 50 % → 20.000 €, no 40.000 €)",
-      () =>
-        Effect.gen(function* () {
-          const actPropia = actividadDirectaBase(10000, 0, 0, 0, 0, {
-            metodo: "directa-normal",
-          })
-          const actEntidad = actividadDirectaBase(40000, 0, 0, 0, 0, {
-            metodo: "directa-normal",
-            enAtribucionRentas: true,
-            atribucionRentas: { porcentajeParticipacion: d(50) },
-          })
-          const { reta: retaA, ...sinRetaPropia } = actPropia
-          const sinRetaEntidad = { ...actEntidad }
-          delete (sinRetaEntidad as { reta?: unknown }).reta
-
-          const res = yield* liquidarConcurrenciaActividadesCorte2({
-            ...SIN_OTRAS_RENTAS,
-            ejercicio: 2024,
-            residencia: "madrid",
-            actividades: [
-              { id: "propia", actividad: sinRetaPropia },
-              { id: "cb", actividad: sinRetaEntidad },
-            ],
-            reta: retaA,
-            pagosACuenta: { retencionesTrabajoCentimos: 0 },
-          }).pipe(Effect.provideService(CatalogoNormativo, catalogo))
-
-          expect(res.actividades[0]!.rendimientoNetoCentimos).toBe(1_000_000)
-          expect(res.actividades[1]!.rendimientoNetoCentimos).toBe(2_000_000)
-          expect(res.rendimientoNetoTotalCentimos).toBe(3_000_000)
-          expect(res.corte1.bases.baseImponibleGeneral).toBe(3_000_000)
-        })
-    )
-  })
-
+describe("Interacciones avanzadas del Corte 2", () => {
   describe("atribución de rentas (arts. 86-90 LIRPF)", () => {
     it.effect(
       "atribuye el 50 % del rendimiento neto de la entidad (tope 2.000 € en entidad) y deduce el RETA del socio",

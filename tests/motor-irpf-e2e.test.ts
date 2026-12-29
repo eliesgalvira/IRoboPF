@@ -4,7 +4,7 @@ import { describe, expect, it } from "@effect/vitest"
 
 import {
   DEVENGO_ORDINARIO,
-  FISIOTERAPIA,
+  SANITARIA_EXENTA_IVA,
   VINCULOS_PROCEDENCIA,
   buscarPasosProcedenciaPorEtapa,
   correspondenciaAnualModelo100,
@@ -22,7 +22,7 @@ import {
   exportarBufferXlsxLiquidacionUnificada,
   formatearCentimosExacto,
   leerAuditoriaLiquidacionUnificada,
-} from "../lib/export"
+} from "../lib/export/auditoria-liquidacion-unificada"
 import { contrastarSuite } from "./contraste/contrastar"
 import { coberturaCatalogo, matrizTerminado } from "./contraste/matriz-terminado"
 import { MOTOR_CORTE1 } from "./contraste/motor-corte1"
@@ -64,19 +64,19 @@ const hechosN024 = (ejercicio: AnioFiscal): HechosCorte1 => ({
   ceutaMelilla: null,
 })
 
-const trimestreFisio = (n: 1 | 2 | 3 | 4): TrimestreCorte2 => {
+const trimestreProfesional = (n: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   const f = d(n).div(4)
   return {
     rendimiento: {
       ingresos: f.mul(46_000),
       gastos: [
         {
-          concepto: "alquiler consulta",
+          concepto: "alquiler local",
           base: f.mul(7200),
           cuotaIva: f.mul(1512),
         },
         {
-          concepto: "material sanitario",
+          concepto: "material",
           base: f.mul(1200),
           cuotaIva: f.mul(252),
         },
@@ -95,14 +95,14 @@ const trimestreFisio = (n: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   }
 }
 
-const HECHOS_FISIO_MADRID_2025: HechosCorte2 = (() => {
-  const anual = trimestreFisio(4).rendimiento
+const HECHOS_PROFESIONAL_MADRID_2025: HechosCorte2 = (() => {
+  const anual = trimestreProfesional(4).rendimiento
   const { cuotasSeguridadSocial, ...datos } = anual
   return {
     ejercicio: 2025,
     residencia: "madrid",
     devengo: DEVENGO_ORDINARIO,
-    contribuyente: { edad: 38, discapacidad: sinDiscapacidad },
+    contribuyente: { edad: 45, discapacidad: sinDiscapacidad },
     trabajo: null,
     capitalInmobiliario: [],
     capitalMobiliario: [],
@@ -115,7 +115,7 @@ const HECHOS_FISIO_MADRID_2025: HechosCorte2 = (() => {
     anualidadesAlimentosHijos: null,
     ceutaMelilla: null,
     actividad: {
-      perfil: FISIOTERAPIA,
+      perfil: SANITARIA_EXENTA_IVA,
       metodo: "directa-simplificada",
       enAtribucionRentas: false,
       datos: { ...datos, optaReduccionArt32_2: false },
@@ -131,10 +131,10 @@ const HECHOS_FISIO_MADRID_2025: HechosCorte2 = (() => {
       },
       modelo130: {
         trimestres: [
-          trimestreFisio(1),
-          trimestreFisio(2),
-          trimestreFisio(3),
-          trimestreFisio(4),
+          trimestreProfesional(1),
+          trimestreProfesional(2),
+          trimestreProfesional(3),
+          trimestreProfesional(4),
         ],
         referenciaDispensa: {
           _tag: "EjercicioAnterior",
@@ -151,7 +151,7 @@ const HECHOS_FISIO_MADRID_2025: HechosCorte2 = (() => {
   }
 })()
 
-describe("P30 · verificación de cierre del motor fiscal de extremo a extremo", () => {
+describe("verificación de cierre del motor fiscal de extremo a extremo", () => {
   it.effect(
     "cierra los mismos perfiles desde el barrel único hasta Modelo 100, procedencia y exportación XLSX reabierta",
     () =>
@@ -254,12 +254,12 @@ describe("P30 · verificación de cierre del motor fiscal de extremo a extremo",
               )
             ).toMatchObject({ casilla: "0670", euros: "-1889.00" })
 
-            // 3. Perfil autónomo fisioterapeuta Madrid 2025
+            // 3. Perfil autónomo profesional Madrid 2025
             const autonomo = yield* Effect.promise(() =>
               motor.liquidarAnual({
                 declaracion: {
                   _tag: "ConActividad",
-                  hechos: HECHOS_FISIO_MADRID_2025,
+                  hechos: HECHOS_PROFESIONAL_MADRID_2025,
                 },
               })
             )
@@ -361,7 +361,7 @@ describe("P30 · verificación de cierre del motor fiscal de extremo a extremo",
   )
 
   it.effect(
-    "mantiene intactos los marcadores verificados de Open (85), banco (150), suites P22 y matriz (1.020)",
+    "mantiene intactos los marcadores verificados de Open (85), banco (150), suites estatal BOE y Murcia y matriz (1.020)",
     () =>
       Effect.gen(function* () {
         const suites = cargarSuites()

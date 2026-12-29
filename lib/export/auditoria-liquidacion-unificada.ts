@@ -275,15 +275,6 @@ export const exportarBufferXlsxLiquidacionUnificada = Effect.fn(
   return new Uint8Array(contenido)
 })
 
-export const construirBlobXlsxLiquidacionUnificada = Effect.fn(
-  "export.auditoriaLiquidacionUnificada.construirBlob"
-)(function* (liquidacion: LiquidacionAnualUnificada) {
-  const bytes = yield* exportarBufferXlsxLiquidacionUnificada(liquidacion)
-  return new Blob([bytes], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  })
-})
-
 export interface CasillaLeidaAuditoria {
   readonly etapa: string
   readonly concepto: string

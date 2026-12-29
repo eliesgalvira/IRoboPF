@@ -1,13 +1,13 @@
 /**
  * Los casos del menú. Cada uno es una entrada del motor con hechos
- * declarados: los de sindicato, dos empleos y fisioterapeuta son los mismos
- * que fijan las pruebas del motor, con sus cifras.
+ * declarados: los de sindicato, dos empleos y arquitecto técnico son los que
+ * fijan las pruebas de la hoja, con sus cifras.
  */
 import Decimal from "decimal.js"
 import { Effect, Exit } from "effect"
 
 import { parsearEntradaLiquidacionJson } from "@/cli/formato-entrada"
-import { FISIOTERAPIA } from "@/lib/dominio/irpf/autonomos/perfiles-actividad"
+import { PROFESIONAL_SUJETA_IVA } from "@/lib/dominio/irpf/autonomos/perfiles-actividad"
 import {
   discapacidad33a64,
   sinDiscapacidad,
@@ -215,21 +215,21 @@ const dosEmpleos = (): Caso =>
 
 const d = (valor: Decimal.Value) => new Decimal(valor)
 
-const trimestreFisioterapeuta = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
+const trimestreArquitectoTecnico = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   const fraccion = d(numero).div(4)
   return {
     rendimiento: {
       ingresos: fraccion.mul(46_000),
       gastos: [
         {
-          concepto: "alquiler de la consulta",
-          base: fraccion.mul(7200),
-          cuotaIva: fraccion.mul(1512),
+          concepto: "alquiler del estudio",
+          base: fraccion.mul(8712),
+          cuotaIva: d(0),
         },
         {
-          concepto: "material sanitario",
-          base: fraccion.mul(1200),
-          cuotaIva: fraccion.mul(252),
+          concepto: "material de oficina",
+          base: fraccion.mul(1452),
+          cuotaIva: d(0),
         },
         {
           concepto: "seguro de responsabilidad civil",
@@ -243,8 +243,8 @@ const trimestreFisioterapeuta = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
         },
         {
           concepto: "gestoría",
-          base: fraccion.mul(600),
-          cuotaIva: fraccion.mul(126),
+          base: fraccion.mul(726),
+          cuotaIva: d(0),
         },
       ],
       cuotasSeguridadSocial: d("345.40").mul(3 * numero),
@@ -261,16 +261,16 @@ const trimestreFisioterapeuta = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   }
 }
 
-/** Fisioterapeuta en Madrid en estimación directa simplificada, con su modelo 130. */
-const fisioterapeuta = (): Caso => {
+/** Arquitecto técnico en Madrid en estimación directa simplificada, con su modelo 130. */
+const arquitectoTecnico = (): Caso => {
   const { cuotasSeguridadSocial, ...datos } =
-    trimestreFisioterapeuta(4).rendimiento
+    trimestreArquitectoTecnico(4).rendimiento
   const hechos: HechosCorte2 = {
     ...HECHOS_SUELDO,
-    contribuyente: { edad: 38, discapacidad: sinDiscapacidad },
+    contribuyente: { edad: 45, discapacidad: sinDiscapacidad },
     trabajo: null,
     actividad: {
-      perfil: FISIOTERAPIA,
+      perfil: PROFESIONAL_SUJETA_IVA,
       metodo: "directa-simplificada",
       enAtribucionRentas: false,
       obtenidaEnCeutaMelilla: false,
@@ -287,10 +287,10 @@ const fisioterapeuta = (): Caso => {
       },
       modelo130: {
         trimestres: [
-          trimestreFisioterapeuta(1),
-          trimestreFisioterapeuta(2),
-          trimestreFisioterapeuta(3),
-          trimestreFisioterapeuta(4),
+          trimestreArquitectoTecnico(1),
+          trimestreArquitectoTecnico(2),
+          trimestreArquitectoTecnico(3),
+          trimestreArquitectoTecnico(4),
         ],
         referenciaDispensa: {
           _tag: "EjercicioAnterior",
@@ -306,7 +306,7 @@ const fisioterapeuta = (): Caso => {
     },
   }
   return casoCargado(
-    "fisioterapeuta",
+    "arquitecto-tecnico",
     { declaracion: { _tag: "ConActividad", hechos } },
     false
   )
@@ -319,7 +319,7 @@ export const CASOS: ReadonlyArray<{
   { id: "sueldo", crear: sueldo },
   { id: "familia", crear: familia },
   { id: "plan", crear: plan },
-  { id: "fisioterapeuta", crear: fisioterapeuta },
+  { id: "arquitecto-tecnico", crear: arquitectoTecnico },
   { id: "sindical", crear: sindical },
   { id: "dos-empleos", crear: dosEmpleos },
 ]

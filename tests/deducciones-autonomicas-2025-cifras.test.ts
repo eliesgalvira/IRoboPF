@@ -1,12 +1,20 @@
 // @effect-diagnostics effect/nodeBuiltinImport:off
+// @effect-diagnostics effect/processEnv:off
 /**
  * Procedencia de las cifras: cada importe, porcentaje, edad y número de días que escriben las reglas
  * de una comunidad tiene que aparecer en las páginas que el Manual Renta 2025 Parte 2 le dedica.
+ *
+ * La transcripción del Manual no está en el árbol: aquí se leen sus cifras, página a página. Con
+ * `IROBOPF_TRANSCRIPCION_PARTE_2` (ruta a la transcripción) se comprueba que salen de ella.
  */
+import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
+
 import { describe, expect, it } from "@effect/vitest"
 
 import { DEDUCCIONES_AUTONOMICAS_2025_POR_COMUNIDAD } from "../lib/dominio/normativa/datos/deducciones-autonomicas-2025"
+import manual from "./fixtures/cifras-manual-2025-parte-2.json"
+import { cifrasDeTranscripcion } from "./helpers/cifras-manual"
 
 const leer = (ruta: string) =>
   readFileSync(new URL(`../${ruta}`, import.meta.url), "utf8")
@@ -39,14 +47,9 @@ const FUERA_DEL_MANUAL: Readonly<
   },
 }
 
-/** El texto de cada página, por su número. */
-const paginas = new Map(
-  leer("docs/fuentes/aeat/manual-renta-2025-parte-2-deducciones-autonomicas.md")
-    .split(/(?<=Página +\d+)\s/)
-    .flatMap((texto) => {
-      const numero = /Página +(\d+)$/.exec(texto)?.[1]
-      return numero === undefined ? [] : [[Number(numero), texto] as const]
-    })
+/** Cifras de cada página del Manual, extraídas de su transcripción. */
+const cifrasPorPagina = new Map(
+  Object.entries(manual.paginas).map(([n, c]) => [Number(n), c] as const)
 )
 
 const inicios = Object.entries(DEDUCCIONES_AUTONOMICAS_2025_POR_COMUNIDAD)
@@ -56,17 +59,6 @@ const inicios = Object.entries(DEDUCCIONES_AUTONOMICAS_2025_POR_COMUNIDAD)
     desde: Math.min(...fichas.flatMap((f) => f.fuenteManual.paginas)),
   }))
   .toSorted((a, b) => a.desde - b.desde)
-
-/** Las cifras del texto, sin separador de miles ni ceros decimales: «1.200,00» → «1200». */
-const cifras = (texto: string): ReadonlySet<string> =>
-  new Set(
-    [...texto.matchAll(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g)].map(
-      ([c]) =>
-        c
-          .replaceAll(".", "")
-          .replace(/,(\d*?)0+$/, (_, d: string) => (d === "" ? "" : `,${d}`))
-    )
-  )
 
 /** Un `bigint` de una regla son céntimos o puntos básicos; un `number`, una edad o unos días. */
 const escritas = (codigo: string): ReadonlyArray<string> =>
@@ -85,11 +77,10 @@ describe("procedencia de las cifras de las reglas autonómicas de 2025", () => {
     "%s: todas están en sus páginas del Manual",
     (comunidad, i) => {
       const hasta = inicios[i + 1]?.desde ?? Infinity
-      const enManual = cifras(
-        [...paginas]
+      const enManual = new Set(
+        [...cifrasPorPagina]
           .filter(([n]) => n >= inicios[i]!.desde - 1 && n < hasta)
-          .map(([, texto]) => texto)
-          .join("\n")
+          .flatMap(([, cifras]) => cifras)
       )
       const reglas = escritas(
         leer(
@@ -100,6 +91,18 @@ describe("procedencia de las cifras de las reglas autonómicas de 2025", () => {
       expect(
         [...new Set(reglas)].filter((c) => !enManual.has(c)).toSorted()
       ).toEqual(Object.keys(FUERA_DEL_MANUAL[comunidad] ?? {}).toSorted())
+    }
+  )
+
+  const transcripcion = process.env.IROBOPF_TRANSCRIPCION_PARTE_2
+  it.skipIf(transcripcion === undefined)(
+    "las cifras guardadas salen de la transcripción sellada",
+    () => {
+      const texto = readFileSync(transcripcion!, "utf8")
+      expect(createHash("sha256").update(texto).digest("hex")).toBe(
+        manual.sha256
+      )
+      expect(cifrasDeTranscripcion(texto)).toEqual(manual.paginas)
     }
   )
 })

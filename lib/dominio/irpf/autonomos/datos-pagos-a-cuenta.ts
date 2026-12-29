@@ -241,9 +241,6 @@ const pr = (
   fundamentoVigencia: VRET,
 })
 
-// Primer día con los tipos vigentes del 15 % y 7 %.
-export const INICIO_TIPOS_RETENCION_VIGENTES = "2015-07-12"
-
 export const RETENCION_PROFESIONAL = {
   general: pr("retencion.profesional.general", "15", 2015, [
     leer(LIRPF_A101_2015, "15"),
