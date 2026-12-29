@@ -3,8 +3,29 @@ import {
   type ResultadoCaso,
   type Veredicto,
 } from "./contrastar"
-import { codigo, euros, tabla } from "./matriz"
-import type { SuiteContraste } from "./modelo"
+import type { Centimos, SuiteContraste } from "./modelo"
+
+const euros = (centimos: Centimos | null): string => {
+  if (centimos === null) return "—"
+  const signo = centimos < 0 ? "−" : ""
+  const absoluto = Math.abs(centimos)
+  const enteros = Math.floor(absoluto / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+  return `${signo}${enteros},${String(absoluto % 100).padStart(2, "0")}`
+}
+
+const codigo = (texto: string) => `\`${texto}\``
+
+const tabla = (
+  cabecera: ReadonlyArray<string>,
+  filas: ReadonlyArray<ReadonlyArray<string | number>>
+) =>
+  [
+    `| ${cabecera.join(" | ")} |`,
+    `| ${cabecera.map(() => "---").join(" | ")} |`,
+    ...filas.map((fila) => `| ${fila.join(" | ")} |`),
+  ].join("\n")
 
 /** Paso del motor cuyo céntimo decide un medio céntimo, ya legible. */
 export interface EmpateMotor {
@@ -14,10 +35,8 @@ export interface EmpateMotor {
 
 export interface DatosInformeCorte1 {
   readonly suite: SuiteContraste
-  /** Contraste del motor anterior (`liquidarIrpfAnual`). */
-  readonly antes: ReadonlyArray<ResultadoCaso>
   /** Contraste de `liquidarCorte1`. */
-  readonly despues: ReadonlyArray<ResultadoCaso>
+  readonly resultados: ReadonlyArray<ResultadoCaso>
   /** Empates que señala la traza de `liquidarCorte1`, por caso liquidado. */
   readonly empatesMotor: Readonly<Record<string, ReadonlyArray<EmpateMotor>>>
   readonly catalogo: { readonly identidad: string; readonly corte: string }
@@ -50,15 +69,10 @@ const comparados = (r: ResultadoCaso) =>
  * Casos que coinciden y en cuántos campos. Solo afirma los 15 si todos los
  * comparan; si no, da el reparto de campos comparados.
  */
-const alCentimo = (
-  antes: ReadonlyArray<ResultadoCaso>,
-  despues: ReadonlyArray<ResultadoCaso>
-) => {
+const alCentimo = (resultados: ReadonlyArray<ResultadoCaso>) => {
   const total = CAMPOS_CONTRASTE.length
-  const coinciden = despues.filter((r) => r.veredicto === "coincide")
-  const todos = [...antes, ...despues]
-    .filter((r) => r.veredicto === "coincide")
-    .every((r) => comparados(r) === total)
+  const coinciden = resultados.filter((r) => r.veredicto === "coincide")
+  const todos = coinciden.every((r) => comparados(r) === total)
   const reparto = Object.entries(
     Object.groupBy(coinciden, (r) => String(comparados(r)))
   )
@@ -66,7 +80,7 @@ const alCentimo = (
     .map(([n, rs]) => `${n} de ${total} en ${rs!.length}`)
     .join("; ")
   return [
-    `- Al céntimo en ${todos ? `los ${total} campos` : "todos los campos comparados"}: ${contar(antes, "coincide")} → ${coinciden.length} de ${despues.length}.`,
+    `- Al céntimo en ${todos ? `los ${total} campos` : "todos los campos comparados"}: ${coinciden.length} de ${resultados.length}.`,
     ...(todos || coinciden.length === 0
       ? []
       : [
@@ -112,20 +126,17 @@ const matriz = (
   )
 }
 
-const antesDespues = (
-  antes: ReadonlyArray<ResultadoCaso>,
-  despues: ReadonlyArray<ResultadoCaso>
-) =>
+const veredictos = (resultados: ReadonlyArray<ResultadoCaso>) =>
   tabla(
-    ["Veredicto", "`liquidarIrpfAnual` (antes)", "`liquidarCorte1` (después)"],
+    ["Veredicto", "Casos"],
     [
-      ...VEREDICTOS.map(([v, t]) => [t, contar(antes, v), contar(despues, v)]),
-      ["**Total**", antes.length, despues.length],
+      ...VEREDICTOS.map(([v, t]) => [t, contar(resultados, v)]),
+      ["**Total**", resultados.length],
     ]
   )
 
-const porCampo = (despues: ReadonlyArray<ResultadoCaso>) => {
-  const liquidados = despues.filter((r) => r.campos.length > 0)
+const porCampo = (resultados: ReadonlyArray<ResultadoCaso>) => {
+  const liquidados = resultados.filter((r) => r.campos.length > 0)
   const estado = (campo: string, pred: (e: string) => boolean) =>
     liquidados.filter((r) =>
       pred(r.campos.find((c) => c.campo === campo)?.estado ?? "no_expuesto")
@@ -150,8 +161,8 @@ const porCampo = (despues: ReadonlyArray<ResultadoCaso>) => {
   )
 }
 
-const sinCobertura = (despues: ReadonlyArray<ResultadoCaso>) => {
-  const casos = despues.filter(
+const sinCobertura = (resultados: ReadonlyArray<ResultadoCaso>) => {
+  const casos = resultados.filter(
     (r) =>
       r.veredicto === "no_soportado" ||
       r.veredicto === "error_motor" ||
@@ -200,7 +211,7 @@ const empates = (datos: DatosInformeCorte1) => {
     ],
     ids.map((id) => {
       const caso = datos.suite.casos.find((c) => c.id === id)!
-      const r = datos.despues.find((x) => x.id === id)!
+      const r = datos.resultados.find((x) => x.id === id)!
       const banco = caso.empates
         .map((e) =>
           e._tag === "Escala"
@@ -222,7 +233,7 @@ const empates = (datos: DatosInformeCorte1) => {
   )
 }
 
-const fueraDeCorte1 = (despues: ReadonlyArray<ResultadoCaso>) =>
+const fueraDeCorte1 = (resultados: ReadonlyArray<ResultadoCaso>) =>
   tabla(
     [
       "Caso",
@@ -234,7 +245,7 @@ const fueraDeCorte1 = (despues: ReadonlyArray<ResultadoCaso>) =>
       "Cuota líquida (oráculo)",
       "Motor",
     ],
-    despues
+    resultados
       .filter((r) => !enCorte1(r))
       .map((r) => {
         const liquida = r.campos.find((c) => c.campo === "cuota_liquida_total")
@@ -257,7 +268,7 @@ const fueraDeCorte1 = (despues: ReadonlyArray<ResultadoCaso>) =>
 
 /** Cada campo que discrepa como divergencia de origen, con su clasificación y traza. */
 const discrepancias = (datos: DatosInformeCorte1) => {
-  const filas = datos.despues.flatMap((r) =>
+  const filas = datos.resultados.flatMap((r) =>
     r.campos
       .filter((c) => c.estado === "discrepa" && !c.arrastre)
       .map((c) => [
@@ -307,23 +318,24 @@ const origenEmpates = (suite: SuiteContraste, pendientes: number) =>
     : `Empates de medio céntimo pendientes: ${pendientes}, todos de la traza del motor (\`alternativas\`); el oráculo no declara ninguno`
 
 export const informeCorte1 = (datos: DatosInformeCorte1): string => {
-  const antes = datos.antes.filter(enCorte1)
-  const despues = datos.despues.filter(enCorte1)
-  const coinciden = contar(despues, "coincide")
-  const empatesCorte1 = despues.filter(
+  const resultados = datos.resultados.filter(enCorte1)
+  const coinciden = contar(resultados, "coincide")
+  const empatesCorte1 = resultados.filter(
     (r) => r.veredicto === "empate_pendiente"
   )
   const empatesAlBanco = empatesCorte1.filter((r) =>
     r.campos.every((c) => c.estado !== "empate_otro_desempate")
   )
-  const lecturas = despues.filter((r) => r.veredicto === "lectura_pendiente")
+  const lecturas = resultados.filter((r) => r.veredicto === "lectura_pendiente")
   const lecturasPrincipal = lecturas.filter((r) =>
     r.campos.every(
       (c) => c.estado !== "lectura_no_fijada" || c.obtenido === c.esperado
     )
   )
-  const discrepanciasRedondeoOpen = despues.filter((r) => {
-    const origenes = r.campos.filter((c) => c.estado === "discrepa" && !c.arrastre)
+  const discrepanciasRedondeoOpen = resultados.filter((r) => {
+    const origenes = r.campos.filter(
+      (c) => c.estado === "discrepa" && !c.arrastre
+    )
     return (
       origenes.length > 0 &&
       origenes.every((c) => c.clasificacion !== undefined)
@@ -333,22 +345,21 @@ export const informeCorte1 = (datos: DatosInformeCorte1): string => {
     `# Corte 1 unificado: \`liquidarCorte1\` frente a \`${datos.suite.nombre}\``,
     "",
     `- Motor: \`liquidarCorte1\`, puro y determinista, con el catálogo C1 como única fuente (identidad SHA-256 \`${datos.catalogo.identidad}\`, corte ${datos.catalogo.corte}).`,
-    `- Suite: \`${datos.suite.nombre}\` (oráculo ${datos.suite.oraculo.tipo}, papel ${datos.suite.oraculo.rol}). Corte 1 = casos sin deducciones en cuota: ${despues.length} de ${datos.despues.length}.`,
-    "- Antes: `liquidarIrpfAnual` en modo canónico, a través de `CasoFiscalAnual`. Después: `liquidarCorte1`, a través de `HechosCorte1`.",
+    `- Suite: \`${datos.suite.nombre}\` (oráculo ${datos.suite.oraculo.tipo}, papel ${datos.suite.oraculo.rol}). Corte 1 = casos sin deducciones en cuota: ${resultados.length} de ${datos.resultados.length}.`,
     "- Regenerar: `bun tests/contraste/cli.ts corte1 --salida <ruta>`. Trinquetes: `tests/contraste/corte1-unificado.test.ts` (banco) y `tests/contraste/corte1-open.test.ts` (Open).",
     "",
-    `## Antes y después en los ${despues.length} casos del Corte 1`,
+    `## Veredictos de los ${resultados.length} casos del Corte 1`,
     "",
-    antesDespues(antes, despues),
+    veredictos(resultados),
     "",
-    ...alCentimo(antes, despues),
-    `- ${origenEmpates(datos.suite, empatesCorte1.length)}; en ${empatesAlBanco.length} el motor da el importe del oráculo (½ hacia arriba). Con ellos, ${coinciden + empatesAlBanco.length} de ${despues.length} casos igualan al oráculo en todos los campos comparados, pero los empates no cuentan como acierto mientras el Modelo 100 no fije el desempate.`,
+    ...alCentimo(resultados),
+    `- ${origenEmpates(datos.suite, empatesCorte1.length)}; en ${empatesAlBanco.length} el motor da el importe del oráculo (½ hacia arriba). Con ellos, ${coinciden + empatesAlBanco.length} de ${resultados.length} casos igualan al oráculo en todos los campos comparados, pero los empates no cuentan como acierto mientras el Modelo 100 no fije el desempate.`,
     ...(lecturas.length === 0
       ? []
       : [
           `- Dependen de una lectura de la norma que su texto no fija (la reducción mixta de 2018 con cada cuantía de la DA 47.ª.1 LIRPF al céntimo o sin redondeos intermedios): ${lecturas.length}; en ${lecturasPrincipal.length} el oráculo da el importe de la lectura principal, sin redondeos intermedios. Tampoco cuentan como acierto.`,
         ]),
-    `- Discrepancias: ${contar(antes, "discrepa")} → ${contar(despues, "discrepa")}${
+    `- Discrepancias: ${contar(resultados, "discrepa")}${
       discrepanciasRedondeoOpen === 0
         ? ""
         : ` (${discrepanciasRedondeoOpen} reproducidas por una hipótesis de redondeo de Open, fuera de los aciertos)`
@@ -356,29 +367,29 @@ export const informeCorte1 = (datos: DatosInformeCorte1): string => {
     "",
     "## Discrepancias",
     "",
-    discrepancias({ ...datos, despues }),
+    discrepancias({ ...datos, resultados }),
     "",
     "## Campos de los casos liquidados del Corte 1",
     "",
-    porCampo(despues),
+    porCampo(resultados),
     "",
     "## Por ejercicio",
     "",
-    matriz(despues, (r) => String(r.ejercicio), "Ejercicio"),
+    matriz(resultados, (r) => String(r.ejercicio), "Ejercicio"),
     "",
     "## Por territorio",
     "",
-    matriz(despues, (r) => r.territorio, "Territorio"),
+    matriz(resultados, (r) => r.territorio, "Territorio"),
     "",
     "## Por categoría",
     "",
-    matriz(despues, (r) => r.categoria, "Categoría"),
+    matriz(resultados, (r) => r.categoria, "Categoría"),
     "",
     "## Casos del Corte 1 sin cobertura",
     "",
     "El motor falla cerrado: devuelve el error tipado de la regla pendiente y nunca un importe inventado.",
     "",
-    sinCobertura(despues),
+    sinCobertura(resultados),
     "",
     "## Empates de medio céntimo",
     "",
@@ -386,11 +397,11 @@ export const informeCorte1 = (datos: DatosInformeCorte1): string => {
     "",
     empates(datos),
     "",
-    `## Fuera del Corte 1 (${datos.despues.length - despues.length} casos, informativo)`,
+    `## Fuera del Corte 1 (${datos.resultados.length - resultados.length} casos, informativo)`,
     "",
     "El Corte 1 aplica la deducción de Ceuta y Melilla del art. 68.4 y ninguna deducción autonómica: en los casos con deducción autonómica el motor solo puede coincidir con el escenario sin ella.",
     "",
-    fueraDeCorte1(datos.despues),
+    fueraDeCorte1(datos.resultados),
     "",
   ].join("\n")
 }

@@ -16,14 +16,14 @@ import { Deferred, Effect, Result } from "effect"
 import { describe, expect, it } from "@effect/vitest"
 
 import { serializarJsonSeguro } from "../cli/serializar"
-import { FISIOTERAPIA } from "../lib/dominio/irpf/autonomos/perfiles-actividad"
+import { SANITARIA_EXENTA_IVA } from "../lib/dominio/irpf/autonomos/perfiles-actividad"
 import { sinDiscapacidad } from "../lib/dominio/irpf/caso-fiscal-anual"
 import type {
   HechosCorte2,
   TrimestreCorte2,
 } from "../lib/dominio/irpf/liquidar-corte2"
 import { DEVENGO_ORDINARIO } from "../lib/dominio/irpf/trabajo/traza-normativa"
-import { leerAuditoriaLiquidacionUnificada } from "../lib/export"
+import { leerAuditoriaLiquidacionUnificada } from "../lib/export/auditoria-liquidacion-unificada"
 import { leerJsonEstricto } from "../lib/procedencia/json-estricto"
 
 const RAIZ_REPO = resolve(import.meta.dirname, "..")
@@ -57,7 +57,7 @@ const parsearJson = (texto: string): Record<string, unknown> => {
 
 const d = (valor: Decimal.Value) => new Decimal(valor)
 
-const gastoFisio = (
+const gastoProfesional = (
   concepto: string,
   base: Decimal,
   cuotaIva: Decimal = d(0)
@@ -67,21 +67,21 @@ const gastoFisio = (
   cuotaIva,
 })
 
-const trimestreFisioterapeuta = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
+const trimestreProfesional = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   const fraccion = d(numero).div(4)
   return {
     rendimiento: {
       ingresos: fraccion.mul(46_000),
       gastos: [
-        gastoFisio(
-          "alquiler de la consulta",
+        gastoProfesional(
+          "alquiler del local",
           fraccion.mul(7200),
           fraccion.mul(1512)
         ),
-        gastoFisio("material sanitario", fraccion.mul(1200), fraccion.mul(252)),
-        gastoFisio("seguro de responsabilidad civil", fraccion.mul(300)),
-        gastoFisio("colegio profesional", fraccion.mul(240)),
-        gastoFisio("gestoría", fraccion.mul(600), fraccion.mul(126)),
+        gastoProfesional("material", fraccion.mul(1200), fraccion.mul(252)),
+        gastoProfesional("seguro de responsabilidad civil", fraccion.mul(300)),
+        gastoProfesional("colegio profesional", fraccion.mul(240)),
+        gastoProfesional("gestoría", fraccion.mul(600), fraccion.mul(126)),
       ],
       cuotasSeguridadSocial: d("345.40").mul(3 * numero),
       primasSeguroEnfermedad: [
@@ -97,14 +97,14 @@ const trimestreFisioterapeuta = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   }
 }
 
-const FISIOTERAPEUTA_MADRID_2025: HechosCorte2 = (() => {
-  const anual = trimestreFisioterapeuta(4).rendimiento
+const PROFESIONAL_MADRID_2025: HechosCorte2 = (() => {
+  const anual = trimestreProfesional(4).rendimiento
   const { cuotasSeguridadSocial, ...datos } = anual
   return {
     ejercicio: 2025,
     residencia: "madrid",
     devengo: DEVENGO_ORDINARIO,
-    contribuyente: { edad: 38, discapacidad: sinDiscapacidad },
+    contribuyente: { edad: 45, discapacidad: sinDiscapacidad },
     trabajo: null,
     capitalInmobiliario: [],
     capitalMobiliario: [],
@@ -117,7 +117,7 @@ const FISIOTERAPEUTA_MADRID_2025: HechosCorte2 = (() => {
     anualidadesAlimentosHijos: null,
     ceutaMelilla: null,
     actividad: {
-      perfil: FISIOTERAPIA,
+      perfil: SANITARIA_EXENTA_IVA,
       metodo: "directa-simplificada",
       enAtribucionRentas: false,
       datos: { ...datos, optaReduccionArt32_2: false },
@@ -133,10 +133,10 @@ const FISIOTERAPEUTA_MADRID_2025: HechosCorte2 = (() => {
       },
       modelo130: {
         trimestres: [
-          trimestreFisioterapeuta(1),
-          trimestreFisioterapeuta(2),
-          trimestreFisioterapeuta(3),
-          trimestreFisioterapeuta(4),
+          trimestreProfesional(1),
+          trimestreProfesional(2),
+          trimestreProfesional(3),
+          trimestreProfesional(4),
         ],
         referenciaDispensa: {
           _tag: "EjercicioAnterior",
@@ -561,14 +561,14 @@ describe("CLI local-first irobopf (5 subcomandos) y servidor MCP por stdio", () 
   )
 
   it.effect(
-    "ConActividad (FISIOTERAPEUTA_MADRID_2025) atraviesa JSON tanto en irobopf liquidar como en MCP liquidar devolviendo -426,43 €",
+    "ConActividad (PROFESIONAL_MADRID_2025) atraviesa JSON tanto en irobopf liquidar como en MCP liquidar devolviendo -426,43 €",
     () =>
       Effect.callback<void>((resume) => {
         const entradaJsonTexto = serializarJsonSeguro(
           {
             declaracion: {
               _tag: "ConActividad",
-              hechos: FISIOTERAPEUTA_MADRID_2025,
+              hechos: PROFESIONAL_MADRID_2025,
             },
           },
           0

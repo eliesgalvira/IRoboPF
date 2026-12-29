@@ -11,7 +11,7 @@ const aplicada = (l: LiquidacionDeduccionesEstatales) => {
   return l
 }
 
-describe("P15 · arts. 68.2, 68.5, 68.6, 70 y DA 62.ª", () => {
+describe("arts. 68.2, 68.5, 68.6, 70 y DA 62.ª", () => {
   it("art. 68.5 patrimonio histórico tiene tope del 10 % independiente de donativos (art. 69.1)", () => {
     // Base liquidable = 20.000 € → 10 % = 2.000 €.
     // Donativos 2.000 € (agotarían su propio 10 %) + Patrimonio Histórico 3.000 € (tope independiente 2.000 € × 15 % = 300 € → 150 estatal + 150 autonómica).

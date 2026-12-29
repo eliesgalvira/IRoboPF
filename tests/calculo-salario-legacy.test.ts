@@ -1,9 +1,7 @@
-// @effect-diagnostics effect/asyncFunction:off
 // @effect-diagnostics effect/strictEffectProvide:off
 import { Effect } from "effect"
 import { expect, layer } from "@effect/vitest"
 
-import fixture from "./fixtures/caracterizacion-legacy.json"
 import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
 import {
   calcularSalarioLegacy,
@@ -131,25 +129,6 @@ layer(CatalogoNormativo.layer)("calcularSalarioLegacy", (it) => {
         expect(marginal19000A20000).toBeLessThan(0.49)
       })
   )
-
-  it("mantiene los casos 2012-2025 de la fixture usando la conciliacion del simulador legacy", async () => {
-    await Effect.runPromise(
-      Effect.gen(function* () {
-        const casosConLiquidacionNueva = fixture.casos.filter((caso) =>
-          ANIOS_LIQUIDACION_LEGACY.includes(caso.anio)
-        )
-
-        for (const caso of casosConLiquidacionNueva) {
-          const resultado = yield* calcularSalarioLegacy({
-            anio: caso.anio as AnioFiscal,
-            salarioBrutoAnualCentimos: caso.salarioBrutoAnualCentimos,
-          })
-
-          expect(sinPrecisionDecimal(resultado)).toEqual(caso.desglose)
-        }
-      }).pipe(Effect.provide(CatalogoNormativo.layer))
-    )
-  })
 
   it.effect.each(ANIOS_LIQUIDACION_LEGACY)(
     "coincide con el detalle anual de %s cada 1.000 €",

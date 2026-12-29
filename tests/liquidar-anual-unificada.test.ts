@@ -4,7 +4,7 @@ import { Effect, Option } from "effect"
 import { assert, describe, expect, it } from "@effect/vitest"
 
 import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
-import { FISIOTERAPIA } from "../lib/dominio/irpf/autonomos/perfiles-actividad"
+import { SANITARIA_EXENTA_IVA } from "../lib/dominio/irpf/autonomos/perfiles-actividad"
 import { sinDiscapacidad } from "../lib/dominio/irpf/caso-fiscal-anual"
 import type { CasillaCalculada } from "../lib/dominio/irpf/cuota-diferencial/cierre-cuota-diferencial"
 import { liquidarAnualUnificada } from "../lib/dominio/irpf/liquidar-anual-unificada"
@@ -81,14 +81,14 @@ const gasto = (concepto: string, base: Decimal, cuotaIva: Decimal = d(0)) => ({
   cuotaIva,
 })
 
-const trimestreFisioterapeuta = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
+const trimestreProfesional = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   const fraccion = d(numero).div(4)
   return {
     rendimiento: {
       ingresos: fraccion.mul(46_000),
       gastos: [
-        gasto("alquiler de la consulta", fraccion.mul(7200), fraccion.mul(1512)),
-        gasto("material sanitario", fraccion.mul(1200), fraccion.mul(252)),
+        gasto("alquiler del local", fraccion.mul(7200), fraccion.mul(1512)),
+        gasto("material", fraccion.mul(1200), fraccion.mul(252)),
         gasto("seguro de responsabilidad civil", fraccion.mul(300)),
         gasto("colegio profesional", fraccion.mul(240)),
         gasto("gestoría", fraccion.mul(600), fraccion.mul(126)),
@@ -107,14 +107,14 @@ const trimestreFisioterapeuta = (numero: 1 | 2 | 3 | 4): TrimestreCorte2 => {
   }
 }
 
-const FISIOTERAPEUTA_MADRID_2025: HechosCorte2 = (() => {
-  const anual = trimestreFisioterapeuta(4).rendimiento
+const PROFESIONAL_MADRID_2025: HechosCorte2 = (() => {
+  const anual = trimestreProfesional(4).rendimiento
   const { cuotasSeguridadSocial, ...datos } = anual
   return {
     ejercicio: 2025,
     residencia: "madrid",
     devengo: DEVENGO_ORDINARIO,
-    contribuyente: { edad: 38, discapacidad: sinDiscapacidad },
+    contribuyente: { edad: 45, discapacidad: sinDiscapacidad },
     trabajo: null,
     capitalInmobiliario: [],
     capitalMobiliario: [],
@@ -127,7 +127,7 @@ const FISIOTERAPEUTA_MADRID_2025: HechosCorte2 = (() => {
     anualidadesAlimentosHijos: null,
     ceutaMelilla: null,
     actividad: {
-      perfil: FISIOTERAPIA,
+      perfil: SANITARIA_EXENTA_IVA,
       metodo: "directa-simplificada",
       enAtribucionRentas: false,
       datos: { ...datos, optaReduccionArt32_2: false },
@@ -143,10 +143,10 @@ const FISIOTERAPEUTA_MADRID_2025: HechosCorte2 = (() => {
       },
       modelo130: {
         trimestres: [
-          trimestreFisioterapeuta(1),
-          trimestreFisioterapeuta(2),
-          trimestreFisioterapeuta(3),
-          trimestreFisioterapeuta(4),
+          trimestreProfesional(1),
+          trimestreProfesional(2),
+          trimestreProfesional(3),
+          trimestreProfesional(4),
         ],
         referenciaDispensa: {
           _tag: "EjercicioAnterior",
@@ -329,7 +329,7 @@ describe("liquidarAnualUnificada (F8 + F11 + F9 hasta resultado por casilla)", (
         const liq = yield* liquidar({
           declaracion: {
             _tag: "ConActividad",
-            hechos: FISIOTERAPEUTA_MADRID_2025,
+            hechos: PROFESIONAL_MADRID_2025,
           },
         })
 

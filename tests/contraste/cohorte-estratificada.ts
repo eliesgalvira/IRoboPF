@@ -1,6 +1,6 @@
 /**
  * Cohorte estratificada de 68 perfiles sintéticos comunes de contribuyentes
- * españoles (P21), separada de forma explícita de las 85 capturas verificadas
+ * españoles, separada de forma explícita de las 85 capturas verificadas
  * de Renta WEB Open (`tests/contraste/suites/renta-web-open`).
  *
  * Estratificación:
@@ -32,15 +32,15 @@ import {
 import { DEVENGO_ORDINARIO } from "../../lib/dominio/irpf/trabajo/traza-normativa"
 import type { AnioFiscal } from "../../lib/dominio/normativa/anio-fiscal"
 
-export type EstratoPerfilP21 =
+export type EstratoPerfil =
   | "territorial_2025"
   | "territorial_2024"
   | "escala_salarial_aeat"
   | "familiar_y_patrimonial"
 
-export interface PerfilEstratificadoP21 {
+export interface PerfilEstratificado {
   readonly id: string
-  readonly estrato: EstratoPerfilP21
+  readonly estrato: EstratoPerfil
   readonly descripcion: string
   readonly origen: "cohorte_estratificada_sintetica_pendiente_captura_open"
   readonly hechos: HechosCorte1
@@ -123,10 +123,10 @@ const hechosBase = (
 
 const crearPerfil = (
   id: string,
-  estrato: EstratoPerfilP21,
+  estrato: EstratoPerfil,
   descripcion: string,
   hechos: HechosCorte1
-): PerfilEstratificadoP21 => ({
+): PerfilEstratificado => ({
   id,
   estrato,
   descripcion,
@@ -142,12 +142,12 @@ const TRAMOS_SALARIALES_AEAT_EUROS: ReadonlyArray<number> = [
   140_000,
 ]
 
-export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
+export const COHORTE_ESTRATIFICADA: ReadonlyArray<PerfilEstratificado> =
   [
     // 1. Cobertura territorial completa 2025 (17 perfiles: 15 CCAA + Ceuta + Melilla, salario mediano 24.000 €)
     ...RESIDENCIAS_COMUN.map((res, idx) =>
       crearPerfil(
-        `P21-T25-${String(idx + 1).padStart(2, "0")}`,
+        `T25-${String(idx + 1).padStart(2, "0")}`,
         "territorial_2025",
         `Asalariado mediano 24.000 € en ${res} (2025)`,
         hechosBase(2025, res, {
@@ -159,7 +159,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
     // 2. Cobertura territorial completa 2024 (17 perfiles: 15 CCAA + Ceuta + Melilla, salario 32.000 €)
     ...RESIDENCIAS_COMUN.map((res, idx) =>
       crearPerfil(
-        `P21-T24-${String(idx + 1).padStart(2, "0")}`,
+        `T24-${String(idx + 1).padStart(2, "0")}`,
         "territorial_2024",
         `Asalariado 32.000 € en ${res} (2024)`,
         hechosBase(2024, res, {
@@ -171,7 +171,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
     // 3. Escala salarial AEAT (10 tramos en Madrid 2025 + 10 tramos en Cataluña 2025 = 20 perfiles)
     ...TRAMOS_SALARIALES_AEAT_EUROS.map((euros, idx) =>
       crearPerfil(
-        `P21-MAD-${String(idx + 1).padStart(2, "0")}`,
+        `MAD-${String(idx + 1).padStart(2, "0")}`,
         "escala_salarial_aeat",
         `Escala salarial Madrid 2025: ${euros} €`,
         hechosBase(2025, "madrid", {
@@ -181,7 +181,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
     ),
     ...TRAMOS_SALARIALES_AEAT_EUROS.map((euros, idx) =>
       crearPerfil(
-        `P21-CAT-${String(idx + 1).padStart(2, "0")}`,
+        `CAT-${String(idx + 1).padStart(2, "0")}`,
         "escala_salarial_aeat",
         `Escala salarial Cataluña 2025: ${euros} €`,
         hechosBase(2025, "catalunya", {
@@ -192,7 +192,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
 
     // 4. Perfiles familiares, vivienda, ahorro y deducciones comunes (14 perfiles)
     crearPerfil(
-      "P21-FAM-01",
+      "FAM-01",
       "familiar_y_patrimonial",
       "Madrid 2025 · 1 hijo menor de 3 años (2 titulares) + nacimiento autonómico",
       hechosBase(2025, "madrid", {
@@ -223,7 +223,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-02",
+      "FAM-02",
       "familiar_y_patrimonial",
       "Andalucía 2025 · Alquiler vivienda habitual (BI < 25.000 €)",
       hechosBase(2025, "andalucia", {
@@ -237,7 +237,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-03",
+      "FAM-03",
       "familiar_y_patrimonial",
       "Cataluña 2025 · Familia monoparental en alquiler + 2 hijos",
       hechosBase(2025, "catalunya", {
@@ -276,7 +276,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-04",
+      "FAM-04",
       "familiar_y_patrimonial",
       "Comunitat Valenciana 2025 · 3 hijos (familia numerosa) + plan pensiones 1.500 €",
       hechosBase(2025, "comunitat-valenciana", {
@@ -296,7 +296,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-05",
+      "FAM-05",
       "familiar_y_patrimonial",
       "Galicia 2025 · Ascendiente de 78 años conviviente",
       hechosBase(2025, "galicia", {
@@ -315,7 +315,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-06",
+      "FAM-06",
       "familiar_y_patrimonial",
       "Madrid 2025 · Contribuyente trabajador activo con discapacidad 33 %",
       hechosBase(2025, "madrid", {
@@ -334,7 +334,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-07",
+      "FAM-07",
       "familiar_y_patrimonial",
       "Castilla y León 2025 · Contribuyente jubilado >65 con discapacidad 65 % + ahorro",
       hechosBase(2025, "castilla-y-leon", {
@@ -351,7 +351,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-08",
+      "FAM-08",
       "familiar_y_patrimonial",
       "Aragón 2025 · Hipoteca DT 18.ª (6.000 € pagados) + donativos 300 €",
       hechosBase(2025, "aragon", {
@@ -384,7 +384,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-09",
+      "FAM-09",
       "familiar_y_patrimonial",
       "Murcia 2025 · Asalariado en alquiler + intereses + transmisión acciones con ganancia",
       hechosBase(2025, "murcia", {
@@ -419,7 +419,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-10",
+      "FAM-10",
       "familiar_y_patrimonial",
       "Asturias 2025 · Joven en alquiler (colectivo protegido 30 %)",
       hechosBase(2025, "asturias", {
@@ -435,7 +435,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-11",
+      "FAM-11",
       "familiar_y_patrimonial",
       "Illes Balears 2025 · Alquiler colectivo cualificado + alquiler local",
       hechosBase(2025, "illes-balears", {
@@ -459,7 +459,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-12",
+      "FAM-12",
       "familiar_y_patrimonial",
       "Extremadura 2025 · Anualidad por alimentos a hijo sin mínimo (4.800 €)",
       hechosBase(2025, "extremadura", {
@@ -471,7 +471,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-13",
+      "FAM-13",
       "familiar_y_patrimonial",
       "Canarias 2025 · Familia numerosa especial (4 hijos) + ahorro",
       hechosBase(2025, "canarias", {
@@ -496,7 +496,7 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
       })
     ),
     crearPerfil(
-      "P21-FAM-14",
+      "FAM-14",
       "familiar_y_patrimonial",
       "La Rioja 2025 · Enfermedad celiaca (2 personas) + plan pensiones 1.200 €",
       hechosBase(2025, "la-rioja", {
@@ -509,10 +509,10 @@ export const COHORTE_ESTRATIFICADA_P21: ReadonlyArray<PerfilEstratificadoP21> =
     ),
   ]
 
-export const HUELLA_COHORTE_P21_SHA256 = createHash("sha256")
+export const HUELLA_COHORTE_SHA256 = createHash("sha256")
   .update(
     JSON.stringify(
-      COHORTE_ESTRATIFICADA_P21.map((p) => [p.id, p.huellaEntradaSha256])
+      COHORTE_ESTRATIFICADA.map((p) => [p.id, p.huellaEntradaSha256])
     )
   )
   .digest("hex")

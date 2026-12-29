@@ -284,7 +284,7 @@ describe("2023–2026: regularización por ingresos reales", () => {
   })
 })
 
-describe("cambio de régimen 2022 → 2023 → 2024 → 2025 (mismo fisioterapeuta)", () => {
+describe("cambio de régimen 2022 → 2023 → 2024 → 2025 (mismo profesional)", () => {
   it("de la base elegida a la regularización anual", () => {
     // 2022: base mínima elegida.
     const de2022 = calculado(

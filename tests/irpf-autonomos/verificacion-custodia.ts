@@ -17,7 +17,7 @@ import {
   SEPARADOR_FIN_SECCION,
   type EdicionBoe,
   type EvidenciaBoe,
-} from "./evidencia"
+} from "../../lib/dominio/irpf/autonomos/evidencia"
 
 interface TablaLeida {
   readonly filas: ReadonlyArray<ReadonlyArray<string>>

@@ -859,7 +859,7 @@ const liquidarTrabajoIndividualSimple = Effect.fn(
             },
             {
               titulo: "Glosario fiscal del motor",
-              referencia: "docs/glosario-fiscal-motor.md",
+              referencia: "GLOSSARY.md",
             },
           ],
         },

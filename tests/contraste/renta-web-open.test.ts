@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest"
 import {
   CAMPOS_CONTRASTE,
   contrastarSuite,
-  MOTOR_LEGACY,
   type CampoContraste,
+  type Lecturas,
+  type MotorContraste,
   type ResultadoCaso,
 } from "./contrastar"
-import { informeMarkdown } from "./matriz"
 import {
   coberturaCatalogo,
   matrizTerminado,
@@ -15,8 +15,9 @@ import {
   type CeldaTerminado,
 } from "./matriz-terminado"
 import type { CasoContraste, SuiteContraste } from "./modelo"
+import { MOTOR_CORTE1 } from "./motor-corte1"
 import { cargarSuites } from "./suites"
-import { COMUNIDADES } from "./adaptador"
+import { RESIDENCIAS } from "./adaptador-corte1"
 
 const enDisco = cargarSuites()
 const open = enDisco.find((s) => s.suite.nombre === "renta-web-open")!.suite
@@ -24,13 +25,53 @@ const banco = enDisco.find(
   (s) => s.suite.nombre === "banco-normativo-2026-11-29"
 )!.suite
 const cobertura = await coberturaCatalogo()
-// El agregador se prueba con `liquidarIrpfAnual`, que no puede contrastar
-// ningún caso de Open; la matriz con `liquidarCorte1` vive en corte1-open.test.ts.
-const contrastadas = (suites: ReadonlyArray<SuiteContraste>) =>
-  suites.map((suite) => ({
-    suite,
-    resultados: contrastarSuite(suite, MOTOR_LEGACY),
-  }))
+
+/** Lo que `MOTOR_TOTALES` no expone. */
+const NO_EXPUESTOS: ReadonlySet<CampoContraste> = new Set([
+  "minimo_estatal",
+  "minimo_autonomico",
+  "cuota_integra_estatal",
+  "cuota_integra_autonomica",
+  "cuota_liquida_estatal",
+  "cuota_liquida_autonomica",
+])
+
+const sinParciales = (lecturas: Lecturas): Lecturas =>
+  Object.fromEntries(
+    Object.entries(lecturas).filter(
+      ([campo]) => !NO_EXPUESTOS.has(campo as CampoContraste)
+    )
+  )
+
+// El agregador se prueba con dos motores limitados; la matriz con
+// `liquidarCorte1` completo vive en corte1-open.test.ts.
+/** `liquidarCorte1` sin mínimos ni cuotas separadas por lado. */
+const MOTOR_TOTALES: MotorContraste = {
+  nombre: "liquidarCorte1, solo totales",
+  ejecutar: (caso) => {
+    const salida = MOTOR_CORTE1.ejecutar(caso)
+    return salida._tag === "Liquidacion"
+      ? {
+          ...salida,
+          lecturas: sinParciales(salida.lecturas),
+          desempates: salida.desempates.map(sinParciales),
+          lecturasNormativas: (salida.lecturasNormativas ?? []).map(
+            sinParciales
+          ),
+        }
+      : salida
+  },
+}
+/** Un motor cuyo contrato no admite los hechos de ningún caso. */
+const MOTOR_INEXPRESABLE: MotorContraste = {
+  nombre: "inexpresable",
+  ejecutar: () => ({ _tag: "Inexpresable", motivos: ["SIN_CAMPO"] }),
+}
+
+const contrastada = (
+  suite: SuiteContraste,
+  motor: MotorContraste = MOTOR_TOTALES
+) => ({ suite, resultados: contrastarSuite(suite, motor) })
 
 const CUOTA_GENERAL = {
   cuota_integra_estatal: "0532",
@@ -38,7 +79,7 @@ const CUOTA_GENERAL = {
 }
 
 describe("suite de Renta WEB Open (verdad)", () => {
-  it("se carga antes que el banco y fija la nota del informe", () => {
+  it("se carga antes que el banco", () => {
     expect(enDisco.map((s) => s.suite.oraculo.rol)).toEqual([
       "verdad",
       "verdad",
@@ -49,9 +90,6 @@ describe("suite de Renta WEB Open (verdad)", () => {
       tipo: "renta-web-open",
       rol: "verdad",
     })
-    expect(informeMarkdown(contrastadas([open]), { motor: "test" })).toContain(
-      "Las suites de Renta WEB Open fijan la nota del motor"
-    )
   })
 
   it("solo usa casillas que Open mostró, con el número del Modelo 100 de su año o la cuota general que lo iguala", () => {
@@ -82,7 +120,7 @@ describe("suite de Renta WEB Open (verdad)", () => {
   it("ningún caso de Open desaparece de la matriz: o la decide o queda a la vista", () => {
     const matriz = matrizTerminado({
       cobertura,
-      suites: contrastadas([open, banco]),
+      suites: [contrastada(open, MOTOR_INEXPRESABLE), contrastada(banco)],
     })
     const mencionados = (celda: CeldaTerminado) =>
       new Set(
@@ -94,7 +132,7 @@ describe("suite de Renta WEB Open (verdad)", () => {
       const celdas = matriz.celdas.filter(
         (c) =>
           c.ejercicio === caso.ejercicio &&
-          c.territorio === COMUNIDADES[caso.territorio] &&
+          c.territorio === RESIDENCIAS[caso.territorio] &&
           ["trabajo", "escala-general", "minimos"].includes(c.componente)
       )
       expect(celdas, caso.id).toHaveLength(3)
@@ -112,7 +150,7 @@ describe("suite de Renta WEB Open (verdad)", () => {
 
 /** Caso del banco que hoy deja en verde la escala general de su celda. */
 const casoVerde = (): CasoContraste => {
-  const matriz = matrizTerminado({ cobertura, suites: contrastadas([banco]) })
+  const matriz = matrizTerminado({ cobertura, suites: [contrastada(banco)] })
   const celda = matriz.celdas.find(
     (c) => c.estado === "verde_casilla" && c.componente === "escala-general"
   )
@@ -141,18 +179,18 @@ const unCentimoMas = (caso: CasoContraste): CasoContraste => ({
 
 describe("jerarquía de oráculos: manda Renta WEB Open", () => {
   const caso = casoVerde()
-  const celdaDe = (suites: ReadonlyArray<SuiteContraste>) =>
-    matrizTerminado({ cobertura, suites: contrastadas(suites) }).celdas.find(
+  const celdaDe = (suites: ReadonlyArray<ReturnType<typeof contrastada>>) =>
+    matrizTerminado({ cobertura, suites }).celdas.find(
       (c) =>
         c.ejercicio === caso.ejercicio &&
-        c.territorio === COMUNIDADES[caso.territorio] &&
+        c.territorio === RESIDENCIAS[caso.territorio] &&
         c.componente === "escala-general"
     )!
 
   it("una discrepancia contra Open no queda oculta por el banco en verde", () => {
     const celda = celdaDe([
-      suiteCon("verdad", [unCentimoMas(caso)]),
-      suiteCon("regresion", [caso]),
+      contrastada(suiteCon("verdad", [unCentimoMas(caso)])),
+      contrastada(suiteCon("regresion", [caso])),
     ])
     expect(celda.estado).toBe("rojo")
     expect(celda.causas).toEqual([
@@ -175,8 +213,8 @@ describe("jerarquía de oráculos: manda Renta WEB Open", () => {
 
   it("si Open coincide y el banco discrepa, la celda sigue a Open y lo señala", () => {
     const celda = celdaDe([
-      suiteCon("verdad", [caso]),
-      suiteCon("regresion", [unCentimoMas(caso)]),
+      contrastada(suiteCon("verdad", [caso])),
+      contrastada(suiteCon("regresion", [unCentimoMas(caso)])),
     ])
     expect(celda.estado).toBe("verde_open")
     expect(celda.causas).toEqual([])
@@ -190,38 +228,24 @@ describe("jerarquía de oráculos: manda Renta WEB Open", () => {
   })
 
   it("si Open no puede contrastar, el verde del banco es solo contra casilla y Open queda pendiente", () => {
-    const inexpresable: CasoContraste = {
-      ...caso,
-      hechos: { ...caso.hechos, anualidadesAlimentosHijos: 1 },
-    }
     const celda = celdaDe([
-      suiteCon("verdad", [inexpresable]),
-      suiteCon("regresion", [caso]),
+      contrastada(suiteCon("verdad", [caso]), MOTOR_INEXPRESABLE),
+      contrastada(suiteCon("regresion", [caso])),
     ])
     expect(celda.estado).toBe("verde_casilla")
     expect(celda.pendientesOpen).toEqual([
       expect.objectContaining({
         _tag: "Inexpresable",
         caso: caso.id,
-        motivos: ["ANUALIDADES_ALIMENTOS"],
+        motivos: ["SIN_CAMPO"],
       }),
     ])
   })
 })
 
-/** Lo que el motor no expone hoy (`LECTURAS` de `contrastar.ts`). */
-const NO_EXPUESTOS: ReadonlySet<CampoContraste> = new Set([
-  "minimo_estatal",
-  "minimo_autonomico",
-  "cuota_integra_estatal",
-  "cuota_integra_autonomica",
-  "cuota_liquida_estatal",
-  "cuota_liquida_autonomica",
-])
-
 /**
  * Resultado simulado de un motor que reproduce todas las casillas que Open
- * fija para el caso (hoy el motor rechaza los 85): prueba el agregador, no el motor.
+ * fija para el caso: prueba el agregador, no el motor.
  */
 const aciertoSimulado = (caso: CasoContraste): ResultadoCaso => {
   const e = caso.esperado
@@ -286,7 +310,7 @@ const celdaEn = (
   celdas.find(
     (c) =>
       c.ejercicio === caso.ejercicio &&
-      c.territorio === COMUNIDADES[caso.territorio] &&
+      c.territorio === RESIDENCIAS[caso.territorio] &&
       c.componente === componente
   )!
 
@@ -296,17 +320,14 @@ describe("precedencia de Open solo entre hechos equivalentes", () => {
     // open2025-castilla-la-mancha-03 (salario de 30.000 €, sin hijos).
     const suiteOpen = soloCaso(open, "open2025-castilla-la-mancha-03")
     const salarial = suiteOpen.casos[0]!
-    const suiteBanco = soloCaso(banco, "N013")
-    const n013 = suiteBanco.casos[0]!
+    const n013 = unCentimoMas(soloCaso(banco, "N013").casos[0]!)
+    const suiteBanco = { ...banco, casos: [n013] }
     expect(salarial.hechos).not.toEqual(n013.hechos)
     const matriz = matrizTerminado({
       cobertura,
       suites: [
         { suite: suiteOpen, resultados: [aciertoSimulado(salarial)] },
-        {
-          suite: suiteBanco,
-          resultados: contrastarSuite(suiteBanco, MOTOR_LEGACY),
-        },
+        contrastada(suiteBanco),
       ],
     })
     for (const componente of ["escala-general", "minimos"] as const) {
@@ -318,9 +339,9 @@ describe("precedencia de Open solo entre hechos equivalentes", () => {
           rol: "regresion",
           caso: "N013",
           campo: "cuota_integra_total",
-          esperado: 565500,
-          obtenido: 514200,
-          delta: -51300,
+          esperado: 565501,
+          obtenido: 565500,
+          delta: -1,
         })
       )
       expect(celda.discrepanciaOraculos, componente).toEqual({
@@ -357,14 +378,14 @@ describe("precedencia de Open solo entre hechos equivalentes", () => {
     }
     const celda = matrizTerminado({
       cobertura,
-      suites: contrastadas([
-        suiteCon("verdad", [soloIntegra]),
-        suiteCon("regresion", [liquidaDesplazada]),
-      ]),
+      suites: [
+        contrastada(suiteCon("verdad", [soloIntegra])),
+        contrastada(suiteCon("regresion", [liquidaDesplazada])),
+      ],
     }).celdas.find(
       (c) =>
         c.ejercicio === caso.ejercicio &&
-        c.territorio === COMUNIDADES[caso.territorio] &&
+        c.territorio === RESIDENCIAS[caso.territorio] &&
         c.componente === "escala-general"
     )!
     expect(celda.estado).toBe("rojo")
@@ -391,7 +412,7 @@ describe("Open sin comparación efectiva queda a la vista", () => {
       cobertura,
       suites: [
         { suite: suiteOpen, resultados: [aciertoSimulado(c300)] },
-        { suite: banco, resultados: contrastarSuite(banco, MOTOR_LEGACY) },
+        contrastada(banco),
       ],
     })
     const celda = celdaEn(matriz.celdas, c300, "minimos")
@@ -407,7 +428,7 @@ describe("Open sin comparación efectiva queda a la vista", () => {
       },
     ])
     expect(matrizTerminadoMarkdown(matriz)).toContain(
-      `- **2025 ${COMUNIDADES[c300.territorio]} minimos** (verde solo contra casilla): ${c300.id} (renta-web-open, verdad): sin comparación efectiva; el oráculo no fija \`cuota_integra_total\`, \`cuota_liquida_total\``
+      `- **2025 ${RESIDENCIAS[c300.territorio]} minimos** (verde solo contra casilla): ${c300.id} (renta-web-open, verdad): sin comparación efectiva; el oráculo no fija \`cuota_integra_total\`, \`cuota_liquida_total\``
     )
   })
 
@@ -422,10 +443,10 @@ describe("Open sin comparación efectiva queda a la vista", () => {
     }
     const matriz = matrizTerminado({
       cobertura,
-      suites: contrastadas([
-        suiteCon("verdad", [soloMinimo]),
-        suiteCon("regresion", [caso]),
-      ]),
+      suites: [
+        contrastada(suiteCon("verdad", [soloMinimo])),
+        contrastada(suiteCon("regresion", [caso])),
+      ],
     })
     const celda = celdaEn(matriz.celdas, caso, "minimos")
     expect(celda.estado).toBe("verde_casilla")
@@ -441,10 +462,10 @@ describe("Open sin comparación efectiva queda a la vista", () => {
     )
   })
 
-  it("el informe lista todas las referencias pendientes de Open de la matriz real de liquidarIrpfAnual", () => {
+  it("el informe lista todas las referencias pendientes de Open", () => {
     const matriz = matrizTerminado({
       cobertura,
-      suites: contrastadas([open, banco]),
+      suites: [contrastada(open, MOTOR_INEXPRESABLE), contrastada(banco)],
     })
     const informe = matrizTerminadoMarkdown(matriz)
     const seccion = informe.slice(

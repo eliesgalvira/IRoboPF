@@ -104,9 +104,9 @@ describe("paridad con el motor", () => {
       })
   )
 
-  it.effect("fisioterapeuta en estimación directa: a devolver 426,43", () =>
+  it.effect("arquitecto técnico en estimación directa: a devolver 426,43", () =>
     Effect.gen(function* () {
-      const l = yield* liquidar(casoInicial("fisioterapeuta"))
+      const l = yield* liquidar(casoInicial("arquitecto-tecnico"))
       expect(l.filas.find((f) => f.clave === FILA_RESULTADO)?.centimos).toBe(
         -42_643n
       )
@@ -323,8 +323,10 @@ describe("Ceuta y Melilla", () => {
           yield* cuota(
             conResidencia(alquilerEnCeuta("ceuta", "Residente"), "madrid")
           ),
-          // La consulta del fisioterapeuta sigue fuera: sin deducción.
-          yield* cuota(conResidencia(casoInicial("fisioterapeuta"), "ceuta")),
+          // El estudio del arquitecto técnico sigue fuera: sin deducción.
+          yield* cuota(
+            conResidencia(casoInicial("arquitecto-tecnico"), "ceuta")
+          ),
         ]).toEqual([197_112, noResidente, 563_968])
       })
   )
@@ -367,8 +369,8 @@ describe("Ceuta y Melilla", () => {
             },
           }))
         )
-        const fisioterapeuta = desdeTexto(
-          JSON.stringify(casoInicial("fisioterapeuta").entrada).replace(
+        const arquitectoTecnico = desdeTexto(
+          JSON.stringify(casoInicial("arquitecto-tecnico").entrada).replace(
             '"obtenidaEnCeutaMelilla":false,',
             ""
           )
@@ -380,8 +382,8 @@ describe("Ceuta y Melilla", () => {
           yield* cuota(conResidencia(ceuta, "melilla")),
           yield* cuota(madrid),
           yield* cuota(idaYVuelta(madrid)),
-          yield* cuota(fisioterapeuta),
-          yield* cuota(idaYVuelta(fisioterapeuta)),
+          yield* cuota(arquitectoTecnico),
+          yield* cuota(idaYVuelta(arquitectoTecnico)),
         ]).toEqual([323_640, 323_640, 448_412, 448_412, 525_936, 525_936])
       })
   )

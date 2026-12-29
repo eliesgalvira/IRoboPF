@@ -1,34 +1,32 @@
 # Contraste fiscal independiente
 
-Compara dos motores con oráculos externos y deja fijados sus fallos
-conocidos. Ningún archivo de esta carpeta importa importes de `lib/`; la
+Compara el motor con oráculos externos y deja fijado lo que devuelve en cada
+caso. Ningún archivo de esta carpeta importa importes de `lib/`; la
 matriz de terminado solo lee la cobertura del catálogo normativo.
 
-- `liquidarIrpfAnual` (modo canónico), a través de `CasoFiscalAnual`
-  (`adaptador.ts`).
-- `liquidarCorte1`, el liquidador puro del Corte 1 sobre el catálogo C1, a
-  través de `HechosCorte1` (`adaptador-corte1.ts`, `motor-corte1.ts`).
+El motor es `liquidarCorte1`, el liquidador puro del Corte 1 sobre el catálogo
+C1, a través de `HechosCorte1` (`adaptador-corte1.ts`, `motor-corte1.ts`).
 
 ```sh
-bun run contraste -- --salida /tmp/matriz.md             # matriz de liquidarIrpfAnual
-bun tests/contraste/cli.ts corte1 --salida /tmp/c1.md     # antes y después del Corte 1
+bun run contraste -- --salida /tmp/c1.md                  # informe del Corte 1
 bun tests/contraste/cli.ts terminado --salida /tmp/t.md   # matriz de terminado del Corte 1
-bun run test                                             # trinquetes de ambos motores
+bun run test                                             # trinquetes del motor
 bun run contraste:linea-base                             # tras revisar un cambio de motor
 ```
 
 ## Suites
 
-Cada carpeta de `suites/` tiene `casos.json` (hechos e importes del oráculo),
-`linea-base.json` (lo que devuelve hoy `liquidarIrpfAnual`, fallos incluidos)
-y `linea-base-corte1.json` (lo mismo para `liquidarCorte1`). Cada test falla
-ante cualquier diferencia, también ante una mejora, para que la línea base no
-mienta.
+Cada carpeta de `suites/` tiene `casos.json` (hechos e importes del oráculo) y
+`linea-base-corte1.json` (lo que devuelve hoy `liquidarCorte1`, un caso por
+línea). Los tests fallan ante cualquier diferencia, también ante una mejora,
+para que la línea base no mienta.
 
 | Oráculo | Papel | Estado |
 | --- | --- | --- |
 | Renta WEB Open | Verdad: fija la nota del motor y manda sobre el banco | 85 casos (2018, 2019, 2020 y 2025) |
+| Renta WEB Open, Murcia 2024 (`renta-web-open-murcia-2024`) | Verdad | 5 casos |
 | Banco normativo 2026-11-29 | Regresión frente a la norma verificada | 150 casos |
+| Escalas y mínimos estatales del BOE 2012-2025 (`contraste-estatal-boe-2012-2025`) | Regresión frente a la norma verificada | 371 casos |
 
 Las casillas que Open no muestra se omiten en `esperado` y quedan como
 `sin_oraculo`. Si falta un total de cuota y constan sus dos partes, el total se
@@ -62,11 +60,6 @@ bun tests/contraste/generar-open.ts
   campo en el contraste o repiten uno ya contrastado.
 - Las cuotas sindicales y las de colegio profesional obligatorio (art. 19.2.d)
   se guardan por separado, porque el límite de 500 € solo afecta al colegio.
-
-`liquidarIrpfAnual` no contrasta ninguno de los 85: `CasoFiscalAnual` solo
-recibe el íntegro del trabajo y calcula la cotización con el modelo legacy,
-mientras que Open usa las cotizaciones efectivas (2025 Andalucía: 1.040,00 € en
-Open, 1.036,80 € en el motor).
 
 `liquidarCorte1` recibe las cotizaciones efectivas y liquida los 85 sin
 discrepar: 19 coinciden al céntimo en todas las casillas que Open fija, 49
@@ -122,7 +115,7 @@ fijas.
 territorio de régimen común × componente del Corte 1 (trabajo, escala general,
 ahorro y mínimos), cruzando la cobertura del catálogo normativo con el
 contraste. Nadie la edita a mano. `cli.ts terminado` la juzga con
-`liquidarCorte1` y muestra en la cabecera la línea base de los dos motores.
+`liquidarCorte1`.
 Estados, de mejor a peor:
 
 - `verde_open`: el catálogo cubre la celda y un caso de Open coincide.
@@ -153,10 +146,9 @@ que están junto a un verde del banco.
 
 - **Primer corte**: casos sin deducciones en cuota (escalas, mínimos, trabajo y
   ahorro). Los casos con deducciones se juzgan aparte.
-- **Inexpresable**: el contrato del motor (`CasoFiscalAnual` o `HechosCorte1`)
+- **Inexpresable**: el contrato del motor (`HechosCorte1`)
   no admite algún hecho del caso. Ningún adaptador aproxima; solo aplican las
-  sustituciones declaradas en `adaptador.ts` o `adaptador-corte1.ts`, con sus
-  condiciones.
+  sustituciones declaradas en `adaptador-corte1.ts`, con sus condiciones.
 - **No soportado**: el motor devuelve un error tipado. `liquidarCorte1` falla
   cerrado ante una regla fuera del corte (reducciones de la base, exenciones
   de la vivienda habitual o de dividendos, rendimientos irregulares), hechos

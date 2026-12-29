@@ -1,4 +1,4 @@
-// Script entry point: genera dos suites de contraste independiente para P22
+// Script entry point: genera dos suites de contraste independiente
 // sin importar nunca importes ni funciones de `lib/`:
 //   1. `renta-web-open-murcia-2024` (verdad): 5 capturas reales de Renta WEB Open
 //      2024 conservadas en la rama archivada `procedencia-documental` (commit fijo).
@@ -327,7 +327,7 @@ const generarMurcia2024 = (
       ubicacion: `Rama archivada procedencia-documental@${COMMIT_ARCHIVADO}`,
       manifiesto: { archivo: RUTA_MURCIA_2024, sha256: SHA_MURCIA_2024 },
       fuentes: [{ archivo: RUTA_MURCIA_2024, sha256: SHA_MURCIA_2024 }],
-      generador: "bun tests/contraste/generar-p22-suites.ts",
+      generador: "bun tests/contraste/generar-suites-boe-y-murcia.ts",
     },
     convenciones:
       "Capturas reales de Renta WEB Open 2024 (v1.24, modelo 0.09, reglas N000086471). Sin base del ahorro, las casillas 0505, 0532 y 0533 igualan respectivamente base liquidable general y cuotas íntegras estatal y autonómica.",
@@ -448,7 +448,7 @@ const generarContrasteEstatalBoe = (
       ubicacion:
         "Fórmulas legales exactas del texto consolidado BOE-A-2006-20764 (LIRPF), sin importar datos ni funciones de lib/.",
       manifiesto: {
-        archivo: "tests/contraste/generar-p22-suites.ts",
+        archivo: "tests/contraste/generar-suites-boe-y-murcia.ts",
         sha256: huellaContenido,
       },
       fuentes: [
@@ -457,7 +457,7 @@ const generarContrasteEstatalBoe = (
           sha256: huellaContenido,
         },
       ],
-      generador: "bun tests/contraste/generar-p22-suites.ts",
+      generador: "bun tests/contraste/generar-suites-boe-y-murcia.ts",
     },
     convenciones:
       "Declaración individual sin deducciones ni empates de medio céntimo. Los casos de trabajo solo fijan casillas del trabajo y base general; los casos de ahorro solo fijan base del ahorro y cuota íntegra estatal del ahorro (art. 66 + DA 35.ª), nunca acreditan escalas ni mínimos autonómicos.",

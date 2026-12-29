@@ -8,7 +8,7 @@ import type {
   EdicionBoe,
   Sha256,
 } from "../../lib/dominio/irpf/autonomos/evidencia"
-import { verificarEvidencia } from "../../lib/dominio/irpf/autonomos/verificacion-custodia"
+import { verificarEvidencia } from "./verificacion-custodia"
 
 const huella = "0".repeat(64) as Sha256
 

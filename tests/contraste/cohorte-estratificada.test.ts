@@ -5,9 +5,9 @@ import { describe, expect, it } from "@effect/vitest"
 import { CatalogoNormativo } from "../../lib/catalogo/catalogo-normativo"
 import { liquidarCorte1 } from "../../lib/dominio/irpf/liquidar-corte1"
 import {
-  COHORTE_ESTRATIFICADA_P21,
-  HUELLA_COHORTE_P21_SHA256,
-} from "./cohorte-estratificada-p21"
+  COHORTE_ESTRATIFICADA,
+  HUELLA_COHORTE_SHA256,
+} from "./cohorte-estratificada"
 import { contrastarSuite } from "./contrastar"
 import { MOTOR_CORTE1 } from "./motor-corte1"
 import { cargarSuites } from "./suites"
@@ -16,28 +16,28 @@ const catalogo = await Effect.runPromise(
   CatalogoNormativo.asEffect().pipe(Effect.provide(CatalogoNormativo.layer))
 )
 
-describe("P21 · Cohorte estratificada de 68 perfiles comunes (separada de las 85 capturas verificadas de Open)", () => {
+describe("Cohorte estratificada de 68 perfiles comunes (separada de las 85 capturas verificadas de Open)", () => {
   it("cubre los 17 territorios de régimen común en 2024 y 2025 con 68 perfiles sintéticos sin datos personales y huella SHA-256", () => {
-    expect(COHORTE_ESTRATIFICADA_P21).toHaveLength(68)
-    const ids = COHORTE_ESTRATIFICADA_P21.map((p) => p.id)
+    expect(COHORTE_ESTRATIFICADA).toHaveLength(68)
+    const ids = COHORTE_ESTRATIFICADA.map((p) => p.id)
     expect(new Set(ids).size).toBe(68)
-    expect(HUELLA_COHORTE_P21_SHA256).toMatch(/^[0-9a-f]{64}$/)
+    expect(HUELLA_COHORTE_SHA256).toMatch(/^[0-9a-f]{64}$/)
 
     const terr2025 = new Set(
-      COHORTE_ESTRATIFICADA_P21.filter(
-        (p) => p.estrato === "territorial_2025"
-      ).map((p) => p.hechos.residencia)
+      COHORTE_ESTRATIFICADA.filter((p) => p.estrato === "territorial_2025").map(
+        (p) => p.hechos.residencia
+      )
     )
     const terr2024 = new Set(
-      COHORTE_ESTRATIFICADA_P21.filter(
-        (p) => p.estrato === "territorial_2024"
-      ).map((p) => p.hechos.residencia)
+      COHORTE_ESTRATIFICADA.filter((p) => p.estrato === "territorial_2024").map(
+        (p) => p.hechos.residencia
+      )
     )
     expect(terr2025.size).toBe(17)
     expect(terr2024.size).toBe(17)
 
     // Todos los perfiles quedan etiquetados honestamente como pendientes de captura Open en vivo.
-    for (const p of COHORTE_ESTRATIFICADA_P21) {
+    for (const p of COHORTE_ESTRATIFICADA) {
       expect(p.origen).toBe(
         "cohorte_estratificada_sintetica_pendiente_captura_open"
       )
@@ -54,7 +54,7 @@ describe("P21 · Cohorte estratificada de 68 perfiles comunes (separada de las 8
           { readonly total: number; readonly est: number; readonly aut: number }
         >()
 
-        for (const perfil of COHORTE_ESTRATIFICADA_P21) {
+        for (const perfil of COHORTE_ESTRATIFICADA) {
           const liq = yield* liquidarCorte1(perfil.hechos).pipe(
             Effect.provideService(CatalogoNormativo, catalogo)
           )
@@ -97,7 +97,7 @@ describe("P21 · Cohorte estratificada de 68 perfiles comunes (separada de las 8
         }
 
         // Progresividad estricta a lo largo de los 10 tramos salariales AEAT en Madrid y Cataluña 2025
-        for (const prefijo of ["P21-MAD-", "P21-CAT-"]) {
+        for (const prefijo of ["MAD-", "CAT-"]) {
           let anterior = -1
           for (let i = 1; i <= 10; i++) {
             const id = `${prefijo}${String(i).padStart(2, "0")}`

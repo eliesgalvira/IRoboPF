@@ -41,7 +41,7 @@ const puerta = (conOriginales: ReadonlyMap<string, Uint8Array> | null = null) =>
     )
   )
 
-describe("P24 y P25 · procedencia documental completa vinculada al catálogo K", () => {
+describe("procedencia documental completa vinculada al catálogo K", () => {
   it.effect(
     "sella las 9 etapas del motor (11 pasos, 13 documentos BOE, 14 facsímiles, 23 pasajes) con 0 hallazgos",
     () =>

@@ -542,7 +542,7 @@ export interface OtrasRetencionesResueltas {
   readonly declarados: ReadonlyArray<PagoACuentaDeclarado>
 }
 
-export const resolverOtrasRetenciones = (
+const resolverOtrasRetenciones = (
   hechos: Pick<
     HechosCorte2,
     | "pagosACuenta"

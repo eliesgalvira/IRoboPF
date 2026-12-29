@@ -43,7 +43,7 @@ const liquidar = (hechos: HechosCorte1) =>
     Effect.provideService(CatalogoNormativo, catalogo)
   )
 
-describe("P20 · Auditoría y evaluador exacto de las 351 deducciones autonómicas de 2025", () => {
+describe("Auditoría y evaluador exacto de las 351 deducciones autonómicas de 2025", () => {
   it("audita las 351 fichas con 0 sin páginas del Manual Renta 2025 Parte 2 y clasificación honesta por modo", () => {
     const auditoria = auditarCatalogoAutonomicas2025()
     expect(auditoria.totalFichas).toBe(351)

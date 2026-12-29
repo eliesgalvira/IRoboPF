@@ -65,7 +65,7 @@ export interface EntradaCotizacionesSocialesLegacy {
 }
 
 // Glosario de MEI, base maxima y cuota de solidaridad:
-// docs/glosario-fiscal-motor.md
+// GLOSSARY.md
 export const TIPOS_SEGURIDAD_SOCIAL_LEGACY = {
   comunes: {
     empresarial: crearImporteMonetario("0.236"),

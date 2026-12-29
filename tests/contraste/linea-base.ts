@@ -46,6 +46,12 @@ export const lineaBase = (
     ])
   )
 
+/** Un caso por línea: el diff de una regeneración señala el caso que cambia. */
+export const serializarLineaBase = (base: LineaBase): string =>
+  `{\n${Object.entries(base)
+    .map(([id, caso]) => `${JSON.stringify(id)}: ${JSON.stringify(caso)}`)
+    .join(",\n")}\n}\n`
+
 /** Cambios legibles entre la línea base comprometida y el contraste actual. */
 export const diferenciasLineaBase = (
   anterior: LineaBase,

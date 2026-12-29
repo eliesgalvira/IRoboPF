@@ -94,7 +94,7 @@ export type AdaptacionCorte1 =
       readonly motivos: ReadonlyArray<MotivoInexpresableCorte1>
     }
 
-const RESIDENCIAS: Readonly<Record<string, Residencia>> = {
+export const RESIDENCIAS: Readonly<Record<string, Residencia>> = {
   Andalucía: "andalucia",
   Aragón: "aragon",
   Asturias: "asturias",

@@ -1,45 +1,38 @@
-// Caso completo: fisioterapeuta con consulta propia, pacientes particulares y
-// facturación parcial a una mutua (2024 y 2025). Importes calculados a mano.
-// @effect-diagnostics effect/strictEffectProvide:off
+// Caso completo: profesional exento de IVA con local propio, clientes particulares y
+// facturación parcial a una entidad (2024 y 2025). Importes calculados a mano.
 import Decimal from "decimal.js"
-import { Effect } from "effect"
 import { describe, expect, it } from "@effect/vitest"
 
-import type {
-  EvidenciaId,
-  FechaCivil,
-} from "../../lib/dominio/irpf/autonomos/evidencia"
+import type { EvidenciaId } from "../../lib/dominio/irpf/autonomos/evidencia"
 import {
   calcularModelo130,
   type TrimestreAcumulado,
 } from "../../lib/dominio/irpf/autonomos/modelo-130"
-import { FISIOTERAPIA } from "../../lib/dominio/irpf/autonomos/perfiles-actividad"
+import { SANITARIA_EXENTA_IVA } from "../../lib/dominio/irpf/autonomos/perfiles-actividad"
 import { calcularReducciones } from "../../lib/dominio/irpf/autonomos/reducciones"
 import {
   calcularRendimientoNeto,
   type DatosRendimiento,
 } from "../../lib/dominio/irpf/autonomos/rendimiento-neto"
 import { calcularRegularizacion } from "../../lib/dominio/irpf/autonomos/reta"
-import { calcularRetencion } from "../../lib/dominio/irpf/autonomos/retenciones"
-import { CalculoAutonomos } from "../../lib/dominio/irpf/autonomos/servicio"
 import { calculado, d, doceMeses, expectImporte, gasto } from "./ayudas"
 
 // Gastos anuales de 2024: alquiler 600 + IVA al mes, material, seguro de
 // responsabilidad civil (exento), colegio y gestoría. `fraccion` reparte el
 // año en trimestres acumulados.
-const gastosConsulta = (fraccion: Decimal) => [
-  gasto("alquiler de la consulta", fraccion.mul(7200), fraccion.mul(1512)),
-  gasto("material sanitario", fraccion.mul(1200), fraccion.mul(252)),
+const gastosActividad = (fraccion: Decimal) => [
+  gasto("alquiler del local", fraccion.mul(7200), fraccion.mul(1512)),
+  gasto("material", fraccion.mul(1200), fraccion.mul(252)),
   gasto("seguro de responsabilidad civil", fraccion.mul(300)),
   gasto("colegio profesional", fraccion.mul(240)),
   gasto("gestoría", fraccion.mul(600), fraccion.mul(126)),
 ]
 
-// Camilla eléctrica: 3.000 + 660 de IVA no deducible, 10 % anual = 1 € al día en 2024.
-const camilla = (diasAfecto: number, diasEjercicio: number) => ({
-  descripcion: "camilla eléctrica",
+// Equipo profesional: 3.000 + 660 de IVA no deducible, 10 % anual = 1 € al día en 2024.
+const equipo = (diasAfecto: number, diasEjercicio: number) => ({
+  descripcion: "equipo profesional",
   grupo: "instalaciones-mobiliario" as const,
-  adquisicion: gasto("camilla eléctrica", 3000, 660),
+  adquisicion: gasto("equipo profesional", 3000, 660),
   coeficiente: d(10),
   diasAfecto,
   diasEjercicio,
@@ -53,10 +46,10 @@ const actividad2024 = (
   return {
     territorio: "general",
     modalidad: "simplificada",
-    regimenIva: FISIOTERAPIA.regimenIva,
-    // Particulares 30.000 + mutua 12.000 al año.
+    regimenIva: SANITARIA_EXENTA_IVA.regimenIva,
+    // Particulares 30.000 + entidad 12.000 al año.
     ingresos: fraccion.mul(42000),
-    gastos: gastosConsulta(fraccion),
+    gastos: gastosActividad(fraccion),
     // Base provisional 1.000: 313 al mes.
     cuotasSeguridadSocial: fraccion.mul(3756),
     primasSeguroEnfermedad: [
@@ -64,7 +57,7 @@ const actividad2024 = (
     ],
     suministrosVivienda: null,
     manutencion: [],
-    amortizaciones: [camilla(diasAfecto, 366)],
+    amortizaciones: [equipo(diasAfecto, 366)],
     optaReduccionArt32_2: false,
   }
 }
@@ -75,40 +68,18 @@ const trimestre2024 = (
 ): TrimestreAcumulado => ({
   rendimiento: actividad2024(numero, dias),
   rendimientoIrregularAcumulado: d(0),
-  // La mutua retiene el 15 % de 3.000 por trimestre.
+  // La entidad retiene el 15 % de 3.000 por trimestre.
   retencionesAcumuladas: d(450 * numero),
   ingresosConRetencionAcumulados: d(3000 * numero),
 })
 
-describe("fisioterapeuta autónomo", () => {
+describe("profesional autónomo exento de IVA", () => {
   it("perfil: IVA exento sin deducción, retención según pagador y pago fraccionado dispensable", () => {
-    expect(FISIOTERAPIA.regimenIva).toBe("exenta-sin-deduccion")
-    expect(FISIOTERAPIA.retencion).toBe("segun-pagador")
-    expect(FISIOTERAPIA.fundamentos).toContain("liva.a20.uno.3" as EvidenciaId)
-  })
-
-  it("retenciones: el paciente particular no retiene y la mutua retiene el 15 %", () => {
-    const fecha = "2024-03-31" as FechaCivil
-    const particular = calculado(
-      calcularRetencion({
-        fecha,
-        pagador: "particular",
-        territorio: "general",
-        ingresoIntegro: d(60),
-        inicio: null,
-      })
+    expect(SANITARIA_EXENTA_IVA.regimenIva).toBe("exenta-sin-deduccion")
+    expect(SANITARIA_EXENTA_IVA.retencion).toBe("segun-pagador")
+    expect(SANITARIA_EXENTA_IVA.fundamentos).toContain(
+      "liva.a20.uno.3" as EvidenciaId
     )
-    const mutua = calculado(
-      calcularRetencion({
-        fecha,
-        pagador: "obligado-a-retener",
-        territorio: "general",
-        ingresoIntegro: d(3000),
-        inicio: null,
-      })
-    )
-    expectImporte(particular.valor.importe, "0")
-    expectImporte(mutua.valor.importe, "450")
   })
 
   it("2024: rendimiento neto anual con el IVA soportado como gasto", () => {
@@ -126,11 +97,11 @@ describe("fisioterapeuta autónomo", () => {
     expectImporte(valor.rendimientoNeto, "24650.6")
   })
 
-  it("2024: modelo 130 trimestral con las retenciones de la mutua", () => {
+  it("2024: modelo 130 trimestral con las retenciones de la entidad", () => {
     const resultado = calculado(
       calcularModelo130({
         ejercicio: 2024,
-        naturaleza: FISIOTERAPIA.naturaleza,
+        naturaleza: SANITARIA_EXENTA_IVA.naturaleza,
         trimestres: [
           trimestre2024(1, 91),
           trimestre2024(2, 182),
@@ -213,7 +184,7 @@ describe("fisioterapeuta autónomo", () => {
     )
     expectImporte(reta2024.valor.diferencia, "294.6")
 
-    // 2025: particulares 31.000 + mutua 14.000; base provisional 1.100 (345,40 al mes).
+    // 2025: particulares 31.000 + entidad 14.000; base provisional 1.100 (345,40 al mes).
     const rn2025 = calculado(
       calcularRendimientoNeto({
         ...actividad2024(4, 365),
@@ -221,7 +192,7 @@ describe("fisioterapeuta autónomo", () => {
         periodo: { _tag: "Anual" },
         ingresos: d(45000),
         cuotasSeguridadSocial: d("4144.80"),
-        amortizaciones: [camilla(365, 365)],
+        amortizaciones: [equipo(365, 365)],
       })
     ).valor
     expectImporte(rn2025.rendimientoNeto, "27131.24")
@@ -235,18 +206,4 @@ describe("fisioterapeuta autónomo", () => {
     )
     expectImporte(reta2025.valor.diferencia, "965.4")
   })
-
-  it.effect("el servicio Effect devuelve la misma traza", () =>
-    Effect.gen(function* () {
-      const servicio = yield* CalculoAutonomos
-      const resultado = yield* servicio.rendimientoNeto({
-        ...actividad2024(4, 366),
-        ejercicio: 2024,
-        periodo: { _tag: "Anual" },
-      })
-      expect(resultado._tag).toBe("Calculado")
-      if (resultado._tag === "Calculado")
-        expectImporte(resultado.valor.rendimientoNeto, "24650.6")
-    }).pipe(Effect.provide(CalculoAutonomos.layer))
-  )
 })

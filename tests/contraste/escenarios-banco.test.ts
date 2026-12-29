@@ -2,13 +2,13 @@
 import { Effect } from "effect"
 import { assert, describe, expect, it } from "@effect/vitest"
 
-import { CatalogoNormativo } from "../lib/catalogo/catalogo-normativo"
-import type { CircunstanciasAutonomicasCorte1 } from "../lib/dominio/irpf/deducciones-autonomicas-aplicadas"
-import { liquidarCorte1 } from "../lib/dominio/irpf/liquidar-corte1"
-import { adaptarCasoCorte1 } from "./contraste/adaptador-corte1"
-import { contrastarSuite } from "./contraste/contrastar"
-import { MOTOR_CORTE1 } from "./contraste/motor-corte1"
-import { cargarSuites } from "./contraste/suites"
+import { CatalogoNormativo } from "../../lib/catalogo/catalogo-normativo"
+import type { CircunstanciasAutonomicasCorte1 } from "../../lib/dominio/irpf/deducciones-autonomicas-aplicadas"
+import { liquidarCorte1 } from "../../lib/dominio/irpf/liquidar-corte1"
+import { adaptarCasoCorte1 } from "./adaptador-corte1"
+import { contrastarSuite } from "./contrastar"
+import { MOTOR_CORTE1 } from "./motor-corte1"
+import { cargarSuites } from "./suites"
 
 const catalogo = await Effect.runPromise(
   CatalogoNormativo.asEffect().pipe(Effect.provide(CatalogoNormativo.layer))
@@ -42,7 +42,7 @@ const liquidarConCircunstancias = (
     }).pipe(Effect.provideService(CatalogoNormativo, catalogo))
   })
 
-describe("P19 · N020 acreditado y ramas completas de los 6 casos condicionados del banco normativo", () => {
+describe("N020 acreditado y ramas completas de los 6 casos condicionados del banco normativo", () => {
   it("N020 (Aragón 2025, 30 € acreditados) coincide y los 6 casos originales sin hechos discriminantes permanecen condicionados", () => {
     const resultados = contrastarSuite(banco, MOTOR_CORTE1)
     const porId = new Map(resultados.map((r) => [r.id, r]))

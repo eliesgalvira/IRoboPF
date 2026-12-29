@@ -72,7 +72,7 @@ const hechosBase = (anio: AnioFiscal): HechosCorte1 => ({
   ceutaMelilla: null,
 })
 
-describe("P28 · conciliación anual del Modelo 100 (2012–2025 definitivo y 2026 provisional)", () => {
+describe("conciliación anual del Modelo 100 (2012–2025 definitivo y 2026 provisional)", () => {
   it("concilia 2012–2025 sin divergencias entre cuota-general, cuota-diferencial y banco normativo", () => {
     for (const anio of ANIOS_DEFINITIVOS) {
       const corr = correspondenciaAnualModelo100(anio)

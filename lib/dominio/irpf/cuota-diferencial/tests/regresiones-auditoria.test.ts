@@ -23,10 +23,6 @@ import {
   type DescendienteRetencion,
   type EntradaRetencionTrabajo,
 } from "../retencion-trabajo/simulador-retencion-trabajo"
-import {
-  tipoRetencionCapitalMobiliario,
-  tipoRetencionFijoTrabajo,
-} from "../tipos-fijos-retencion"
 
 const d = (valor: Decimal.Value) => new Decimal(valor)
 const TODOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -170,35 +166,6 @@ describe("P1-1: umbral de vivienda de 2012 (DA 23.ª LIRPF)", () => {
 })
 
 describe("P1-2: sin fecha ni devengo no se supone el 31 de diciembre", () => {
-  it.effect(
-    "capital mobiliario de 2015 sin fecha falla; 2012 sólo exige fecha para cursos y conferencias",
-    () =>
-      Effect.gen(function* () {
-        const capital2015 = yield* Effect.flip(
-          tipoRetencionCapitalMobiliario(2015, Option.none())
-        )
-        const cursos2012 = yield* Effect.flip(
-          tipoRetencionFijoTrabajo({
-            anio: 2012,
-            clase: "cursos_conferencias_obras",
-            fecha: Option.none(),
-          })
-        )
-        const capital2012 = yield* tipoRetencionCapitalMobiliario(
-          2012,
-          Option.none()
-        )
-
-        expect(capital2015).toMatchObject({
-          _tag: "EntradaCuotaDiferencialInvalida",
-          campo: "fecha",
-        })
-        expect(cursos2012).toMatchObject({ campo: "fecha" })
-        expect(capital2012.porcentaje.toFixed(0)).toBe("21")
-        expect(Option.isNone(capital2012.fecha)).toBe(true)
-      })
-  )
-
   it.effect(
     "nómina devengada en enero de 2023 y pagada el 1 de febrero: normativa de enero (5,37 %, no 2,37 %)",
     () =>

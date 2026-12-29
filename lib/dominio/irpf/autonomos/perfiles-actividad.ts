@@ -16,7 +16,7 @@ import type { RegimenIva } from "./rendimiento-neto"
 
 export interface PerfilActividad {
   readonly id:
-    | "fisioterapia"
+    | "sanitaria-exenta-iva"
     | "profesional-sujeta-iva"
     | "empresarial-sujeta-iva"
     | "empresarial-modulos"
@@ -25,7 +25,7 @@ export interface PerfilActividad {
   readonly naturaleza: Naturaleza
   readonly regimenIva: RegimenIva
   // `segun-pagador`: retienen las entidades y quienes pagan en el ejercicio
-  // de una actividad (art. 99.2 LIRPF); un paciente particular no retiene.
+  // de una actividad (art. 99.2 LIRPF); un cliente particular no retiene.
   readonly retencion: "segun-pagador" | "sin-retencion-por-la-actividad"
   // `dispensable`: sin pago fraccionado si ≥ 70 % de los ingresos tuvo
   // retención (art. 109.2 RIRPF).
@@ -34,10 +34,10 @@ export interface PerfilActividad {
   readonly notas: ReadonlyArray<string>
 }
 
-export const FISIOTERAPIA: PerfilActividad = {
-  id: "fisioterapia",
+export const SANITARIA_EXENTA_IVA: PerfilActividad = {
+  id: "sanitaria-exenta-iva",
   descripcion:
-    "Fisioterapeuta en consulta propia (asistencia sanitaria a personas físicas)",
+    "Actividad sanitaria exenta de IVA (asistencia a personas físicas)",
   naturaleza: "profesional",
   regimenIva: "exenta-sin-deduccion",
   retencion: "segun-pagador",
@@ -49,9 +49,9 @@ export const FISIOTERAPIA: PerfilActividad = {
     RIRPF_A109_DISPENSA.id,
   ],
   notas: [
-    "La exención del art. 20.Uno.3.º LIVA se aplica sea quien sea el destinatario: también al facturar a una mutua o a una clínica.",
+    "La exención del art. 20.Uno.3.º LIVA se aplica sea quien sea el destinatario: también al facturar a una entidad o a una empresa.",
     "Sin derecho a deducir (art. 94.Uno.1.º a) LIVA), el IVA soportado se suma al gasto y al valor amortizable.",
-    "Pacientes particulares: sin retención. Mutuas, clínicas y empresas: 15 %, o 7 % en el año de inicio y los dos siguientes.",
+    "Clientes particulares: sin retención. Entidades y empresas: 15 %, o 7 % en el año de inicio y los dos siguientes.",
     "Operaciones no sanitarias (venta de productos, formación) no están exentas por este artículo; la prorrata no está modelada.",
   ],
 }
@@ -112,7 +112,7 @@ export const AGRICOLA_MODULOS: PerfilActividad = {
 }
 
 export const PERFILES_ACTIVIDAD: ReadonlyArray<PerfilActividad> = [
-  FISIOTERAPIA,
+  SANITARIA_EXENTA_IVA,
   PROFESIONAL_SUJETA_IVA,
   EMPRESARIAL_SUJETA_IVA,
   EMPRESARIAL_MODULOS,

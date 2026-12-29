@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest"
 import { adaptarCasoCorte1 } from "./adaptador-corte1"
 import { contrastarSuite, type Veredicto } from "./contrastar"
 import { informeCorte1 } from "./informe-corte1"
-import { diferenciasLineaBase, lineaBase } from "./linea-base"
 import {
   CORTE_CATALOGO,
   ejecutarCorte1,
@@ -12,7 +11,7 @@ import {
   IDENTIDAD_CATALOGO,
   MOTOR_CORTE1,
 } from "./motor-corte1"
-import { cargarSuites, leerLineaBase, rutaLineaBaseCorte1 } from "./suites"
+import { cargarSuites } from "./suites"
 
 const enDisco = cargarSuites().find(
   (s) => s.suite.nombre === "banco-normativo-2026-11-29"
@@ -24,19 +23,6 @@ const conVeredicto = (veredicto: Veredicto) =>
   corte1.filter((r) => r.veredicto === veredicto).map((r) => r.id)
 
 describe("liquidarCorte1 frente al banco normativo 2026-11-29", () => {
-  it("reproduce su línea base", () => {
-    const ruta = rutaLineaBaseCorte1(enDisco.carpeta)
-    const comprometida = leerLineaBase(ruta)
-    expect(
-      comprometida,
-      "falta linea-base-corte1.json: `bun run contraste:linea-base`"
-    ).toBeDefined()
-    // Una mejora también falla: revisa el cambio y regenera con `bun run contraste:linea-base`.
-    expect(
-      diferenciasLineaBase(comprometida ?? {}, lineaBase(resultados))
-    ).toEqual([])
-  })
-
   it("no discrepa en ninguno de los 133 casos del Corte 1", () => {
     expect(corte1).toHaveLength(133)
     expect(conVeredicto("coincide")).toHaveLength(119)
@@ -103,8 +89,7 @@ describe("liquidarCorte1 frente al banco normativo 2026-11-29", () => {
   it("el informe atribuye al oráculo los empates, porque el banco los declara", () => {
     const informe = informeCorte1({
       suite: enDisco.suite,
-      antes: contrastarSuite(enDisco.suite),
-      despues: resultados,
+      resultados,
       empatesMotor: empatesMotorCorte1(enDisco.suite.casos),
       catalogo: { identidad: IDENTIDAD_CATALOGO, corte: CORTE_CATALOGO },
     })

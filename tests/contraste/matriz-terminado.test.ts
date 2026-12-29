@@ -10,10 +10,14 @@ import {
   matrizTerminadoMarkdown,
 } from "./matriz-terminado"
 import type { SuiteContraste } from "./modelo"
+import { MOTOR_CORTE1 } from "./motor-corte1"
 import { cargarSuites } from "./suites"
 
 const contrastadas = (suites: ReadonlyArray<SuiteContraste>) =>
-  suites.map((suite) => ({ suite, resultados: contrastarSuite(suite) }))
+  suites.map((suite) => ({
+    suite,
+    resultados: contrastarSuite(suite, MOTOR_CORTE1),
+  }))
 
 const matriz = matrizTerminado({
   cobertura: await coberturaCatalogo(),

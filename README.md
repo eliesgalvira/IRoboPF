@@ -74,7 +74,8 @@ El motor cubre, según el caso soportado:
 - IPC de diciembre del INE para comparaciones reales; el de 2026 es una previsión.
 
 Los datos normativos están versionados como código y acompañados, cuando existe
-trazabilidad suficiente, por fuentes normalizadas en `docs/fuentes/`.
+trazabilidad suficiente, por la ficha de cada fuente (edición, páginas y huella
+SHA-256) en `docs/fuentes/`.
 
 ## Cómo hostearlo
 
@@ -148,12 +149,6 @@ euro a euro):
 nix develop -c nu scripts/comprobar.nu pesadas
 ```
 
-Regenerar el fixture canónico tabular:
-
-```bash
-bun run fixture:canonico-tabular
-```
-
 ## Arquitectura
 
 La arquitectura está documentada en `GLOSSARY.md` y en `docs/adr/`. Esta sección
@@ -201,7 +196,7 @@ Ahora hay fronteras separadas:
 - `lib/dominio/laboral/`: cotizaciones sociales.
 - `lib/dominio/auditoria/`: auditoría de progresividad en frío e impacto
   normativo histórico.
-- `lib/export/`: exportaciones educativas y compatibles.
+- `lib/export/`: libro `.xlsx` de auditoría de una liquidación.
 
 La razón está en `docs/adr/0003-separar-motor-legacy-retenciones-y-liquidacion-anual.md`:
 una retención no es una declaración anual, y una auditoría histórica no debe

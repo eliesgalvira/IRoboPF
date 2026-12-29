@@ -1,13 +1,3 @@
-// Tests and the CLI are Effect entry points: run the engine's public effect directly.
-// @effect-diagnostics effect/strictEffectProvide:off
-import { Effect, Result } from "effect"
-
-import { CatalogoNormativo } from "../../lib/catalogo/catalogo-normativo"
-import {
-  liquidarIrpfAnual,
-  type LiquidacionIrpfAnualCalculada,
-} from "../../lib/dominio/irpf/liquidacion/liquidar-irpf-anual"
-import { adaptarCaso } from "./adaptador"
 import type {
   CampoBanco,
   CasoContraste,
@@ -37,30 +27,6 @@ export const CAMPOS_CONTRASTE = [
 ] as const satisfies ReadonlyArray<CampoBanco | "cuota_integra_total">
 
 export type CampoContraste = (typeof CAMPOS_CONTRASTE)[number]
-
-export const REGLAS: Record<CampoContraste, string> = {
-  gasto_art19_f: "Gastos deducibles del trabajo (art. 19.2)",
-  reduccion_art20: "Reducción por rendimientos del trabajo (art. 20)",
-  base_imponible_general:
-    "Integración y compensación de la base general (arts. 45–48)",
-  base_imponible_ahorro:
-    "Integración y compensación de la base del ahorro (arts. 46 y 49)",
-  reducciones_base: "Reducciones de la base imponible (arts. 50–55)",
-  base_liquidable_general: "Base liquidable general (art. 50)",
-  base_liquidable_ahorro: "Base liquidable del ahorro (art. 50)",
-  minimo_estatal: "Mínimo personal y familiar estatal (arts. 56–61)",
-  minimo_autonomico: "Mínimo personal y familiar autonómico (art. 56.3)",
-  cuota_integra_estatal:
-    "Escalas estatales y mínimo en cuota (arts. 63, 66; DA 35.ª 2012–2014)",
-  cuota_integra_autonomica:
-    "Escalas autonómicas y mínimo en cuota (arts. 74–76)",
-  cuota_integra_total:
-    "Escalas, mínimo en cuota y gravamen del ahorro (arts. 63–66, 74–76; DA 35.ª 2012–2014)",
-  cuota_liquida_estatal: "Deducciones estatales de la cuota (arts. 67–68)",
-  cuota_liquida_autonomica: "Deducciones autonómicas de la cuota (art. 77)",
-  cuota_liquida_total:
-    "Deducciones de la cuota y cuota líquida (arts. 67–68 y 77)",
-}
 
 /**
  * Dependencias directas de cada campo en el procedimiento. Una divergencia es
@@ -204,38 +170,6 @@ export interface MotorContraste {
   readonly ejecutar: (caso: CasoContraste) => SalidaMotor
 }
 
-/**
- * Lectura de cada campo en la salida tipada del motor. `undefined` = el
- * contrato no expone esa casilla. El motor no distingue base imponible y
- * liquidable del ahorro (son el mismo valor en su código), ni separa cuota
- * estatal y autonómica; la suma 545+546 se reconstruye de sus cuatro cuotas.
- */
-const LECTURAS: Record<
-  CampoContraste,
-  ((r: LiquidacionIrpfAnualCalculada) => Centimos) | undefined
-> = {
-  gasto_art19_f: (r) => r.gastosDeduciblesTrabajoCentimos,
-  reduccion_art20: (r) => r.reduccionRendimientosTrabajoCentimos,
-  base_imponible_general: (r) => r.baseImponibleGeneralCentimos,
-  base_imponible_ahorro: (r) => r.baseLiquidableAhorroCentimos,
-  reducciones_base: (r) =>
-    r.baseImponibleGeneralCentimos - r.baseLiquidableGeneralCentimos,
-  base_liquidable_general: (r) => r.baseLiquidableGeneralCentimos,
-  base_liquidable_ahorro: (r) => r.baseLiquidableAhorroCentimos,
-  minimo_estatal: undefined,
-  minimo_autonomico: undefined,
-  cuota_integra_estatal: undefined,
-  cuota_integra_autonomica: undefined,
-  cuota_integra_total: (r) =>
-    r.cuotaIntegraGeneralCentimos -
-    r.cuotaMinimoPersonalCentimos +
-    r.cuotaIntegraAhorroCentimos -
-    r.cuotaMinimoPersonalAhorroCentimos,
-  cuota_liquida_estatal: undefined,
-  cuota_liquida_autonomica: undefined,
-  cuota_liquida_total: (r) => r.cuotaLiquidaCentimos,
-}
-
 export type EstadoCampo =
   | "coincide"
   | "discrepa"
@@ -308,7 +242,7 @@ export interface ResultadoCaso {
   readonly origenes: ReadonlyArray<CampoContraste>
 }
 
-export const casilla = (
+const casilla = (
   campo: CampoContraste,
   modelo: Modelo100Ejercicio | undefined
 ): string | null => {
@@ -568,65 +502,10 @@ const veredictoCampos = (
   return "coincide"
 }
 
-const catalogo = await Effect.runPromise(
-  CatalogoNormativo.asEffect().pipe(Effect.provide(CatalogoNormativo.layer))
-)
-
-const ejecutarLegacy = (
-  caso: Parameters<typeof liquidarIrpfAnual>[0]
-):
-  | {
-      readonly _tag: "Liquidacion"
-      readonly liquidacion: LiquidacionIrpfAnualCalculada
-    }
-  | { readonly _tag: "NoSoportado"; readonly motivo: string }
-  | { readonly _tag: "Error"; readonly mensaje: string } => {
-  try {
-    const resultado = Effect.runSync(
-      Effect.result(liquidarIrpfAnual(caso, { modo: "canonico" })).pipe(
-        Effect.provideService(CatalogoNormativo, catalogo)
-      )
-    )
-    return Result.isSuccess(resultado)
-      ? { _tag: "Liquidacion", liquidacion: resultado.success }
-      : { _tag: "NoSoportado", motivo: resultado.failure.motivo }
-  } catch (error) {
-    return { _tag: "Error", mensaje: String(error) }
-  }
-}
-
-/** `liquidarIrpfAnual` en modo canónico, a través de `CasoFiscalAnual`. */
-export const MOTOR_LEGACY: MotorContraste = {
-  nombre: "liquidarIrpfAnual (modo canónico)",
-  ejecutar: (caso) => {
-    const adaptacion = adaptarCaso(caso)
-    if (adaptacion._tag === "Inexpresable") {
-      return { _tag: "Inexpresable", motivos: adaptacion.motivos }
-    }
-    const { sustituciones } = adaptacion
-    const salida = ejecutarLegacy(adaptacion.caso)
-    switch (salida._tag) {
-      case "Liquidacion": {
-        const lecturas: Partial<Record<CampoContraste, Centimos>> = {}
-        for (const campo of CAMPOS_CONTRASTE) {
-          const lectura = LECTURAS[campo]
-          if (lectura !== undefined)
-            lecturas[campo] = lectura(salida.liquidacion)
-        }
-        return { _tag: "Liquidacion", sustituciones, lecturas, desempates: [] }
-      }
-      case "NoSoportado":
-        return { _tag: "NoSoportado", sustituciones, motivo: salida.motivo }
-      case "Error":
-        return { _tag: "Error", sustituciones, mensaje: salida.mensaje }
-    }
-  },
-}
-
 export const contrastarCaso = (
   caso: CasoContraste,
   modelo: Modelo100Ejercicio | undefined,
-  motor: MotorContraste = MOTOR_LEGACY
+  motor: MotorContraste
 ): ResultadoCaso => {
   const comun = {
     id: caso.id,
@@ -726,8 +605,13 @@ export const contrastarCaso = (
 
 export const contrastarSuite = (
   suite: SuiteContraste,
-  motor: MotorContraste = MOTOR_LEGACY
+  motor: MotorContraste
 ): ReadonlyArray<ResultadoCaso> =>
   suite.casos.map((caso) =>
     contrastarCaso(caso, suite.modelo100[String(caso.ejercicio)], motor)
   )
+
+export interface SuiteContrastada {
+  readonly suite: SuiteContraste
+  readonly resultados: ReadonlyArray<ResultadoCaso>
+}

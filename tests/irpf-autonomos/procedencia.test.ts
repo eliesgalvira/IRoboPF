@@ -16,7 +16,7 @@ import {
   contieneCifra,
   leerCifraEspanola,
   leerExtremosTramo,
-} from "../../lib/dominio/irpf/autonomos/lectura-cifras"
+} from "./lectura-cifras"
 import {
   buscarFundamento,
   EVIDENCIAS,
@@ -239,11 +239,11 @@ describe("catálogo de perfiles de actividad", () => {
     }
   })
 
-  it("solo la fisioterapia lleva el IVA soportado al gasto", () => {
+  it("solo la actividad sanitaria exenta lleva el IVA soportado al gasto", () => {
     expect(
       PERFILES_ACTIVIDAD.filter(
         (perfil) => perfil.regimenIva === "exenta-sin-deduccion"
       ).map((perfil) => perfil.id)
-    ).toEqual(["fisioterapia"])
+    ).toEqual(["sanitaria-exenta-iva"])
   })
 })

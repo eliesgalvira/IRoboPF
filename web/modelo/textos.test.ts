@@ -23,7 +23,7 @@ const CASOS: ReadonlyArray<Exclude<IdCaso, "json">> = [
   "sueldo",
   "familia",
   "plan",
-  "fisioterapeuta",
+  "arquitecto-tecnico",
   "sindical",
   "dos-empleos",
 ]

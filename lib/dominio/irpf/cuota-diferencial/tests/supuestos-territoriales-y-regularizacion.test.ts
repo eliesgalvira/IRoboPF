@@ -46,7 +46,7 @@ const baseRetencion = (
   ...cambios,
 })
 
-describe("P16 · supuestos ampliados de cuota diferencial y retención", () => {
+describe("supuestos ampliados de cuota diferencial y retención", () => {
   it.effect(
     "Ceuta y Melilla en fecha de transición 2018 (50 % hasta 4-7-2018 → 60 % desde 5-7-2018) y La Palma 2025 (60 %)",
     () =>

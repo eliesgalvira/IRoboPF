@@ -44,7 +44,7 @@ export const NOMBRES_CASOS: Readonly<Record<IdCaso, string>> = {
   sueldo: "Sueldo de 28.000 € en Madrid",
   familia: "Familia con hijos, alquiler, actividad, ahorro y plan",
   plan: "Familia con plan de pensiones en Madrid",
-  fisioterapeuta: "Fisioterapeuta en estimación directa",
+  "arquitecto-tecnico": "Arquitecto técnico en estimación directa",
   sindical: "Cuotas sindicales de 100 € en Castilla-La Mancha",
   "dos-empleos": "Dos empleos con movilidad y discapacidad",
   json: "Caso en JSON",

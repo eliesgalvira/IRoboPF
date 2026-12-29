@@ -9,7 +9,7 @@ import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 
-import { COMUNIDADES } from "./adaptador"
+import { RESIDENCIAS } from "./adaptador-corte1"
 import {
   CAMPOS_BANCO,
   type CampoBanco,
@@ -208,7 +208,7 @@ const CLAVES_ENTRADA = new Set([
 ])
 
 const NOMBRE_TERRITORIO = new Map(
-  Object.entries(COMUNIDADES).map(([nombre, id]) => [id as string, nombre])
+  Object.entries(RESIDENCIAS).map(([nombre, id]) => [id as string, nombre])
 )
 
 /**

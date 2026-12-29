@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest"
 
 import { EDICIONES } from "../../lib/dominio/irpf/autonomos/ediciones"
 import { EVIDENCIAS } from "../../lib/dominio/irpf/autonomos/registro"
-import { verificarEvidencia } from "../../lib/dominio/irpf/autonomos/verificacion-custodia"
+import { verificarEvidencia } from "./verificacion-custodia"
 
 const raiz = process.env.IROBOPF_CUSTODIA_BOE
 

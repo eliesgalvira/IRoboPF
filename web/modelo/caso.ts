@@ -34,7 +34,7 @@ export type IdCaso =
   | "sueldo"
   | "familia"
   | "plan"
-  | "fisioterapeuta"
+  | "arquitecto-tecnico"
   | "sindical"
   | "dos-empleos"
   | "json"

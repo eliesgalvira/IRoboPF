@@ -1,6 +1,6 @@
 # Alcance legacy del motor Effect
 
-Revisión: 2026-04-25. Nota del 20-12-2026: la interfaz Next.js de entonces ya no existe; la web es el sitio estático en Solid 2 de `web/`, que no ofrece la exportación compatible. Este documento sigue siendo válido para el motor y sus pruebas.
+Revisión: 2026-04-25. Nota del 20-12-2026: la interfaz Next.js de entonces ya no existe; la web es el sitio estático en Solid 2 de `web/`, que no ofrece la exportación compatible. Nota del 29-12-2026: se retiró el adaptador que escribía el libro Excel, sin usuarios desde entonces; quedan las tablas y su contraste celda a celda. Este documento sigue siendo válido para el motor y sus pruebas.
 
 ## Decisión de producto
 
@@ -11,18 +11,15 @@ legacy debe replicar el libro Excel original completo generado por
 `Calculo_Salario_IRPF.py`, hoy transcrito en
 `tests/oraculo-legacy/calculo-salario-irpf.ts`.
 
-La brecha funcional detectada se cerró en el exportador Effect: la exportación
-compatible genera las hojas de control, la comparativa de inflación y las hojas
+La brecha funcional detectada se cerró en el motor Effect: las tablas
+compatibles cubren las hojas de control, la comparativa de inflación y las hojas
 anuales `DAT_2012` ... `DAT_2026`.
 
 La validación pesada compara todas las hojas y filas contra el oracle legacy, cuya
 salida coincide celda a celda con el Excel original (`tests/oraculo-legacy/huellas.json`).
-Se ejecuta con `nu scripts/comprobar.nu pesadas`, también en CI. La
-suite rápida valida la comparativa contra el fixture versionado en streaming,
-cubre estructura, controles y detalle anual con rangos acotados, e incluye una
-validación de equivalencia tabular completa contra un fixture canónico del
-contrato legacy. El fixture versiona hashes exactos por hoja generados desde las
-tablas Effect para evitar leer el `.xlsx` completo en cada ejecución normal.
+Se ejecuta con `nu scripts/comprobar.nu pesadas`, también en CI, y comprueba
+además las huellas exactas por hoja de las tablas Effect, que guarda
+`tests/fixtures/canonical-tabular-hashes.json`.
 
 ## Definiciones relevantes en GLOSSARY.md
 
@@ -165,36 +162,25 @@ por `pandas.to_excel`.
   (`web/modelo/curva.ts`).
 - Exportacion compatible completa con `CONTROL_GENERAL`,
   `CONTROL_TRAMOS_IRPF`, `COMPARATIVA_INFLACION` y `DAT_2012` ... `DAT_2026`.
-- Tests que comparan `COMPARATIVA_INFLACION` contra el fixture existente.
-- Tests de contrato para estructura de hojas, hojas de control y columnas/filas
-  `DAT_YYYY` con un rango acotado.
 
 ### Validación implementada
 
 - **Equivalencia tabular exhaustiva**: `tests/pesadas/excel-legacy.pesada.ts`
   compara todas las hojas del oracle contra las tablas Effect.
-- **Equivalencia tabular canónica**: `tests/auditoria-fixture-canonico.test.ts`
-  compara las tablas Effect contra `tests/fixtures/canonical-tabular-hashes.json`,
-  generado desde las tablas Effect con `bun run fixture:canonico-tabular`.
+- **Equivalencia tabular canónica**: la misma prueba compara la huella exacta de
+  cada tabla Effect con `tests/fixtures/canonical-tabular-hashes.json`.
 - **Fixture Excel legacy completo**: el archivo local sin versionar contiene las
   hojas de control, `COMPARATIVA_INFLACION` y `DAT_2012` ... `DAT_2026`.
 
 ### Pendiente de decisión técnica
 
-- Si el fixture rapido debe ser el libro completo o un fixture reducido dedicado a
-  `COMPARATIVA_INFLACION`.
 - Si el modo canonico debe ofrecer hojas educativas equivalentes a `DAT_YYYY` o si
   esas hojas pertenecen exclusivamente al modo compatible legacy.
 
 ## Brecha de implementación corregida
 
-- `lib/export/auditoria-excel.ts` ahora construye el libro compatible completo.
 - La generación tabular legacy vive en
   `lib/dominio/compatibilidad-legacy/progresividad-frio.ts` para mantener el
-  contrato histórico y dejar ExcelJS como adaptador de salida.
-- `tests/auditoria-excel.test.ts` ya no reconstruye la comparativa llamando al
-  exportador parcial 15 veces; usa el libro compatible y valida su
-  `COMPARATIVA_INFLACION` contra el fixture.
-- La prueba rápida usa opciones de rango para acotar `DAT_YYYY`; la exportación
-  por defecto conserva el rango legacy completo de 0 a 100.000 euros en pasos de
-  1 euro.
+  contrato histórico.
+- Las tablas `DAT_YYYY` cubren por defecto el rango legacy completo: de 0 a
+  100.000 euros en pasos de 1 euro.
